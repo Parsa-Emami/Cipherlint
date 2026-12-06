@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C02",
+  "passed": false,
+  "planning_template": false,
+  "scope": "Candidate resource resolution; lock and strict CI pending",
+  "source_identity": null,
+  "commands": [],
+  "results": {
+    "status": "pending",
+    "engine_executed": false
+  }
+}

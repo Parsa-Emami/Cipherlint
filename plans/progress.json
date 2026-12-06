@@ -15,10 +15,10 @@
     },
     {
       "id": "C02",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Official resource selection, resolver, validator and compatibility probe implemented; exact committed locks and strict CI acceptance pending."
     },
     {
       "id": "C03",

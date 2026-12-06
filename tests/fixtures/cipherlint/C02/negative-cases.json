@@ -1,0 +1,14 @@
+{
+  "license": "Apache-2.0",
+  "provenance": "repository-authored synthetic metadata mutations",
+  "cases": [
+    "floating version",
+    "missing checksum",
+    "missing license",
+    "unapproved source",
+    "unsupported platform",
+    "missing grammar",
+    "changed bytes",
+    "mandatory provider"
+  ]
+}

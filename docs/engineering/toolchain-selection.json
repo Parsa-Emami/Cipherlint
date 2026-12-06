@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "platform": "x86_64-unknown-linux-gnu",
+  "rust": "1.99.1",
+  "node": "24.19.0",
+  "npm": "11.9.0",
+  "crates": {
+    "tree-sitter": "0.25.10",
+    "tree-sitter-php": "0.24.2",
+    "tree-sitter-python": "0.25.0"
+  },
+  "licenses": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "MPL-2.0",
+    "Zlib",
+    "0BSD",
+    "Unlicense",
+    "Artistic-2.0",
+    "BSL-1.0",
+    "CC0-1.0"
+  ],
+  "fixtures": {
+    "unsafe.py": "9a03fd0bf016e761ccb5be56ea6b98696dd53d005496e801fd9e1e80580db797",
+    "safe.py": "50c2f0f8170046300d8de4dac536640b048438aa65c61f49a0d53af179448977",
+    "unsafe.php": "648db020bc4b0f7ccca410d150beee328c2f36530b0f4090b5b5c653a74a7490",
+    "safe.php": "20e0ba0f690117ca93cee21275b3e17eecefbc9861d468acf3512f8b78b40872",
+    "invalid.py": "0f3b4303bc229e901356eb7310d86df8f929d3fc0478e228278a140f7b9182d7"
+  },
+  "rules": "Project-owned rule pack at C13; no external provider or container.",
+  "optional": "No mandatory cloud/account or container"
+}
