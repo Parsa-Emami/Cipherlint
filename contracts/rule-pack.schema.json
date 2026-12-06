@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parsa:cipherlint:rule-pack:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scan_performed",
+    "digest",
+    "pack",
+    "kind",
+    "status",
+    "exit_code"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "scan_performed": {
+      "const": false
+    },
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "rules"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "role",
+              "origin",
+              "summary",
+              "requires"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "role": {
+                "enum": [
+                  "algorithm",
+                  "key",
+                  "nonce",
+                  "entropy",
+                  "tls"
+                ]
+              },
+              "origin": {
+                "enum": [
+                  "unknown",
+                  "literal",
+                  "entropy_candidate",
+                  "call_candidate",
+                  "api"
+                ]
+              },
+              "summary": {
+                "enum": [
+                  "none",
+                  "entropy",
+                  "hash",
+                  "cipher"
+                ]
+              },
+              "requires": {
+                "type": "array",
+                "maxItems": 8,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "kind": {
+      "const": "rule-pack"
+    },
+    "status": {
+      "const": "compiled"
+    },
+    "exit_code": {
+      "const": 0
+    }
+  }
+}

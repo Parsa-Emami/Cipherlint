@@ -114,10 +114,10 @@
     },
     {
       "id": "C13",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Declarative rule compiler and actual evaluation candidate; CI pending."
     },
     {
       "id": "C14",

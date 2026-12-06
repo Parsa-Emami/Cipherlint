@@ -25,3 +25,5 @@ C11: actual mixed-language CryptoIR and source range tests, malformed/unsupporte
 C11 regression: synchronous process tests redirect exact input through a private temporary stdin file to avoid an EPIPE race when the executable correctly rejects before reading (notably pre-cancellation). Actual pipe interruption and deadline tests remain enabled; exit and typed cancellation code are asserted. No product error or test failure is suppressed.
 
 C12: Rust tests for literal/entropy/hash provenance, alias chains, overwrite, scope, control barriers, shadowing, bounds and cancellation; actual CLI/browser and restart tests. Runtime proof requires 54 Rust, 19 runtime Node, 11 browser tests and C12 fixture digests.
+
+C13: required compiler tests, actual rule evaluation on C12 data flow, CLI digest admission, browser recomputation and restart checks. Runtime proof requires 59 Rust, 21 runtime Node, 12 browser tests and C13 fixtures.

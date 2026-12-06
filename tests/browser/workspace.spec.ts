@@ -126,3 +126,13 @@ test('C12 actual data-flow outcome distinguishes unknown origins and incomplete 
  const bad=JSON.parse(p.stdout.toString());bad.coverage.unknown_origins=0;await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('C13 actual rule evaluation imports locally and rejects altered matches',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c13-browser-'));try{await mkdir(join(root,'src'));for(const n of ['flow.php','flow.py'])await writeFile(join(root,'src',n),await readFile('tests/fixtures/cipherlint/C13/'+n));
+ const pack=spawnSync('target/debug/cipherlint',['compile-rules','--pack','builtin'],{timeout:10000});expect(pack.status).toBe(0);const cfg=JSON.parse(await readFile('tests/fixtures/cipherlint/C13/config.json','utf8'));cfg.rule_pack_digest=JSON.parse(pack.stdout.toString()).digest;
+ const p=spawnSync('target/debug/cipherlint',['evaluate-rules','--config','-','--root',root],{input:JSON.stringify(cfg),timeout:10000});expect(p.status).toBe(0);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'rules.json',mimeType:'application/json',buffer:p.stdout});await expect(page.getByTestId('rule-outcome')).toContainText('evaluated · 3 rules · 6 candidate matches');await expect(page.getByTestId('rule-outcome')).toContainText('no security scan performed');
+ const bad=JSON.parse(p.stdout.toString());bad.matches.pop();await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
