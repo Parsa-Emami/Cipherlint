@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "a919d44a251f2268ab7a68acb2bc8affe58e35a1",
+  "reviewed_commit": "5130157c52d10676c85c37aad36a3a768e3f5188",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -33,10 +33,13 @@
     "Python syntax frontend and shared bounded AST",
     "cumulative C01-C10 review hardening",
     "bounded mixed-language syntactic CryptoIR candidates",
-    "typed CryptoIR CLI and local browser import"
+    "typed CryptoIR CLI and local browser import",
+    "bounded intraprocedural assignment and alias provenance",
+    "simple entropy/hash/cipher return-category summaries",
+    "typed data-flow CLI and local browser import"
   ],
-  "engine": "local runtime, discovery, PHP/Python syntax frontends and syntactic CryptoIR verified; bounded flow and scanner pending",
-  "next_task": "C12",
+  "engine": "local runtime, discovery, PHP/Python syntax, CryptoIR and bounded intraprocedural flow verified; rules and scanner pending",
+  "next_task": "C13",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }
