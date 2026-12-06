@@ -21,3 +21,4 @@ regex = "=1.13.2"
 
 cipherlint-core = { path = "../core" }
 cipherlint-parsers = { path = "../parsers" }
+cipherlint-rules = { path = "../rules" }
