@@ -8,6 +8,8 @@ Required collection: Cargo workspace discovery and actual execution (CLI/core/un
 
 An ephemeral Ed25519 key signs the exact evidence payload after all required suites succeed. Verification requires a separately supplied trusted public key, exact expected source/tree/revision, expiry and a monotonic accepted revision; missing/altered log or fixture bytes, wrong key, stale/replayed/expired revision fail closed. Tests use real crypto and real storage. The public key uploaded with an artifact is not by itself an external trust anchor; this is an integrity exercise and CI evidence, **not** a maintainer signature or production release attestation. C35 handles release signing. No durable revision acceptance service or public write API is added. GitHub workflow results and source-bound evidence remain the acceptance authority.
 
-C07: cargo test -p cipherlint-cli --locked --test exit_codes runs the actual process-boundary suite; runtime discovery requires its named tests, at least 22 Rust tests and six browser tests. C07 fixture identities are included in the signed ephemeral proof.
+C07: cargo test -p cipherlint-cli --locked --test exit_codes runs the actual process-boundary suite; runtime discovery requires its named tests, at least 23 Rust tests and six browser tests. C07 fixture identities are included in the signed ephemeral proof.
 
 C07 also requires tests/runtime/cli-contract.test.mjs, checking actual Rust CLI outputs against the browser schema/semantics, including typed errors and contradictory outcomes. Runtime Node suite minimum is nine.
+
+C07 regression hardening: explicitly release the file writer lock on normal/error scope exit before closing its descriptor, including when another concurrent process temporarily retains the same open file description. The retained-descriptor test is mandatory; the real ENOSPC test remains enabled in both the workspace and separate isolated run.

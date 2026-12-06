@@ -47,7 +47,11 @@ impl Grant{
   self.used=true;Ok(())
  }
 }
-pub struct Store{root:PathBuf,owner:u32,_lock:File,manifest:Manifest,poisoned:bool}
+// Explicit unlock before closing the descriptor: a concurrent fork may briefly
+// inherit the open file description even when the descriptor is close-on-exec.
+struct WriterLock(File);
+impl Drop for WriterLock{fn drop(&mut self){let _=self.0.unlock();}}
+pub struct Store{root:PathBuf,owner:u32,_lock:WriterLock,manifest:Manifest,poisoned:bool}
 fn check_meta(m:&fs::Metadata,owner:u32,dir:bool)->R<()>{
  if m.uid()!=owner||m.mode()&0o7777!=if dir{0o700}else{0o600}||if dir{!m.is_dir()}else{!m.is_file()||m.nlink()!=1}{return Err(Error::Unauthorized)}Ok(())
 }
@@ -72,6 +76,7 @@ impl Store{
   let lock=OpenOptions::new().read(true).write(true).create(true).truncate(false).mode(0o600).custom_flags(NOFOLLOW|0x800).open(root.join("writer.lock")).map_err(ioerr)?;
   check_meta(&lock.metadata().map_err(ioerr)?,owner,false)?;
   lock.try_lock().map_err(|_|Error::Busy)?;
+  let lock=WriterLock(lock);
   let manifest=match fs::symlink_metadata(root.join("manifest.json")){
    Ok(_)=>serde_json::from_slice(&read_private(&root.join("manifest.json"),owner,MAX_MANIFEST)?).map_err(|_|Error::Corrupt)?,
    Err(e) if e.kind()==io::ErrorKind::NotFound=>{
@@ -157,6 +162,17 @@ impl Store{
 #[cfg(test)]
 mod tests{
  use super::*;
+ #[test]fn explicit_writer_unlock_with_retained_descriptor(){
+  let dir=std::env::temp_dir().join(format!("cipherlint-c07-lock-{}",std::process::id()));
+  let store=Store::open(&dir).unwrap();
+  let retained=store._lock.0.try_clone().unwrap();
+  assert!(matches!(Store::open(&dir),Err(Error::Busy)));
+  drop(store);
+  // A retained duplicate must not keep the old exclusive lock after normal drop.
+  let reopened=Store::open(&dir).unwrap();
+  assert!(matches!(Store::open(&dir),Err(Error::Busy)));
+  drop(retained);drop(reopened);fs::remove_dir_all(dir).unwrap();
+ }
  #[test]fn sha256_known_vector(){assert_eq!(digest(b"abc").unwrap(),"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");}
  #[test]fn actual_identity_and_scope(){let own=uid().unwrap();assert!(uid_from(Path::new("/nonexistent-cipherlint-identity")).is_err());let mut g=Grant::local("one",true).unwrap();assert_eq!(g.consume(own,"two",true),Err(Error::Unauthorized));assert_eq!(g.consume(own.wrapping_add(1),"one",true),Err(Error::Unauthorized));assert_eq!(g.consume(own,"one",false),Err(Error::Unauthorized));assert_eq!(g.consume(own,"one",true),Ok(()));assert_eq!(g.consume(own,"one",true),Err(Error::Replay));let mut g=Grant::local("one",true).unwrap();g.expires=Instant::now();assert_eq!(g.consume(own,"one",true),Err(Error::Expired));}
  #[test]fn crash_child(){let Ok(root)=std::env::var("C05_CRASH_TEST_ROOT")else{return};let phase=std::env::var("C05_CRASH_TEST_PHASE").unwrap();let mut s=Store::open(Path::new(&root)).unwrap();let mut g=Grant::local("new",true).unwrap();s.put_with(&mut g,"new-op","new",b"new bytes",|p|{if p==phase{std::process::exit(91)}}).unwrap();panic!("checkpoint missed");}

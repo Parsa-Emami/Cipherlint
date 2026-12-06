@@ -49,13 +49,13 @@ await suite('setup',()=>npmRun('ci','--ignore-scripts','--no-audit','--no-fund')
 await suite('setup-offline',()=>npmRun('run','setup','--','--skip-install','--offline'));
 await suite('rust-discovery',()=>{
  const log=run('cargo',['test','--workspace','--locked','--offline','--','--list']);
- for(const name of ['actual_grammars','cancellation_and_deadline','actual_interruption_recovery','actual_disk_full_recovery','missing_manifest_preserves_accepted_bytes','policy_pass_and_violation_distinct','scan_valid_config_never_claims_success','cancel_and_stalled_input_are_bounded','invalid_utf8_args_and_symlink_root_fail_closed'])assert(log.includes(name+': test'),'Missing Rust test: '+name);
+ for(const name of ['actual_grammars','cancellation_and_deadline','actual_interruption_recovery','actual_disk_full_recovery','missing_manifest_preserves_accepted_bytes','policy_pass_and_violation_distinct','scan_valid_config_never_claims_success','cancel_and_stalled_input_are_bounded','invalid_utf8_args_and_symlink_root_fail_closed','explicit_writer_unlock_with_retained_descriptor'])assert(log.includes(name+': test'),'Missing Rust test: '+name);
  return log;
 });
 await suite('rust',()=>{
  const log=run('cargo',['test','--workspace','--locked','--offline']);
  const counts=[...log.matchAll(/test result: ok\. (\d+) passed; 0 failed; 0 ignored/g)].map(m=>+m[1]);
- assert(counts.reduce((a,b)=>a+b,0)>=22&&counts.filter(n=>n>0).length>=4,'Missing Rust suites');
+ assert(counts.reduce((a,b)=>a+b,0)>=23&&counts.filter(n=>n>0).length>=4,'Missing Rust suites');
  return log;
 });
 await suite('runtime-lifecycle',()=>tap(['tests/web/local-launch.test.mjs'],9));
