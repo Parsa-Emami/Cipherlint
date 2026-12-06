@@ -134,14 +134,16 @@ pub fn validate(kind:&str,bytes:&[u8],b:&Budget)->Result<(),Error>{
  match kind{"input"=>input_semantics(&serde_json::from_value(v).map_err(|_|Error::InvalidContract)?)?,"result"=>result_semantics(&serde_json::from_value(v).map_err(|_|Error::InvalidContract)?,b)?,_=>unreachable!()}
  b.check()
 }
+pub fn read_bounded(b:&Budget)->Result<Vec<u8>,Error>{
+ b.check()?;let (tx,rx)=mpsc::sync_channel(1);
+ std::thread::spawn(move||{let mut bytes=Vec::new();let r=io::stdin().take(MAX_BYTES as u64+1).read_to_end(&mut bytes).map(|_|bytes).map_err(|_|Error::Io);let _=tx.send(r);});
+ rx.recv_timeout(b.duration.saturating_sub(b.start.elapsed())).map_err(|_|Error::Deadline)?
+}
 pub fn cli(kind:&str,cancel:bool)->i32{
  let flag=Arc::new(AtomicBool::new(cancel));let b=Budget::new(Duration::from_secs(2),flag);
  let outcome=(||{
   b.check()?;
-  // A stalled pipe must not extend the total deadline. Process exits after timeout, even if reader is blocked.
-  let (tx,rx)=mpsc::sync_channel(1);
-  std::thread::spawn(move||{let mut bytes=Vec::new();let r=io::stdin().take(MAX_BYTES as u64+1).read_to_end(&mut bytes).map(|_|bytes).map_err(|_|Error::Io);let _=tx.send(r);});
-  let bytes=rx.recv_timeout(b.duration.saturating_sub(b.start.elapsed())).map_err(|_|Error::Deadline)??;
+  let bytes=read_bounded(&b)?;
   validate(kind,&bytes,&b)
  })();
  match outcome{Ok(())=>{println!("{}",json!({"schema_version":"1","status":"valid","kind":kind}));0},Err(e)=>{println!("{}",json!({"schema_version":"1","status":"error","code":e.code()}));2}}

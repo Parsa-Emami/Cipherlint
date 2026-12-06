@@ -19,7 +19,7 @@ fn uid_from(path:&Path)->R<u32>{
  if ids.len()!=4||ids.iter().any(|x|*x!=ids[0]){return Err(Error::Unauthorized)}Ok(ids[0])
 }
 fn uid()->R<u32>{uid_from(Path::new("/proc/self/status"))}
-fn id(v:&str)->bool{!v.is_empty()&&v.len()<=128&&v.as_bytes()[0].is_ascii_alphanumeric()&&v.bytes().all(|b|b.is_ascii_alphanumeric()||b"_-.".contains(&b))}
+pub fn valid_id(v:&str)->bool{!v.is_empty()&&v.len()<=128&&v.as_bytes()[0].is_ascii_alphanumeric()&&v.bytes().all(|b|b.is_ascii_alphanumeric()||b"_-.".contains(&b))}
 fn hash_ok(v:&str)->bool{v.len()==64&&v.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))}
 fn digest(bytes:&[u8])->R<String>{
  // Trust the OS-installed absolute executable, not PATH or shell/user arguments.
@@ -39,7 +39,7 @@ pub struct Receipt{pub operation_id:String,pub object_id:String,pub sha256:Strin
 struct Manifest{version:u32,owner:u32,generation:u64,records:BTreeMap<String,Receipt>}
 pub struct Grant{owner:u32,object:String,expires:Instant,used:bool,write:bool}
 impl Grant{
- pub fn local(object:&str,write:bool)->R<Self>{if !id(object){return Err(Error::InvalidId)}Ok(Self{owner:uid()?,object:object.into(),expires:Instant::now()+Duration::from_secs(30),used:false,write})}
+ pub fn local(object:&str,write:bool)->R<Self>{if !valid_id(object){return Err(Error::InvalidId)}Ok(Self{owner:uid()?,object:object.into(),expires:Instant::now()+Duration::from_secs(30),used:false,write})}
  fn consume(&mut self,owner:u32,object:&str,write:bool)->R<()>{
   if self.used{return Err(Error::Replay)}
   if Instant::now()>=self.expires{return Err(Error::Expired)}
@@ -74,7 +74,22 @@ impl Store{
   lock.try_lock().map_err(|_|Error::Busy)?;
   let manifest=match fs::symlink_metadata(root.join("manifest.json")){
    Ok(_)=>serde_json::from_slice(&read_private(&root.join("manifest.json"),owner,MAX_MANIFEST)?).map_err(|_|Error::Corrupt)?,
-   Err(e) if e.kind()==io::ErrorKind::NotFound=>Manifest{version:1,owner,generation:0,records:BTreeMap::new()},
+   Err(e) if e.kind()==io::ErrorKind::NotFound=>{
+    // An absent manifest must never reinterpret accepted blobs as orphans.
+    // Before the first transaction only the lock and an interrupted initial stage may exist.
+    for entry in fs::read_dir(root).map_err(ioerr)?{
+     let entry=entry.map_err(ioerr)?;let name=entry.file_name();
+     if name!="writer.lock"&&name!="manifest.stage"{return Err(Error::Corrupt)}
+     check_meta(&fs::symlink_metadata(entry.path()).map_err(ioerr)?,owner,false)?;
+    }
+    let initial=Manifest{version:1,owner,generation:0,records:BTreeMap::new()};
+    let mp=root.join("manifest.stage");
+    if mp.exists(){fs::remove_file(&mp).map_err(ioerr)?;}
+    stage(&mp,&serde_json::to_vec(&initial).map_err(|_|Error::Corrupt)?)?;
+    fs::rename(&mp,root.join("manifest.json")).map_err(ioerr)?;
+    File::open(root).and_then(|f|f.sync_all()).map_err(ioerr)?;
+    initial
+   },
    Err(e)=>return Err(ioerr(e))
   };
   let mut store=Self{root:root.to_owned(),owner,_lock:lock,manifest,poisoned:false};
@@ -87,7 +102,7 @@ impl Store{
   if m.version!=1||m.owner!=self.owner||m.records.len()>MAX_RECORDS||m.generation!=m.records.len() as u64{return Err(Error::Corrupt)}
   let mut objects=BTreeSet::new();let mut generations=BTreeSet::new();let mut refs=BTreeSet::new();let mut total=0u64;
   for (op,r) in &m.records{
-   if op!=&r.operation_id||!id(op)||!id(&r.object_id)||!hash_ok(&r.sha256)||r.owner!=self.owner||r.generation==0||r.generation>m.generation||!generations.insert(r.generation)||!objects.insert(&r.object_id)||r.bytes==0||r.bytes>MAX_BYTES as u64{return Err(Error::Corrupt)}
+   if op!=&r.operation_id||!valid_id(op)||!valid_id(&r.object_id)||!hash_ok(&r.sha256)||r.owner!=self.owner||r.generation==0||r.generation>m.generation||!generations.insert(r.generation)||!objects.insert(&r.object_id)||r.bytes==0||r.bytes>MAX_BYTES as u64{return Err(Error::Corrupt)}
    total=total.checked_add(r.bytes).ok_or(Error::Corrupt)?;if total>MAX_TOTAL{return Err(Error::Corrupt)}
    let b=read_private(&self.blob(&r.sha256),self.owner,MAX_BYTES).map_err(|_|Error::Corrupt)?;
    if b.len() as u64!=r.bytes||digest(&b)?!=r.sha256{return Err(Error::Corrupt)}
@@ -111,7 +126,7 @@ impl Store{
  pub fn put(&mut self,grant:&mut Grant,op:&str,object:&str,bytes:&[u8])->R<Receipt>{self.put_with(grant,op,object,bytes,|_|{})}
  fn put_with(&mut self,grant:&mut Grant,op:&str,object:&str,bytes:&[u8],mut checkpoint:impl FnMut(&str))->R<Receipt>{
   if self.poisoned{return Err(Error::CommitUncertain)}
-  if !id(op)||!id(object){return Err(Error::InvalidId)}
+  if !valid_id(op)||!valid_id(object){return Err(Error::InvalidId)}
   grant.consume(self.owner,object,true)?;
   if bytes.is_empty()||bytes.len()>MAX_BYTES{return Err(Error::Limit)}
   let h=digest(bytes)?;
@@ -146,7 +161,7 @@ mod tests{
  #[test]fn actual_identity_and_scope(){let own=uid().unwrap();assert!(uid_from(Path::new("/nonexistent-cipherlint-identity")).is_err());let mut g=Grant::local("one",true).unwrap();assert_eq!(g.consume(own,"two",true),Err(Error::Unauthorized));assert_eq!(g.consume(own.wrapping_add(1),"one",true),Err(Error::Unauthorized));assert_eq!(g.consume(own,"one",false),Err(Error::Unauthorized));assert_eq!(g.consume(own,"one",true),Ok(()));assert_eq!(g.consume(own,"one",true),Err(Error::Replay));let mut g=Grant::local("one",true).unwrap();g.expires=Instant::now();assert_eq!(g.consume(own,"one",true),Err(Error::Expired));}
  #[test]fn crash_child(){let Ok(root)=std::env::var("C05_CRASH_TEST_ROOT")else{return};let phase=std::env::var("C05_CRASH_TEST_PHASE").unwrap();let mut s=Store::open(Path::new(&root)).unwrap();let mut g=Grant::local("new",true).unwrap();s.put_with(&mut g,"new-op","new",b"new bytes",|p|{if p==phase{std::process::exit(91)}}).unwrap();panic!("checkpoint missed");}
  #[test]fn actual_interruption_recovery(){for phase in ["staged","blob_published","manifest_staged","manifest_published"]{
-  let dir=std::env::temp_dir().join(format!("cipherlint-c05-crash-{}-{phase}",std::process::id()));
+  let dir=std::env::temp_dir().join(format!("cipherlint-c05-crash-{}-{phase}",std::process::valid_id()));
   {let mut s=Store::open(&dir).unwrap();s.put(&mut Grant::local("old",true).unwrap(),"old-op","old",b"old bytes").unwrap();}
   let status=Command::new(std::env::current_exe().unwrap()).args(["--exact","portable::tests::crash_child","--nocapture"]).env("C05_CRASH_TEST_ROOT",&dir).env("C05_CRASH_TEST_PHASE",phase).status().unwrap();assert_eq!(status.code(),Some(91));
   {let mut s=Store::open(&dir).unwrap();assert_eq!(s.get(&mut Grant::local("old",false).unwrap(),"old").unwrap(),b"old bytes");
