@@ -15,10 +15,12 @@
     },
     {
       "id": "C02",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Exact locks resolved by official CI run 47621498330; committed for strict resource and offline-build verification."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C02.json"
+      ],
+      "source_identity": "sha256:ec8aebf69f1e81c9e60dc0f0da3038a2ec2eb55d5c072f8b4825b6cda3020afa",
+      "notes": "Strict CI verified official archive hashes, 27 Rust crates, 70 npm lock entries, nine tests and locked offline grammar probe. No product engine claim."
     },
     {
       "id": "C03",

@@ -23,7 +23,7 @@
   "full_engine_platform_target": "Linux x86_64; other platforms need their own installed evidence",
   "paid_or_cloud_account_required": false,
   "owned_domain_required": false,
-  "versions": "Pinned official resources in docs/engineering/toolchain-lock.json; Cargo.lock and package-lock.json are required. Strict C02 CI must pass.",
+  "versions": "C02 verified official locked resources in docs/engineering/toolchain-lock.json; Linux x86_64 grammar probe built offline with pre-fetched locked dependencies.",
   "full_engine_requires": [
     "Linux x86_64 GNU",
     "Git",
