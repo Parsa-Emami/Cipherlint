@@ -26,7 +26,8 @@
     "release:check": "node scripts/roadmap.mjs release-check",
     "test:clone": "node scripts/clone-smoke.mjs",
     "start:web": "node scripts/serve-web.mjs",
-    "test:engine": "cargo test --workspace --locked && node --test tests/web/local-launch.test.mjs"
+    "test:engine": "cargo test --workspace --locked && node --test tests/web/local-launch.test.mjs && npm run test:contracts",
+    "test:contracts": "node --test tests/contracts/domain-contracts.test.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

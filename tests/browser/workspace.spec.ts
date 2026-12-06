@@ -39,3 +39,16 @@ test('C03 browser observes real local runtime without claiming scanner readiness
   await page.reload();
   await expect(page.getByTestId('engine-health')).toContainText('Local runtime unavailable');
 });
+
+test('C04 validates actual versioned reports in tab, no uploads, rejects malformed coverage',async({page})=>{
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url());});
+ await page.goto('/');
+ await page.getByLabel('Choose JSON file').setInputFiles('tests/fixtures/cipherlint/C04/result.json');
+ await expect(page.getByRole('status')).toContainText('CipherLint v1 result contract valid locally');
+ await page.getByLabel('Choose JSON file').setInputFiles('tests/fixtures/cipherlint/C04/invalid.json');
+ await expect(page.getByRole('alert')).toContainText('invalid_contract');
+ await expect(page.getByRole('status')).toHaveCount(0);
+ await page.getByLabel('Choose JSON file').setInputFiles('tests/fixtures/cipherlint/C04/partial.json');
+ await expect(page.getByRole('status')).toContainText('Findings are not independently verified');
+ expect(uploads).toEqual([]);
+});
