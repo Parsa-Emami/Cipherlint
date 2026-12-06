@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "commit_id": "C05",
+  "source_identity": "sha256:80e6468e74ee78273b9bb4a8d2b689a915266f75596a2462d1c0750a43094ea4",
+  "tested_commit": "f3fb6a845e069dc07b841370c912639335197439",
+  "tested_tree": "a095382b0cab2725488ef44699aba06373458c02",
+  "reviewer_type": "implementation-agent cumulative self-review; not independent approval",
+  "passed": true,
+  "scope": [
+    "C01 reference specification and synthetic fixture verifier",
+    "C02 resource lock, pinned upstream inventory and independent verification",
+    "C03 Rust runtime, authenticated health, Node supervisor, setup, static server and browser boundary",
+    "C04 typed metadata contracts, bounds, browser parity and Rust CLI validators",
+    "C05 file store, grants, atomic manifest, immutable blobs, CLI persistence, real crash/ENOSPC and recovery",
+    "review-gate policy and Python/Node plan validators, CI and source evidence"
+  ],
+  "findings": [
+    {
+      "id": "C05-R01",
+      "severity": "high",
+      "path": "crates/core/src/portable.rs",
+      "issue": "Absent manifest could classify accepted blobs as orphan data and delete them.",
+      "status": "resolved",
+      "remediation": "Publish empty manifest before first blob; fail closed when missing manifest coexists with blobs; preserve accepted bytes.",
+      "verification": "missing_manifest_preserves_accepted_bytes; web CI 47625295135"
+    },
+    {
+      "id": "C05-R02",
+      "severity": "medium",
+      "path": "crates/cli/src/storage.rs",
+      "issue": "Stalled stdin could block import without deadline.",
+      "status": "resolved",
+      "remediation": "Share C04 bounded read and deadline.",
+      "verification": "C05 invalid operation, missing read and stalled stdin have no store side effect"
+    },
+    {
+      "id": "C05-R03",
+      "severity": "medium",
+      "path": "crates/cli/src/storage.rs",
+      "issue": "Invalid operation IDs and missing read could create local state.",
+      "status": "resolved",
+      "remediation": "Reject invalid IDs and missing root before store open.",
+      "verification": "C05 invalid operation, missing read and stalled stdin have no store side effect"
+    },
+    {
+      "id": "C05-R04",
+      "severity": "medium",
+      "path": "crates/core/src/portable.rs",
+      "issue": "Hash provider is OS-managed; same-UID malicious modifications and stale whole-store snapshots are outside single-account trust boundary.",
+      "status": "documented limitation",
+      "remediation": "Absolute trusted OS provider, SHA-256 known vector, recorded version, no remote route; independent signed authority/release provenance and restore remain later work."
+    },
+    {
+      "id": "C05-R05",
+      "severity": "low",
+      "path": "crates/cli/src/contracts.rs",
+      "issue": "Typed metadata model fields are not all consumed until scanning; compiler dead-code warnings.",
+      "status": "deferred to actual scanner",
+      "remediation": "Do not suppress warnings broadly; consume types when scanner is implemented."
+    }
+  ],
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run setup -- --skip-install --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:contracts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:storage",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "C05_DISK_FULL_ROOT=<isolated 2 MiB tmpfs> cargo test -p cipherlint-core --locked --test portable actual_disk_full_recovery -- --exact --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "/usr/bin/sha256sum --version",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "sha256sum tests/fixtures/cipherlint/C05/*",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295142"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295142"
+    },
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295149"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295185"
+    },
+    {
+      "command": "python3 scripts/resolve-resources.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295185"
+    }
+  ],
+  "limitations": [
+    "No independent human review; no exhaustive security proof or claim of zero defects.",
+    "Review scoped to active C01-C05 implementation, not archived legacy.",
+    "No multi-user identity, malicious same-UID protection, hardware power-loss proof or production scanner.",
+    "C05 implements process interruption, ENOSPC and local account-scoped report persistence; no actual scan jobs."
+  ]
+}

@@ -1,18 +1,125 @@
 {
   "project": "CipherLint",
   "date": "2026-12-06",
-  "base_commit": "45155f14d65e683ff8235f7849dc68221e372345",
+  "base_commit": "f3fb6a845e069dc07b841370c912639335197439",
   "core_tasks_verified": [
     "C01",
     "C02",
     "C03",
-    "C04"
+    "C04",
+    "C05"
   ],
   "current_core_ready": false,
-  "next_task": "C05",
-  "blockers": [
-    "Actual CI and cumulative review evidence pending"
-  ],
+  "next_task": "C06",
+  "blockers": [],
   "protected_paths_changed": [],
-  "continuation": "Verify C05 actual filesystem including bounded tmpfs ENOSPC, crash/replay/authorization and cumulative checkpoint review."
+  "tested_source_identity": "sha256:80e6468e74ee78273b9bb4a8d2b689a915266f75596a2462d1c0750a43094ea4",
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run setup -- --skip-install --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:contracts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:storage",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "C05_DISK_FULL_ROOT=<isolated 2 MiB tmpfs> cargo test -p cipherlint-core --locked --test portable actual_disk_full_recovery -- --exact --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "/usr/bin/sha256sum --version",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "sha256sum tests/fixtures/cipherlint/C05/*",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295142"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295142"
+    },
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295149"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295185"
+    },
+    {
+      "command": "python3 scripts/resolve-resources.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295185"
+    }
+  ],
+  "continuation": "C06 adds pinned clean checkout engine CI, mandatory test discovery, provider-backed integration and signed ephemeral test evidence negative cases. Review checkpoints C10/C15/C20/C25/C30/C35 remain mandatory."
 }

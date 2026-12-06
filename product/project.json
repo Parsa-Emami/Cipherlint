@@ -91,7 +91,7 @@
     "default_engine_enabled": false,
     "preview_storage": "tab memory only",
     "offline_supported": false,
-    "engine_status": "local runtime and typed metadata validation verified; scanner planned",
+    "engine_status": "runtime, typed report validation and private CLI report storage verified; scanner planned",
     "source": "apps/web/src/main.tsx",
     "existing_backend": null,
     "runtime_ready": true

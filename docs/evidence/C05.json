@@ -2,11 +2,161 @@
   "schema_version": 1,
   "project": "CipherLint",
   "commit_id": "C05",
-  "passed": false,
+  "passed": true,
   "planning_template": false,
-  "source_identity": null,
-  "commands": [],
+  "scope": "Single-host scoped local report storage, immutable bytes, atomic manifest, durable operation replay, interruption and actual ENOSPC recovery; scanner disabled.",
+  "tested_commit": "f3fb6a845e069dc07b841370c912639335197439",
+  "ci_merge_commit": "b6698b0d0a11bc195d5ff6872b5c9fcec54fc294",
+  "tested_tree": "a095382b0cab2725488ef44699aba06373458c02",
+  "source_identity": "sha256:80e6468e74ee78273b9bb4a8d2b689a915266f75596a2462d1c0750a43094ea4",
+  "source_identity_method": "Observed contracts source identity and matching clean-clone tested tree.",
+  "tools": {
+    "node": "24.19.0",
+    "npm_web_ci": "11.17.0",
+    "npm_resource_probe": "11.9.0",
+    "rust": "1.99.1",
+    "hash_provider": "sha256sum (uutils coreutils) 0.10.0",
+    "platform": "GitHub Actions Linux x86_64"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C05/README.md": "c6793e236d8b5a2a04afdce5e4c4091c09ce77091cad4e0b4315ff6ef487940e",
+    "tests/fixtures/cipherlint/C05/expected.json": "711e79cde5ef253bb5b58846a27eeb371fc179a5903493415cd4b9592aa84c99",
+    "tests/fixtures/cipherlint/C05/report.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc"
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run setup -- --skip-install --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:contracts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:storage",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "C05_DISK_FULL_ROOT=<isolated 2 MiB tmpfs> cargo test -p cipherlint-core --locked --test portable actual_disk_full_recovery -- --exact --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "/usr/bin/sha256sum --version",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "sha256sum tests/fixtures/cipherlint/C05/*",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295135"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295142"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295142"
+    },
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295149"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295185"
+    },
+    {
+      "command": "python3 scripts/resolve-resources.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625295185"
+    }
+  ],
   "results": {
-    "status": "pending"
-  }
+    "rust_tests_reported": 14,
+    "actual_enospc_separate_pass": true,
+    "crash_checkpoint_count": 4,
+    "node_regression_tests": 34,
+    "contract_tests": 32,
+    "storage_cli_tests": 2,
+    "browser_tests": 4,
+    "missing_manifest_preserves_blob": true,
+    "stalled_import_timeout": true,
+    "actual_replay_and_restart": true,
+    "clean_clone": true,
+    "cached_offline_setup": true,
+    "scanner_ready": false,
+    "review": "docs/reviews/C05.json",
+    "ci_runs": [
+      47625295135,
+      47625295142,
+      47625295149,
+      47625295185
+    ]
+  },
+  "limitations": [
+    "No independent human review; no exhaustive security proof or claim of zero defects.",
+    "Review scoped to active C01-C05 implementation, not archived legacy.",
+    "No multi-user identity, malicious same-UID protection, hardware power-loss proof or production scanner.",
+    "C05 implements process interruption, ENOSPC and local account-scoped report persistence; no actual scan jobs."
+  ]
 }
