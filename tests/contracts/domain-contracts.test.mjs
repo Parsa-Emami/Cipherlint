@@ -42,7 +42,23 @@ test('C04 malformed and duplicate keys fail closed',()=>{both('input','{','inval
 test('C04 actual wire byte cap',()=>both('input',' '.repeat(1048577),'size_limit'));
 test('C04 actual cancellation and stalled input timeout',async()=>{
  assert.equal(actual('input',JSON.stringify(input),['--cancel']).code,'cancelled');
- const p=spawn(binary,['validate','input'],{cwd:root,stdio:['pipe','pipe','pipe']});let data='';p.stdout.on('data',x=>data+=x);p.stdin.on('error',()=>{});p.stdin.write('{');const [code]=await once(p,'exit');assert.equal(code,2);assert.equal(JSON.parse(data).code,'deadline_exceeded');p.stdin.destroy();
+ const p=spawn(binary,['validate','input'],{cwd:root,stdio:['pipe','pipe','pipe']});let data='';p.stdout.on('data',x=>data+=x);p.stdin.on('error',()=>{});p.stdin.write('{');const [code]=await once(p,'close');assert.equal(code,2);assert.equal(JSON.parse(data).code,'deadline_exceeded');p.stdin.destroy();
  const q=spawn(binary,['validate','input'],{cwd:root,stdio:['pipe','pipe','pipe']});const exit=once(q,'exit');q.kill('SIGTERM');const [c,s]=await exit;assert.equal(c,null);assert.equal(s,'SIGTERM');q.stdin.destroy();
 });
 test('C04 repeated independent CLI executions preserve exact outcome',()=>{const wire=JSON.stringify(result);assert.deepEqual(actual('result',wire),actual('result',wire));});
+
+test('C04 integral JSON numbers and Unicode scalar text remain compatible',()=>{
+ both('input',JSON.stringify(input).replace('"max_files":10000','"max_files":1e4'));
+ const v=structuredClone(result);v.findings[0].explanation='Unicode é 🌍';both('result',JSON.stringify(v));
+ v.findings[0].explanation='\ud800';both('result',JSON.stringify(v),'invalid_json');
+});
+test('C04 non-integral numbers, escaped duplicate keys and terminal line breaks rejected',()=>{
+ both('input',JSON.stringify(input).replace('"max_files":10000','"max_files":1.5'),'invalid_contract');
+ both('input',JSON.stringify(input).replace('"schema_version":"1"','"schema_version":"1","schema_\\u0076ersion":"1"'),'invalid_json');
+ const v=structuredClone(input);v.request_id='id\n';both('input',JSON.stringify(v),'invalid_contract');
+});
+test('C04 large valid bounded metadata and structural complexity limits',()=>{
+ const v=structuredClone(input);v.targets=Array.from({length:10000},(_,i)=>'src/f'+i+'.py');both('input',JSON.stringify(v));
+ const deeply='{"schema_version":"1","extra":'+ '['.repeat(40)+'0'+']'.repeat(40)+'}';both('input',deeply,'size_limit');
+ const tooMany='{"schema_version":"1","extra":['+Array(20001).fill('0').join(',')+']}';const r=actual('input',tooMany);assert.equal(r.exit,2);assert.throws(()=>validateDomainContract('input',tooMany),e=>e.code==='size_limit');
+});

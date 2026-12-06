@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import input from '../../../../contracts/input.schema.json' with {type:'json'};
 import result from '../../../../contracts/result.schema.json' with {type:'json'};
+const patterns=new Map();
+const scalar=s=>{for(const c of s){const n=c.codePointAt(0);if(n>=0xd800&&n<=0xdfff)fail('invalid_json');}return s;};
 const fail=code=>{const e=new Error(code);e.code=code;throw e;};
 const req=ok=>{if(!ok)fail('invalid_contract');};
 const within=(n,min,max)=>(min===undefined||n>=min)&&(max===undefined||n<=max);
@@ -10,12 +12,12 @@ export function parseContractJson(text){
  // Scan tokens and reject duplicate keys before returning the native parsed value.
  let pos=0,nodes=0;
  const ws=()=>{while(pos<text.length&&/[\t\n\r ]/.test(text[pos]))pos++;};
- function string(){ws();const start=pos;if(text[pos++]!=='"')fail('invalid_json');while(pos<text.length){const c=text[pos++];if(c==='\\'){pos++;continue;}if(c==='"'){try{return JSON.parse(text.slice(start,pos));}catch{fail('invalid_json');}}}fail('invalid_json');}
+ function string(){ws();const start=pos;if(text[pos++]!=='"')fail('invalid_json');while(pos<text.length){const c=text[pos++];if(c==='\\'){pos++;continue;}if(c==='"'){try{return scalar(JSON.parse(text.slice(start,pos)));}catch{fail('invalid_json');}}}fail('invalid_json');}
  function value(depth){ws();if(++nodes>20000||depth>32)fail('size_limit');const c=text[pos];
   if(c==='{'){pos++;ws();const keys=new Set();if(text[pos]==='}'){pos++;return;}for(;;){const k=string();if(keys.has(k))fail('invalid_json');keys.add(k);ws();if(text[pos++]!==':')fail('invalid_json');value(depth+1);ws();const d=text[pos++];if(d==='}')return;if(d!==',')fail('invalid_json');}}
   if(c==='['){pos++;ws();if(text[pos]===']'){pos++;return;}for(;;){value(depth+1);ws();const d=text[pos++];if(d===']')return;if(d!==',')fail('invalid_json');}}
   if(c==='"'){string();return;}
-  const m=/^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/.exec(text.slice(pos));if(!m)fail('invalid_json');pos+=m[0].length;
+  const token=/(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/y;token.lastIndex=pos;const m=token.exec(text);if(!m)fail('invalid_json');pos+=m[0].length;
  }
  value(0);ws();if(pos!==text.length)fail('invalid_json');
  try{return JSON.parse(text);}catch{fail('invalid_json');}
@@ -26,7 +28,7 @@ function shape(v,s){
  switch(s.type){
  case 'object':req(v!==null&&typeof v==='object'&&!Array.isArray(v));for(const k of s.required)req(Object.hasOwn(v,k));for(const [k,x] of Object.entries(v)){req(Object.hasOwn(s.properties,k));shape(x,s.properties[k]);}break;
  case 'array':req(Array.isArray(v)&&within(v.length,s.minItems,s.maxItems));if(s.uniqueItems)req(new Set(v.map(x=>JSON.stringify(x))).size===v.length);for(const x of v)shape(x,s.items);break;
- case 'string':req(typeof v==='string'&&within([...v].length,s.minLength,s.maxLength));if(s.pattern)req(new RegExp(s.pattern).test(v)&&!v.endsWith('\n'));break;
+ case 'string':req(typeof v==='string'&&within([...v].length,s.minLength,s.maxLength));if(s.pattern){if(!patterns.has(s.pattern))patterns.set(s.pattern,new RegExp(s.pattern));req(patterns.get(s.pattern).exec(v)?.[0]===v);}break;
  case 'integer':req(Number.isSafeInteger(v)&&within(v,s.minimum,s.maximum));break;
  case 'boolean':req(typeof v==='boolean');break;
  default:fail('invalid_contract');

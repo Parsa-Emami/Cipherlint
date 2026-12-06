@@ -3,6 +3,7 @@
 use serde::{Deserialize, Deserializer, de::{self, Visitor, MapAccess, SeqAccess}};
 use serde_json::{Value, Map, json};
 use regex::Regex;
+use std::collections::HashMap;
 use std::{fmt, io::{self,Read}, sync::{Arc,atomic::{AtomicBool,Ordering},mpsc}, time::{Duration,Instant}};
 pub const MAX_BYTES:usize=1_048_576;
 const MAX_NODES:usize=20_000;
@@ -41,7 +42,10 @@ pub struct Position { pub line:u32,pub column:u32 }
 pub struct Finding { pub finding_id:String,pub rule_id:String,pub severity:Severity,pub confidence:Confidence,pub language:Language,pub path:String,pub start:Position,pub end:Position,pub explanation:String,pub remediation:String }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Diagnostic { pub code:String,pub path:String,pub message:String }
+pub struct Diagnostic { pub code:DiagnosticCode,pub path:String,pub message:String }
+#[derive(Deserialize)]
+#[serde(rename_all="snake_case")]
+pub enum DiagnosticCode { InvalidJson, InvalidContract, UnsupportedVersion, SizeLimit, DeadlineExceeded, Cancelled, ProviderUnavailable, IoError, SyntaxError, UnsupportedSyntax, FileLimit, FileSizeLimit, TotalSizeLimit, InternalError }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Coverage { pub complete:bool,pub files_discovered:u64,pub files_analyzed:u64,pub files_skipped:u64,pub files_failed:u64,pub diagnostics:Vec<Diagnostic> }
@@ -59,7 +63,7 @@ impl<'de> Deserialize<'de> for Strict {
    fn visit_bool<E:de::Error>(self,v:bool)->Result<Strict,E>{Ok(Strict(json!(v)))}
    fn visit_i64<E:de::Error>(self,v:i64)->Result<Strict,E>{Ok(Strict(json!(v)))}
    fn visit_u64<E:de::Error>(self,v:u64)->Result<Strict,E>{Ok(Strict(json!(v)))}
-   fn visit_f64<E:de::Error>(self,v:f64)->Result<Strict,E>{Ok(Strict(json!(v)))}
+   fn visit_f64<E:de::Error>(self,v:f64)->Result<Strict,E>{if v.is_finite()&&v>=0.0&&v<=9_007_199_254_740_991.0&&v.fract()==0.0{Ok(Strict(json!(v as u64)))}else{Ok(Strict(json!(v)))}}
    fn visit_str<E:de::Error>(self,v:&str)->Result<Strict,E>{Ok(Strict(json!(v)))}
    fn visit_string<E:de::Error>(self,v:String)->Result<Strict,E>{Ok(Strict(Value::String(v)))}
    fn visit_unit<E:de::Error>(self)->Result<Strict,E>{Ok(Strict(Value::Null))}
@@ -77,21 +81,22 @@ fn bound(v:&Value,depth:usize,n:&mut usize,b:&Budget)->Result<(),Error>{
 fn require(ok:bool)->Result<(),Error>{if ok{Ok(())}else{Err(Error::InvalidContract)}}
 fn within(n:u64,s:&Value,min:&str,max:&str)->bool{s[min].as_u64().is_none_or(|x|n>=x)&&s[max].as_u64().is_none_or(|x|n<=x)}
 // Audited subset of JSON Schema used by the committed schemas. Fail closed on unsupported types.
-fn schema(v:&Value,s:&Value,b:&Budget)->Result<(),Error>{
+fn schema(v:&Value,s:&Value,b:&Budget,patterns:&mut HashMap<String,Regex>)->Result<(),Error>{
  b.check()?;
  if let Some(c)=s.get("const"){return require(v==c);}
  if let Some(e)=s["enum"].as_array(){return require(e.contains(v));}
  match s["type"].as_str(){
  Some("object")=>{let m=v.as_object().ok_or(Error::InvalidContract)?;let props=s["properties"].as_object().ok_or(Error::InvalidContract)?;
   for k in s["required"].as_array().ok_or(Error::InvalidContract)?{require(m.contains_key(k.as_str().ok_or(Error::InvalidContract)?))?;}
-  for (k,x) in m{schema(x,props.get(k).ok_or(Error::InvalidContract)?,b)?;}
+  for (k,x) in m{schema(x,props.get(k).ok_or(Error::InvalidContract)?,b,patterns)?;}
  },
  Some("array")=>{let a=v.as_array().ok_or(Error::InvalidContract)?;require(within(a.len() as u64,s,"minItems","maxItems"))?;
   if s["uniqueItems"]==true {let mut seen=std::collections::HashSet::new();for x in a{require(seen.insert(x.to_string()))?;}}
-  for x in a{schema(x,&s["items"],b)?;}
+  for x in a{schema(x,&s["items"],b,patterns)?;}
  },
  Some("string")=>{let x=v.as_str().ok_or(Error::InvalidContract)?;require(within(x.chars().count() as u64,s,"minLength","maxLength"))?;
-  if let Some(p)=s["pattern"].as_str(){require(Regex::new(p).map_err(|_|Error::InvalidContract)?.is_match(x)&&!x.ends_with('\n'))?;}
+  if let Some(p)=s["pattern"].as_str(){if !patterns.contains_key(p){patterns.insert(p.to_owned(),Regex::new(p).map_err(|_|Error::InvalidContract)?);}
+   require(patterns[p].find(x).is_some_and(|m|m.start()==0&&m.end()==x.len()))?;}
  },
  Some("integer")=>{let n=v.as_u64().ok_or(Error::InvalidContract)?;require(within(n,s,"minimum","maximum"))?;},
  Some("boolean")=>require(v.is_boolean())?,
@@ -125,7 +130,7 @@ pub fn validate(kind:&str,bytes:&[u8],b:&Budget)->Result<(),Error>{
  if v["schema_version"]!="1"{return Err(Error::UnsupportedVersion);}
  let raw=match kind{"input"=>include_str!("../../../contracts/input.schema.json"),"result"=>include_str!("../../../contracts/result.schema.json"),_=>return Err(Error::InvalidContract)};
  let s:Value=serde_json::from_str(raw).map_err(|_|Error::InvalidContract)?;
- schema(&v,&s,b)?;
+ schema(&v,&s,b,&mut HashMap::new())?;
  match kind{"input"=>input_semantics(&serde_json::from_value(v).map_err(|_|Error::InvalidContract)?)?,"result"=>result_semantics(&serde_json::from_value(v).map_err(|_|Error::InvalidContract)?,b)?,_=>unreachable!()}
  b.check()
 }

@@ -45,7 +45,9 @@ function App({ config }: { config: Runtime }) {
     if (file.size > config.maxPreviewBytes) { setError('File exceeds the preview limit.'); return; }
     busy.current = true;
     try {
-      const text = await file.text();
+      let text: string;
+      try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await file.arrayBuffer()); }
+      catch { throw new Error('invalid_json'); }
       const result = inspectJson(text, config.maxPreviewBytes);
       let contract: 'input' | 'result' | undefined;
       if (Object.hasOwn(result.value, 'schema_version') || Object.hasOwn(result.value, 'scan_id') || Object.hasOwn(result.value, 'request_id')) {
