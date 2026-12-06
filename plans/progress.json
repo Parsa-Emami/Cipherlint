@@ -123,10 +123,10 @@
     },
     {
       "id": "C14",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Weak RNG key provenance rule candidate; actual CI pending."
     },
     {
       "id": "C15",

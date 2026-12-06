@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! C14 rule projection. Findings describe candidate weak RNG data paths, not full scans.
 use crate::compiler::{Compiled,Error};
-use cipherlint_core::{files::{Language,SourceFile},flow::{self,FlowFact,EntropyQuality,entropy_quality},ir::Role};
+use cipherlint_core::{files::Language,flow::{FlowFact,EntropyQuality,entropy_quality},ir::Role};
 use serde::Serialize;
 use std::{sync::atomic::AtomicBool,time::Instant};
 pub const RULE_ID:&str="weak-rng-key-generation";
