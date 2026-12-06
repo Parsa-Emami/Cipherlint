@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C04",
+  "passed": false,
+  "planning_template": false,
+  "scope": "Typed metadata contract implementation; acceptance pending",
+  "source_identity": null,
+  "commands": [],
+  "results": {
+    "status": "pending",
+    "scannerReady": false
+  }
+}

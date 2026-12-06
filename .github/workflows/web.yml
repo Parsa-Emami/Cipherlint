@@ -31,6 +31,9 @@ jobs:
         run: sha256sum tests/fixtures/cipherlint/C03/*.json
       - run: npm run doctor
       - run: npm test
+      - run: npm run test:contracts
+      - name: Record C04 fixture identities
+        run: sha256sum tests/fixtures/cipherlint/C04/*
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:clone

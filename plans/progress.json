@@ -33,10 +33,10 @@
     },
     {
       "id": "C04",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Typed versioned metadata contracts and real CLI/browser validation candidate; strict CI pending."
     },
     {
       "id": "C05",

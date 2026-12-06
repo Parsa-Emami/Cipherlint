@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: Apache-2.0
+import input from '../../../../contracts/input.schema.json' with {type:'json'};
+import result from '../../../../contracts/result.schema.json' with {type:'json'};
+const fail=code=>{const e=new Error(code);e.code=code;throw e;};
+const req=ok=>{if(!ok)fail('invalid_contract');};
+const within=(n,min,max)=>(min===undefined||n>=min)&&(max===undefined||n<=max);
+const pathOk=p=>p.split('/').every(x=>x&&x!=='.'&&x!=='..');
+export function parseContractJson(text){
+ if(new TextEncoder().encode(text).length>1048576)fail('size_limit');
+ // Scan tokens and reject duplicate keys before returning the native parsed value.
+ let pos=0,nodes=0;
+ const ws=()=>{while(pos<text.length&&/[\t\n\r ]/.test(text[pos]))pos++;};
+ function string(){ws();const start=pos;if(text[pos++]!=='"')fail('invalid_json');while(pos<text.length){const c=text[pos++];if(c==='\\'){pos++;continue;}if(c==='"'){try{return JSON.parse(text.slice(start,pos));}catch{fail('invalid_json');}}}fail('invalid_json');}
+ function value(depth){ws();if(++nodes>20000||depth>32)fail('size_limit');const c=text[pos];
+  if(c==='{'){pos++;ws();const keys=new Set();if(text[pos]==='}'){pos++;return;}for(;;){const k=string();if(keys.has(k))fail('invalid_json');keys.add(k);ws();if(text[pos++]!==':')fail('invalid_json');value(depth+1);ws();const d=text[pos++];if(d==='}')return;if(d!==',')fail('invalid_json');}}
+  if(c==='['){pos++;ws();if(text[pos]===']'){pos++;return;}for(;;){value(depth+1);ws();const d=text[pos++];if(d===']')return;if(d!==',')fail('invalid_json');}}
+  if(c==='"'){string();return;}
+  const m=/^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/.exec(text.slice(pos));if(!m)fail('invalid_json');pos+=m[0].length;
+ }
+ value(0);ws();if(pos!==text.length)fail('invalid_json');
+ try{return JSON.parse(text);}catch{fail('invalid_json');}
+}
+function shape(v,s){
+ if(Object.hasOwn(s,'const'))return req(v===s.const);
+ if(s.enum)return req(s.enum.includes(v));
+ switch(s.type){
+ case 'object':req(v!==null&&typeof v==='object'&&!Array.isArray(v));for(const k of s.required)req(Object.hasOwn(v,k));for(const [k,x] of Object.entries(v)){req(Object.hasOwn(s.properties,k));shape(x,s.properties[k]);}break;
+ case 'array':req(Array.isArray(v)&&within(v.length,s.minItems,s.maxItems));if(s.uniqueItems)req(new Set(v.map(x=>JSON.stringify(x))).size===v.length);for(const x of v)shape(x,s.items);break;
+ case 'string':req(typeof v==='string'&&within([...v].length,s.minLength,s.maxLength));if(s.pattern)req(new RegExp(s.pattern).test(v)&&!v.endsWith('\n'));break;
+ case 'integer':req(Number.isSafeInteger(v)&&within(v,s.minimum,s.maximum));break;
+ case 'boolean':req(typeof v==='boolean');break;
+ default:fail('invalid_contract');
+ }
+}
+export function validateDomainContract(kind,text){
+ const v=parseContractJson(text);
+ if(!v||typeof v!=='object'||!Object.hasOwn(v,'schema_version'))fail('invalid_contract');
+ if(v.schema_version!=='1')fail('unsupported_version');
+ if(kind==='input'){shape(v,input);req(v.targets.every(pathOk)&&v.targets.length<=v.limits.max_files&&v.limits.max_file_bytes<=v.limits.max_total_bytes);}
+ else if(kind==='result'){shape(v,result);const c=v.coverage;
+ req(c.files_discovered===c.files_analyzed+c.files_skipped+c.files_failed&&c.complete===(v.status==='complete'));
+ if(v.status==='complete')req(c.files_analyzed>0&&c.files_skipped===0&&c.files_failed===0&&c.diagnostics.length===0);
+ if(v.status==='partial')req(c.files_analyzed>0&&c.diagnostics.length>0);
+ if(v.status==='failed')req(v.findings.length===0&&c.diagnostics.length>0);
+ if(v.status==='unverified')req(v.findings.length===0);
+ req(v.findings.length===0||c.files_analyzed>0);
+ const ids=new Set();for(const f of v.findings){req(!ids.has(f.finding_id)&&pathOk(f.path)&&(f.start.line<f.end.line||f.start.line===f.end.line&&f.start.column<=f.end.column));ids.add(f.finding_id);}
+ req(c.diagnostics.every(d=>pathOk(d.path)));
+ }else fail('invalid_contract');
+ return {schema_version:'1',status:'valid',kind};
+}

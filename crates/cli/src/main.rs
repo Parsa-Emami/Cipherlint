@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! C03 runtime only. No source input, scan admission or security result exists.
+//! Local runtime and metadata validation. No scan admission or source execution.
+mod contracts;
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
@@ -74,8 +75,10 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["--version"] => { println!("cipherlint {VERSION}"); Ok(()) }
-        ["--help"] => { println!("CipherLint {VERSION}\nUsage: cipherlint --version | --help | serve\nserve is supervised local health only; scan is not available."); Ok(()) }
+        ["--help"] => { println!("CipherLint {VERSION}\nUsage: cipherlint --version | --help | serve | validate input|result\nValidation reads bounded JSON metadata from stdin; scanning is not available."); Ok(()) }
         ["serve"] => serve(),
+        ["validate", kind @ ("input" | "result")] => std::process::exit(contracts::cli(kind, false)),
+        ["validate", kind @ ("input" | "result"), "--cancel"] => std::process::exit(contracts::cli(kind, true)),
         _ => Err("unsupported command; use --help (scanner not implemented)".into()),
     };
     if let Err(error) = result { eprintln!("CipherLint: {error}"); std::process::exit(2); }

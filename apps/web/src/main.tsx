@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import project from './generated/project.json';
 import { validateRuntimeConfig } from './lib/runtime-config.mjs';
+import { validateDomainContract } from './lib/domain-contract.mjs';
 import { inspectJson } from './lib/preview.mjs';
 import './styles.css';
 
@@ -28,7 +29,7 @@ function App({ config }: { config: Runtime }) {
   const [page, setPage] = useState<Route>(route);
   const [query, setQuery] = useState('');
   const [stage, setStage] = useState('all');
-  const [preview, setPreview] = useState<{ name: string; bytes: number; fields: string[] } | null>(null);
+  const [preview, setPreview] = useState<{ name: string; bytes: number; fields: string[]; contract?: 'input' | 'result' } | null>(null);
   const [error, setError] = useState('');
   const busy = useRef(false);
   const generation = useRef(0);
@@ -44,8 +45,14 @@ function App({ config }: { config: Runtime }) {
     if (file.size > config.maxPreviewBytes) { setError('File exceeds the preview limit.'); return; }
     busy.current = true;
     try {
-      const result = inspectJson(await file.text(), config.maxPreviewBytes);
-      if (current === generation.current) setPreview({ name: file.name, fields: result.fields, bytes: result.bytes });
+      const text = await file.text();
+      const result = inspectJson(text, config.maxPreviewBytes);
+      let contract: 'input' | 'result' | undefined;
+      if (Object.hasOwn(result.value, 'schema_version') || Object.hasOwn(result.value, 'scan_id') || Object.hasOwn(result.value, 'request_id')) {
+        contract = Object.hasOwn(result.value, 'request_id') ? 'input' : 'result';
+        validateDomainContract(contract, text);
+      }
+      if (current === generation.current) setPreview({ name: file.name, fields: result.fields, bytes: result.bytes, contract });
     } catch (reason) {
       if (current === generation.current) setError(reason instanceof Error ? reason.message : 'Unable to read this file.');
     } finally { busy.current = false; }
@@ -60,9 +67,9 @@ function App({ config }: { config: Runtime }) {
       <p className="intro">{page === 'workspace' ? project.description : 'Track the product plan separately from the web foundation. Each task includes an acceptance target.'}</p>
       {page === 'workspace' ? <>
         <section className="notice" aria-label="Availability"><span className="dot"/><span aria-live="polite" data-testid="engine-health">{runtime === 'ready' ? 'Local Rust runtime ready.' : runtime === 'checking' ? 'Checking local runtime…' : 'Local runtime unavailable; web-only mode.'} Scanner not available; no security results are produced.</span></section>
-        <div className="grid"><section className="panel"><div className="eyebrow">Local file preview</div><h2>Inspect a document</h2><p>Choose a JSON file to inspect its top-level fields. The file stays in memory in this tab and is not uploaded or saved.</p><label className="file-button">Choose JSON file<input aria-label="Choose JSON file" type="file" accept=".json,application/json" onChange={event => { void importFile(event.target.files?.[0]); event.target.value = ''; }}/></label><p className="muted">Maximum {Math.round(config.maxPreviewBytes / 1024)} KiB · JSON structure only</p>
+        <div className="grid"><section className="panel"><div className="eyebrow">Local file preview</div><h2>Inspect a document</h2><p>Choose a JSON file to inspect its top-level fields. The file stays in memory in this tab and is not uploaded or saved.</p><label className="file-button">Choose JSON file<input aria-label="Choose JSON file" type="file" accept=".json,application/json" onChange={event => { void importFile(event.target.files?.[0]); event.target.value = ''; }}/></label><p className="muted">Maximum {Math.round(config.maxPreviewBytes / 1024)} KiB · local JSON and versioned contract validation</p>
           {error && <p role="alert" className="error">{error}</p>}
-          {preview && <div className="preview" role="status"><h3>{preview.name}</h3><p>{preview.bytes} bytes · {preview.fields.length} top-level fields</p><ul>{preview.fields.slice(0, 30).map(field => <li key={field}><code>{field}</code></li>)}</ul><p className="muted">JSON structure checked. Domain validation requires the engine.</p><button onClick={() => { generation.current++; setPreview(null); }}>Clear preview</button></div>}
+          {preview && <div className="preview" role="status"><h3>{preview.name}</h3><p>{preview.bytes} bytes · {preview.fields.length} top-level fields</p><ul>{preview.fields.slice(0, 30).map(field => <li key={field}><code>{field}</code></li>)}</ul><p className="muted">{preview.contract ? 'CipherLint v1 ' + preview.contract + ' contract valid locally. Findings are not independently verified; no scan was performed.' : 'JSON structure checked. Not a validated CipherLint domain contract.'}</p><button onClick={() => { generation.current++; setPreview(null); }}>Clear preview</button></div>}
         </section><section className="panel"><div className="eyebrow">Product contract</div><h2>{project.documentType.replaceAll('-', ' ')}</h2><p>The engine will enforce these domain guarantees.</p><ul className="invariants">{project.invariants.map(invariant => <li key={invariant}>{invariant}</li>)}</ul><a className="text-link" href="#roadmap">Explore the implementation plan <span aria-hidden="true">→</span></a></section></div>
         <section className="panel"><div className="eyebrow">Web foundation</div><h2>Release preparation</h2><div className="milestones">{project.webTasks.map(task => <article key={task.id}><span className="task-id">{task.id}</span><h3>{task.title}</h3><span className={'state ' + task.status}>{task.status.replaceAll('_', ' ')}</span></article>)}</div></section>
       </> : <section className="panel"><div className="filters"><label>Search tasks<input value={query} onChange={event => setQuery(event.target.value)} placeholder="ID or task title" type="search"/></label><label>Stage<select value={stage} onChange={event => setStage(event.target.value)}><option value="all">All stages</option>{[...new Set(project.tasks.map(task => task.stage))].map(value => <option key={value} value={value}>{value}</option>)}</select></label></div><p aria-live="polite" className="muted">{tasks.length} of {project.tasks.length} product tasks</p><ol className="tasks">{tasks.map(task => <li key={task.id}><div className="task-line"><span className="task-id">{task.id}</span><h2>{task.title}</h2><span className="state">{task.status.replaceAll('_', ' ')}</span></div><p>{task.acceptance.join(' ')}</p><p className="muted">Stage: {task.stage} · Prerequisites: {task.dependsOn.join(', ') || 'None'}</p></li>)}</ol>{tasks.length === 0 && <p>No matching tasks.</p>}</section>}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parsa:cipherlint:error:1",
+  "title": "CipherLint error contract v1 (pre-release)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "code"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "status": {
+      "const": "error"
+    },
+    "code": {
+      "enum": [
+        "invalid_json",
+        "invalid_contract",
+        "unsupported_version",
+        "size_limit",
+        "deadline_exceeded",
+        "cancelled",
+        "provider_unavailable",
+        "io_error",
+        "syntax_error",
+        "unsupported_syntax",
+        "file_limit",
+        "file_size_limit",
+        "total_size_limit",
+        "internal_error"
+      ]
+    }
+  }
+}
