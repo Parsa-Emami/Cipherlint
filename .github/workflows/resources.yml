@@ -1,0 +1,31 @@
+name: c02-resources
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  resources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - name: Install exact npm
+        run: |
+          npm install --prefix "$RUNNER_TEMP/c02-npm" --ignore-scripts --no-audit --no-fund npm@11.9.0
+          echo "C02_NPM_CLI=$RUNNER_TEMP/c02-npm/node_modules/npm/bin/npm-cli.js" >> "$GITHUB_ENV"
+      - run: rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
+      - name: Verify committed resource locks and real offline build
+        run: |
+          node scripts/verify-resources.mjs
+          python3 scripts/resolve-resources.py
+          node --test tests/resources/resource-contract.test.mjs
+      - run: node "$C02_NPM_CLI" ci --ignore-scripts --no-audit --no-fund
+      - run: npm run validate:plan
+      - run: node scripts/verify-reference.mjs

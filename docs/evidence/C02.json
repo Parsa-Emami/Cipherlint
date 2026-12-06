@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C02",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Reproducible Linux x86_64 resource selection, locked archive integrity, license metadata and offline grammar compatibility probe; no product engine or crypto findings certified.",
+  "tested_commit": "3704af6c29334646a3cfb746f723b3f810218c49",
+  "ci_merge_commit": "f59aadbb05f3ce27de80347890adc193eab0a4a9",
+  "tested_tree": "53c20d9ec686e99f03fd71ff9a801cb7124e5cfe",
+  "source_identity": "sha256:ec8aebf69f1e81c9e60dc0f0da3038a2ec2eb55d5c072f8b4825b6cda3020afa",
+  "source_identity_method": "Observed contracts CI identity for tested source tree; evidence-only update preserves historical identity",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "platform": "Linux x86_64 GNU"
+  },
+  "resource_lock": "docs/engineering/toolchain-lock.json",
+  "cargo_lock_sha256": "9aa196265a218f169d17cbf1526b603d3effce794e0538664d97b7de431eeb4a",
+  "npm_lock_sha256": "a9066fa83b59afcd371781216a95ec7ee232d69a15bccd06bfe7c081c692d604",
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C02/negative-cases.json": "de2bf8551f03411ffd9d509e003aeda608eb2dc92ca7d8c11c855c992b9c1c05"
+  },
+  "fixture_hash_method": "SHA-256 over fetched bytes checked against Git blob SHA-1 3b97873c7e313c1e1da7f0c22018598fe78847d2",
+  "commands": [
+    {
+      "command": "node scripts/verify-resources.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
+    },
+    {
+      "command": "python3 scripts/resolve-resources.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
+    },
+    {
+      "command": "node --test tests/resources/resource-contract.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
+    },
+    {
+      "command": "node \"$C02_NPM_CLI\" ci --ignore-scripts --no-audit --no-fund",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
+    },
+    {
+      "command": "node scripts/verify-reference.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649351"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649351"
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649351"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649351"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649351"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649338"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649338"
+    },
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649358"
+    }
+  ],
+  "results": {
+    "rust_component_archives_verified": 3,
+    "registry_crates_verified": 27,
+    "npm_packages_in_lock": 70,
+    "c02_tests_passed": 9,
+    "negative_cases_passed": 8,
+    "offline_grammar_probe_passed": true,
+    "official_archive_digest_check_passed": true,
+    "exact_npm_ci_passed": true,
+    "engine_executed": false,
+    "ci_runs": [
+      47621649338,
+      47621649358,
+      47621649393,
+      47621649351
+    ]
+  },
+  "limitations": "Offline probe uses pre-fetched locked Cargo cache; initial dependency acquisition needs network. Full scanner, rule pack, clean host domain workflow, distribution SBOM and non-Linux evidence belong to later phases. Hardware capacity not measured."
+}

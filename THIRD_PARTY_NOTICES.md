@@ -75,10 +75,6 @@ Updated 2026-10-16. These current web facts come from the committed npm lockfile
 | `typescript` | 7.0.2 | Apache-2.0 |
 | `vite` | 8.3.4 | MIT |
 
-## Planned engine resources
+## C02 locked engine resources
 
-- https://doc.rust-lang.org/cargo/
-- https://tree-sitter.github.io/tree-sitter/
-- https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
-
-Resolve exact pins and licenses at C02; upstream resources are not claimed installed by this document.
+Rust/Cargo 1.99.1 (MIT OR Apache-2.0), Tree-sitter 0.25.10, PHP 0.24.2, Python 0.25.0 (MIT), Node 24.19.0 and npm 11.9.0 (Artistic-2.0). Exact official archive digests and all Rust and npm package licenses are enumerated in docs/engineering/toolchain-lock.json. Cargo.lock and package-lock.json are checked by strict CI. Acceptance remains pending until the strict recheck passes. Preserve copyright and license notices, including MPL obligations. C31 completes distributed notices/SBOM. No external rules or container are required; C13 implements local rules. The C02 probe is not the product scanner.
