@@ -96,10 +96,12 @@
     },
     {
       "id": "C11",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "CryptoIR candidate; full actual CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C11.json"
+      ],
+      "source_identity": "sha256:7554819de09654d076a396587e7dbab7aa45a9bf62806779b3559e133bb96a0c",
+      "notes": "Real mixed-language CryptoIR candidates, five roles/source ranges, typed browser/CLI, full CI and early-rejection transport regression verified."
     },
     {
       "id": "C12",
