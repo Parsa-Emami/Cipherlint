@@ -17,3 +17,5 @@ C07 regression hardening: explicitly release the file writer lock on normal/erro
 C08: cargo test -p cipherlint-core --locked --test files; mandatory runtime discovery tests/runtime/discovery.test.mjs; runtime proof requires at least 31 Rust tests, 11 runtime Node tests, seven browser tests and C08 fixture hashes.
 
 C09: cargo test -p cipherlint-parsers --locked --test php; actual PHP reference fixtures, AST spans/parents, invalid encoding, unsupported grammar nodes and bounds; runtime proof requires at least 38 Rust tests, 13 runtime Node tests, eight browser tests and C09 fixture hashes.
+
+C10: shared frontend extraction, cargo workspace includes Python tests, both PHP/Python CLI and browser integration. Mandatory discovery, minimum 45 Rust tests, 15 runtime Node tests, nine browser tests, C10 fixtures and storage parent alias regression.

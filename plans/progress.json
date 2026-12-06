@@ -87,10 +87,10 @@
     },
     {
       "id": "C10",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Python frontend and cumulative review hardening candidate; acceptance pending."
     },
     {
       "id": "C11",

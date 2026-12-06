@@ -1,6 +1,6 @@
 # CipherLint: reference workflow (C01)
 
-Status: specification only; the web shell is a JSON structure preview and does not scan or validate domain reports. All engine execution remains pending. The machine contract is [clone-to-value.json](../../tests/scenarios/clone-to-value.json).
+Status: C01 reference acceptance specification, not a completed scan. The C03–C10 implementation includes local runtime, metadata validation, report storage, source discovery and syntax frontends; rule evaluation and full C30 acceptance remain pending. The machine contract is [clone-to-value.json](../../tests/scenarios/clone-to-value.json).
 
 ## Scope and fixtures
 
