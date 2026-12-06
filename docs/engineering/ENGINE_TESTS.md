@@ -14,4 +14,4 @@ C07 also requires tests/runtime/cli-contract.test.mjs, checking actual Rust CLI 
 
 C07 regression hardening: explicitly release the file writer lock on normal/error scope exit before closing its descriptor, including when another concurrent process temporarily retains the same open file description. The retained-descriptor test is mandatory; the real ENOSPC test remains enabled in both the workspace and separate isolated run.
 
-C08: cargo test -p cipherlint-core --locked --test files; mandatory runtime discovery tests/runtime/discovery.test.mjs; runtime proof requires at least 29 Rust tests, 11 runtime Node tests, seven browser tests and C08 fixture hashes.
+C08: cargo test -p cipherlint-core --locked --test files; mandatory runtime discovery tests/runtime/discovery.test.mjs; runtime proof requires at least 31 Rust tests, 11 runtime Node tests, seven browser tests and C08 fixture hashes.

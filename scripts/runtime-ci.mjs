@@ -49,13 +49,13 @@ await suite('setup',()=>npmRun('ci','--ignore-scripts','--no-audit','--no-fund')
 await suite('setup-offline',()=>npmRun('run','setup','--','--skip-install','--offline'));
 await suite('rust-discovery',()=>{
  const log=run('cargo',['test','--workspace','--locked','--offline','--','--list']);
- for(const name of ['actual_grammars','cancellation_and_deadline','actual_interruption_recovery','actual_disk_full_recovery','missing_manifest_preserves_accepted_bytes','policy_pass_and_violation_distinct','scan_valid_config_never_claims_success','cancel_and_stalled_input_are_bounded','invalid_utf8_args_and_symlink_root_fail_closed','explicit_writer_unlock_with_retained_descriptor','deterministic_order_and_ignore_prefixes','symlink_and_hardlink_escape_fail_closed','actual_file_and_total_budget_and_restart'])assert(log.includes(name+': test'),'Missing Rust test: '+name);
+ for(const name of ['actual_grammars','cancellation_and_deadline','actual_interruption_recovery','actual_disk_full_recovery','missing_manifest_preserves_accepted_bytes','policy_pass_and_violation_distinct','scan_valid_config_never_claims_success','cancel_and_stalled_input_are_bounded','invalid_utf8_args_and_symlink_root_fail_closed','explicit_writer_unlock_with_retained_descriptor','deterministic_order_and_ignore_prefixes','symlink_and_hardlink_escape_fail_closed','actual_file_and_total_budget_and_restart','descriptor_does_not_follow_replaced_source_path','ignored_subtree_is_not_opened_and_depth_is_bounded'])assert(log.includes(name+': test'),'Missing Rust test: '+name);
  return log;
 });
 await suite('rust',()=>{
  const log=run('cargo',['test','--workspace','--locked','--offline']);
  const counts=[...log.matchAll(/test result: ok\. (\d+) passed; 0 failed; 0 ignored/g)].map(m=>+m[1]);
- assert(counts.reduce((a,b)=>a+b,0)>=29&&counts.filter(n=>n>0).length>=5,'Missing Rust suites');
+ assert(counts.reduce((a,b)=>a+b,0)>=31&&counts.filter(n=>n>0).length>=5,'Missing Rust suites');
  return log;
 });
 await suite('runtime-lifecycle',()=>tap(['tests/web/local-launch.test.mjs'],9));

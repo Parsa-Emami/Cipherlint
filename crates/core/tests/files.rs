@@ -46,3 +46,11 @@ fn list(t:&Temp,targets:&[&str],ignores:&[&str],lim:Limits,flag:&AtomicBool)->Re
  let t=Temp::new();t.write("src/a.py",b"a");t.write("src/b.php",b"b");let v=discover(&t.0,&["src".into()],&[Language::Python],&[],limits(),&AtomicBool::new(false)).unwrap();assert_eq!(v.files.len(),1);assert_eq!(v.unsupported_entries,1);
  let v=list(&t,&["src"],&["src"],limits(),&AtomicBool::new(false)).unwrap();assert_eq!(v.files.len(),0);assert_eq!(v.total_bytes,0);assert_eq!(v.ignored_entries,1);
 }
+
+#[test]fn ignored_subtree_is_not_opened_and_depth_is_bounded(){
+ let t=Temp::new();let outside=Temp::new();outside.write("external.py",b"private");t.write("src/a.py",b"a");
+ symlink(&outside.0,t.0.join("src/vendor")).unwrap();
+ let v=list(&t,&["src"],&[],limits(),&AtomicBool::new(false)).unwrap();assert_eq!(v.files.len(),1);assert_eq!(v.ignored_entries,1);
+ let deep=format!("src/{}/a.py",vec!["d";32].join("/"));t.write(&deep,b"x");
+ assert!(matches!(list(&t,&["src"],&[],limits(),&AtomicBool::new(false)),Err(Error::InvalidPath)));
+}
