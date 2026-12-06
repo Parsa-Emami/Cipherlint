@@ -63,6 +63,22 @@
       "issue": "Whole-tree atomicity and hostile same-UID mutation outside local profile",
       "status": "documented limitation",
       "remediation": "Preserve descriptor confinement, mount/identity checks and stable-root assumption."
+    },
+    {
+      "id": "C10-R07",
+      "severity": "medium",
+      "path": "scripts/roadmap.mjs; scripts/plan.py",
+      "issue": "Review gate accepted malformed severity or missing evidence fields and unresolved medium findings",
+      "status": "fix_pending_ci",
+      "remediation": "Both validators enforce typed severity, disposition, source/tree, command proof, unique IDs; regressions added."
+    },
+    {
+      "id": "C10-R08",
+      "severity": "medium",
+      "path": "crates/core/tests/portable.rs",
+      "issue": "ENOSPC test could fill unexpected filesystem indefinitely",
+      "status": "fix_pending_ci",
+      "remediation": "Cap test writes at 4 MiB, fail if isolated filesystem does not exhaust."
     }
   ],
   "status": "in_progress"

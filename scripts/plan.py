@@ -4,6 +4,16 @@ from pathlib import Path
 import json,sys,re
 ROOT=Path(__file__).resolve().parents[1]
 def read(p): return json.loads((ROOT/p).read_text(encoding='utf-8'))
+def valid_review(review,state):
+    nonempty=lambda x:isinstance(x,str) and bool(x.strip())
+    if not isinstance(review,dict) or review.get('commit_id')!=state['id'] or review.get('source_identity')!=state.get('source_identity') or review.get('passed') is not True:return False
+    if not all(isinstance(review.get(k),str) and re.fullmatch('[0-9a-f]{40}',review[k]) for k in ('tested_commit','tested_tree')) or not nonempty(review.get('reviewer_type')):return False
+    scope=review.get('scope');findings=review.get('findings');commands=review.get('commands')
+    if not isinstance(scope,list) or not scope or not all(nonempty(x) for x in scope) or not isinstance(findings,list) or not isinstance(commands,list) or not commands:return False
+    for f in findings:
+        if not isinstance(f,dict) or not all(nonempty(f.get(k)) for k in ('id','path','issue','remediation')) or f.get('severity') not in ('critical','high','medium','low'):return False
+        if f.get('status')!='resolved' and not (f['severity'] in ('medium','low') and f.get('status') in ('documented limitation','deferred to actual scanner','deferred')):return False
+    return len({f['id'] for f in findings})==len(findings) and all(isinstance(c,dict) and type(c.get('exit_code')) is int and c['exit_code']==0 and nonempty(c.get('command')) and nonempty(c.get('output')) for c in commands)
 def validate():
     errors=[]
     try:
@@ -36,7 +46,7 @@ def validate():
                 if s['id'] in {'C05','C10','C15','C20','C25','C30','C35'}:
                     try:
                         review=read('docs/reviews/'+s['id']+'.json')
-                        if review.get('commit_id')!=s['id'] or review.get('source_identity')!=s.get('source_identity') or review.get('passed') is not True or not review.get('scope') or not isinstance(review.get('findings'),list) or any(f.get('severity') in {'critical','high'} and f.get('status')!='resolved' for f in review['findings']): errors.append(s['id']+': invalid mandatory review')
+                        if not valid_review(review,s): errors.append(s['id']+': invalid mandatory review')
                     except Exception as ex: errors.append(s['id']+': missing mandatory review '+str(ex))
                 for path in s.get('evidence',[]):
                     if Path(path).is_absolute() or '..' in Path(path).parts: errors.append(s['id']+': unsafe evidence path');continue
