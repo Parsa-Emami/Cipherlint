@@ -70,6 +70,8 @@ impl Store{
  pub fn open(root:&Path)->R<Self>{
   let owner=uid()?;
   if !root.is_absolute()||root.components().any(|c|matches!(c,std::path::Component::ParentDir)){return Err(Error::Unauthorized)}
+  let parent=root.parent().ok_or(Error::Unauthorized)?;
+  if fs::canonicalize(parent).map_err(ioerr)?!=parent{return Err(Error::Unauthorized)}
   match fs::DirBuilder::new().mode(0o700).create(root){Ok(())=>{File::open(root.parent().ok_or(Error::Unauthorized)?).and_then(|f|f.sync_all()).map_err(ioerr)?;},Err(e) if e.kind()==io::ErrorKind::AlreadyExists=>{},Err(e)=>return Err(ioerr(e))}
   check_meta(&fs::symlink_metadata(root).map_err(ioerr)?,owner,true)?;
   if fs::canonicalize(root).map_err(ioerr)?!=root{return Err(Error::Unauthorized)}
@@ -78,7 +80,7 @@ impl Store{
   lock.try_lock().map_err(|_|Error::Busy)?;
   let lock=WriterLock(lock);
   let manifest=match fs::symlink_metadata(root.join("manifest.json")){
-   Ok(_)=>serde_json::from_slice(&read_private(&root.join("manifest.json"),owner,MAX_MANIFEST)?).map_err(|_|Error::Corrupt)?,
+   Ok(_)=>{let bytes=read_private(&root.join("manifest.json"),owner,MAX_MANIFEST)?;let m:Manifest=serde_json::from_slice(&bytes).map_err(|_|Error::Corrupt)?;if serde_json::to_vec(&m).map_err(|_|Error::Corrupt)?!=bytes{return Err(Error::Corrupt)}m},
    Err(e) if e.kind()==io::ErrorKind::NotFound=>{
     // An absent manifest must never reinterpret accepted blobs as orphans.
     // Before the first transaction only the lock and an interrupted initial stage may exist.

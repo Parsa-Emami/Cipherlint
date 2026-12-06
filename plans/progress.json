@@ -87,10 +87,12 @@
     },
     {
       "id": "C10",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C10.json"
+      ],
+      "source_identity": "sha256:d88b0fc283d3d4bd6dd96f2923eeb2b2c65d6766538e064943fae993d15d1517",
+      "notes": "Python and PHP shared frontend; full CI, cumulative self-review, storage and gate regressions verified."
     },
     {
       "id": "C11",
