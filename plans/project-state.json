@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "f2f797ce0f1c86d8d50929cb672780e2708efde1",
+  "reviewed_commit": "8a7ff1ba1fdfe7f688390573c2ade0842ffdfa1f",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -26,10 +26,13 @@
     "bounded process input and local browser policy outcome validation",
     "bounded descriptor-relative deterministic PHP/Python source inventory",
     "literal ignore prefixes and default ignored directories",
-    "source traversal safeguards and local browser inventory validation"
+    "source traversal safeguards and local browser inventory validation",
+    "actual pinned PHP syntax frontend and flat AST positions",
+    "conservative PHP syntax subset with explicit incomplete coverage",
+    "local PHP syntax CLI and browser validation"
   ],
-  "engine": "local runtime, CLI and read-only deterministic source discovery verified; parser and scanner pending",
-  "next_task": "C09",
+  "engine": "local runtime, typed contracts, storage, CLI and deterministic discovery plus PHP syntax frontend verified; Python parser and security analysis pending",
+  "next_task": "C10",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

@@ -78,10 +78,12 @@
     },
     {
       "id": "C09",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Actual PHP frontend candidate; CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C09.json"
+      ],
+      "source_identity": "sha256:59910d9b5765ab82a5d1c31fccd1f4999cb76e4909a4161386f4a80144dbdbe1",
+      "notes": "Actual PHP grammar frontend, C01 reference pair, bounded AST and explicit syntax/unsupported coverage, CLI/browser/restart regressions; five green workflows."
     },
     {
       "id": "C10",
