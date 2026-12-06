@@ -27,6 +27,11 @@ fn named<'a>(nodes:&'a [AstNode],children:&'a [Vec<usize>],i:usize)->impl Iterat
 pub fn lower(source:&SourceFile,deadline:Instant,cancel:&AtomicBool)->Result<Lowered,Failure>{
  let parsed=match source.language{Language::Php=>php::parse(&source.bytes,deadline,cancel),Language::Python=>python::parse(&source.bytes,deadline,cancel)}?;
  if parsed.status!=Status::Parsed{return Ok(Lowered{status:parsed.status,facts:vec![],unknown_calls:0})}
+ lower_parsed(source,&parsed,deadline,cancel)
+}
+pub(crate) fn lower_parsed(source:&SourceFile,parsed:&php::Parsed,deadline:Instant,cancel:&AtomicBool)->Result<Lowered,Failure>{
+ check(deadline,cancel)?;
+ if parsed.status!=Status::Parsed{return Ok(Lowered{status:parsed.status,facts:vec![],unknown_calls:0})}
  let nodes=&parsed.nodes;let mut children=vec![Vec::new();nodes.len()];
  for(i,n)in nodes.iter().enumerate(){if let Some(p)=n.parent{children[p].push(i);}}
  let(mut facts,mut unknown_calls)=(Vec::new(),0);
