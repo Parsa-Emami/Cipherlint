@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "license": "Apache-2.0",
+  "positive": "exact validated report bytes; stable operation receipt on retry",
+  "negative": [
+    "different payload or object on same operation",
+    "missing or corrupt blob",
+    "wide permission or symlink",
+    "unauthorized scope",
+    "ENOSPC",
+    "interrupted publication"
+  ],
+  "scanner_ready": false
+}

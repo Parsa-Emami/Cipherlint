@@ -42,10 +42,12 @@
     },
     {
       "id": "C05",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C05.json"
+      ],
+      "source_identity": "sha256:80e6468e74ee78273b9bb4a8d2b689a915266f75596a2462d1c0750a43094ea4",
+      "notes": "Actual filesystem interruption, real tmpfs ENOSPC, report persistence, restart, authorization and cumulative review; review fixes retested."
     },
     {
       "id": "C06",

@@ -7,3 +7,5 @@ Supervisor starts the actual Rust executable using an ephemeral 127.0.0.1 port a
 SIGINT/SIGTERM closes web sockets and ends child stdin; Rust closes its listener and exits. Parent death closes the pipe. An unexpected child exit or web bind failure stops the supervisor nonzero; a bounded forced-kill fallback is explicit. Restart with the same command after fixing the cause; no durable scan state exists yet. C04 defines typed domain contracts; C05 implements durable recovery.
 
 Checks: `cargo test --workspace --locked`, `npm run test:engine`, `npm run test:browser`, `npm run test:clone`, `npm run validate:plan`. Fixtures in tests/fixtures/cipherlint/C03 are repository-authored Apache-2.0, never executable user source. The existing C02 probe and its locks remain unchanged. Root Cargo.lock uses exactly the same resolved external packages; only the local package identity differs.
+
+C05 adds explicit local report persistence via CLI only; see [STORAGE_PROOF.md](../architecture/STORAGE_PROOF.md). The web server remains read-only and browser imports exported reports in tab memory.

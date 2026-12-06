@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "82bdb6d88bc69ac34f7502c15e2237299c589543",
+  "reviewed_commit": "f3fb6a845e069dc07b841370c912639335197439",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -13,10 +13,14 @@
     "bounded process startup/shutdown and restart",
     "versioned scan input/result/error contracts",
     "bounded authoritative Rust metadata validation",
-    "local browser metadata contract validation"
+    "local browser metadata contract validation",
+    "atomic private local report repository",
+    "bounded immutable SHA-256 report bytes and idempotent receipts",
+    "actual crash and ENOSPC recovery",
+    "mandatory cumulative review gates"
   ],
-  "engine": "local Rust runtime and typed versioned metadata contracts verified; scanner not implemented",
-  "next_task": "C05",
+  "engine": "local Rust runtime, typed contracts and recoverable report storage verified; scanner pending",
+  "next_task": "C06",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

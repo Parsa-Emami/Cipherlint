@@ -33,6 +33,11 @@ def validate():
                 row=next(r for r in rows if r['id']==s['id'])
                 if any(states_by_id[d]['status']!='verified' for d in row['depends_on']): errors.append(s['id']+': unmet verified dependency')
                 if not s.get('source_identity') or not s.get('evidence'): errors.append(s['id']+': verified without source/evidence')
+                if s['id'] in {'C05','C10','C15','C20','C25','C30','C35'}:
+                    try:
+                        review=read('docs/reviews/'+s['id']+'.json')
+                        if review.get('commit_id')!=s['id'] or review.get('source_identity')!=s.get('source_identity') or review.get('passed') is not True or not review.get('scope') or not isinstance(review.get('findings'),list) or any(f.get('severity') in {'critical','high'} and f.get('status')!='resolved' for f in review['findings']): errors.append(s['id']+': invalid mandatory review')
+                    except Exception as ex: errors.append(s['id']+': missing mandatory review '+str(ex))
                 for path in s.get('evidence',[]):
                     if Path(path).is_absolute() or '..' in Path(path).parts: errors.append(s['id']+': unsafe evidence path');continue
                     try:

@@ -46,6 +46,11 @@ export async function load() {
       try { const proof = await read(path); if (!proof.passed || proof.planning_template || proof.commit_id !== task.id || proof.source_identity !== state.source_identity || !proof.commands?.length || proof.commands.some(c => c.exit_code !== 0)) errors.push(task.id + ': invalid evidence'); } catch { errors.push(task.id + ': missing evidence'); }
     }
   }
+  for (const state of progress.commits) if (state.status === 'verified' && ['C05','C10','C15','C20','C25','C30','C35'].includes(state.id)) {
+    try { const review = await read('docs/reviews/' + state.id + '.json');
+      if (review.commit_id !== state.id || review.source_identity !== state.source_identity || review.passed !== true || !review.scope?.length || !Array.isArray(review.findings) || review.findings.some(f => ['critical','high'].includes(f.severity) && f.status !== 'resolved')) errors.push(state.id + ': invalid mandatory review');
+    } catch { errors.push(state.id + ': missing mandatory review'); }
+  }
   if (web.tasks.length !== 8 || web.project !== plan.project) errors.push('Web task identity mismatch');
   for (const task of web.tasks) if (task.status === 'verified') for (const path of task.evidence ?? []) {
     if (!safe(path)) { errors.push('Unsafe web evidence'); continue; }
