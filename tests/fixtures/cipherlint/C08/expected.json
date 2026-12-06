@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "files": [
+    "src/a.php",
+    "src/z.py"
+  ],
+  "total_bytes": 61,
+  "scan_performed": false
+}

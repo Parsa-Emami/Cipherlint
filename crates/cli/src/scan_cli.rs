@@ -38,17 +38,17 @@ fn parse(args:&[String])->Result<Options,()>{
  if !wire||(mode==Mode::Scan&&o.root.is_none()){return Err(())}
  Ok(o)
 }
-fn emit(value:Value,code:i32)->i32{
+pub(crate) fn emit(value:Value,code:i32)->i32{
  let mut out=io::stdout().lock();
  if writeln!(out,"{value}").and_then(|_|out.flush()).is_err(){let _=writeln!(io::stderr().lock(),"CipherLint: output_io_error");return FAILURE}
  code
 }
-fn error(code:&str,exit:i32)->i32{
+pub(crate) fn error(code:&str,exit:i32)->i32{
  let _=writeln!(io::stderr().lock(),"CipherLint: {code}");
  emit(json!({"schema_version":"1","kind":"cli-error","status":"error","code":code,"exit_code":exit,"scan_performed":false}),exit)
 }
 pub fn invalid_arguments()->i32{error("invalid_arguments",INVALID)}
-fn contract_error(e:contracts::Error)->i32{
+pub(crate) fn contract_error(e:contracts::Error)->i32{
  let exit=match e{contracts::Error::Deadline|contracts::Error::Cancelled=>CANCELLED,contracts::Error::Io=>FAILURE,_=>INVALID};
  error(e.code(),exit)
 }

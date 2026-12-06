@@ -69,10 +69,12 @@
     },
     {
       "id": "C08",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C08.json"
+      ],
+      "source_identity": "sha256:453e2a88481ebe30ce51e7d1539fb4ae89978e3992623627b450c5e2752bd336",
+      "notes": "Actual deterministic bounded descriptor-relative source inventory, real filesystem and interruption regressions, browser contract, all five CI workflows passed."
     },
     {
       "id": "C09",

@@ -83,3 +83,12 @@ test('C07 actual CLI policy outcome is locally validated and shown without claim
  await page.getByLabel('Choose JSON file').setInputFiles({name:'invalid-policy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid))});
  await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
 });
+
+test('C08 imports actual discovery inventory locally without claiming a scan',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c08-browser-'));try{await mkdir(join(root,'src'));for(const name of ['a.php','z.py'])await writeFile(join(root,'src',name),await readFile('tests/fixtures/cipherlint/C08/'+name));
+ const p=spawnSync('target/debug/cipherlint',['discover','--config','-','--root',root],{input:await readFile('tests/fixtures/cipherlint/C08/config.json'),timeout:5000});expect(p.status).toBe(0);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'inventory.json',mimeType:'application/json',buffer:p.stdout});await expect(page.getByTestId('inventory-outcome')).toContainText('2 source files');await expect(page.getByTestId('inventory-outcome')).toContainText('No scan performed');
+ const bad=JSON.parse(p.stdout.toString());bad.files=['../escape.py','src/z.py'];await page.getByLabel('Choose JSON file').setInputFiles({name:'bad-inventory.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});

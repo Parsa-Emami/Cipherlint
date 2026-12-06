@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0
+use crate::{contracts::{self,Budget,ScanInput,Language as InputLanguage},scan_cli::{emit,error,contract_error,invalid_arguments}};
+use cipherlint_core::files::{self,Language,Limits,Error};
+use serde_json::json;
+use std::{path::PathBuf,sync::{Arc,atomic::AtomicBool},time::Duration};
+pub fn run(args:&[String])->i32{
+ if args.len()==2&&args[1]=="--help"{println!("Usage: cipherlint discover --config - --root DIR [--ignore PREFIX] [--cancel]\nRead-only source inventory; no scan performed.");return 0}
+ let(mut config,mut root,mut cancel,mut ignores)=(false,None,false,Vec::new());let mut i=1;
+ while i<args.len(){match args[i].as_str(){
+ "--config" if !config&&args.get(i+1).map(String::as_str)==Some("-")=>{config=true;i+=2},
+ "--root" if root.is_none()=>{let Some(v)=args.get(i+1)else{return invalid_arguments()};if v.is_empty()||v.starts_with('-'){return invalid_arguments()}root=Some(PathBuf::from(v));i+=2},
+ "--ignore" if ignores.len()<128=>{let Some(v)=args.get(i+1)else{return invalid_arguments()};if v.starts_with('-'){return invalid_arguments()}ignores.push(v.clone());i+=2},
+ "--cancel" if !cancel=>{cancel=true;i+=1},
+ _=>return invalid_arguments()
+ }}
+ let Some(root)=root else{return invalid_arguments()};if !config{return invalid_arguments()}
+ let flag=Arc::new(AtomicBool::new(cancel));let b=Budget::new(Duration::from_secs(2),flag.clone());
+ let wire=match contracts::read_bounded(&b){Ok(v)=>v,Err(e)=>return contract_error(e)};
+ let value=match contracts::validate_value("input",&wire,&b){Ok(v)=>v,Err(e)=>return contract_error(e)};
+ let cfg:ScanInput=match serde_json::from_value(value){Ok(v)=>v,Err(_)=>return error("invalid_contract",2)};
+ let langs:Vec<_>=cfg.languages.iter().map(|l|match l{InputLanguage::Php=>Language::Php,InputLanguage::Python=>Language::Python}).collect();
+ let limits=Limits{max_file_bytes:cfg.limits.max_file_bytes,max_total_bytes:cfg.limits.max_total_bytes,max_files:cfg.limits.max_files as usize,deadline:Duration::from_millis(cfg.limits.deadline_ms)};
+ match files::discover(&root,&cfg.targets,&langs,&ignores,limits,&flag){
+ Ok(v)=>{let paths:Vec<_>=v.files.iter().map(|f|f.path.as_str()).collect();let value=json!({"schema_version":"1","kind":"source-inventory","status":"discovered","exit_code":0,"scan_performed":false,"files":paths,"file_count":paths.len(),"total_bytes":v.total_bytes,"ignored_entries":v.ignored_entries,"unsupported_entries":v.unsupported_entries});if value.to_string().len()+1>contracts::MAX_BYTES{return error("size_limit",2)}emit(value,0)},
+ Err(e)=>error(e.code(),match e{Error::Cancelled|Error::Deadline=>4,Error::InvalidPath|Error::EntryLimit=>2,_=>3})
+ }
+}
