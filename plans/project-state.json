@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "767203568b85a36fe31d4a5ca93e67c4221b10ed",
+  "reviewed_commit": "f2f797ce0f1c86d8d50929cb672780e2708efde1",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -23,10 +23,13 @@
     "real provider/storage/browser integration and ephemeral signed evidence validation",
     "versioned scan configuration CLI preflight",
     "typed policy evaluation and explicit exit codes 0–4",
-    "bounded process input and local browser policy outcome validation"
+    "bounded process input and local browser policy outcome validation",
+    "bounded descriptor-relative deterministic PHP/Python source inventory",
+    "literal ignore prefixes and default ignored directories",
+    "source traversal safeguards and local browser inventory validation"
   ],
-  "engine": "local Rust runtime, typed contracts, recoverable storage, independent CI and scan CLI config/policy evaluation verified; scanner pending",
-  "next_task": "C08",
+  "engine": "local runtime, CLI and read-only deterministic source discovery verified; parser and scanner pending",
+  "next_task": "C09",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }
