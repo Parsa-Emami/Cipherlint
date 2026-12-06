@@ -12,7 +12,7 @@ export function validateLock(l,s){
  const lic=x=>typeof x==='string'&&x.trim()&&x.replace(/\b(?:OR|AND)\b|[()]/g,' ').split(/\s+/).filter(Boolean).every(y=>s.licenses.includes(y));
  req(l?.schema_version===1&&l.project==='CipherLint'&&l.platform===s.platform&&s.platform==='x86_64-unknown-linux-gnu','Unsupported platform');
  req(l.rust?.version===s.rust&&ver(l.rust.version)&&hex(l.rust.sha256)&&url(l.rust.manifest,'static.rust-lang.org')&&lic(l.rust.license),'Rust pin/source/license');
- for(const n of ['rustc','cargo','rust-std']){const c=l.rust.components?.[n];req(c&&c.version.startsWith(s.rust+' ')&&hex(c.sha256)&&url(c.url,'static.rust-lang.org')&&lic(c.license),'Component pin: '+n);}
+ for(const n of ['rustc','cargo','rust-std']){const c=l.rust.components?.[n];req(c&&(n==='cargo'?/^\d+\.\d+\.\d+ \([0-9a-f]+ \d{4}-\d{2}-\d{2}\)$/.test(c.version):c.version.startsWith(s.rust+' '))&&hex(c.sha256)&&url(c.url,'static.rust-lang.org')&&c.url.endsWith('/'+n+'-'+s.rust+'-'+s.platform+'.tar.xz')&&lic(c.license),'Component pin: '+n);}
  req(l.node?.version===s.node&&ver(l.node.version)&&hex(l.node.sha256)&&url(l.node.source,'nodejs.org')&&url(l.node.archive,'nodejs.org')&&lic(l.node.license),'Node pin/source/license');
  req(l.npm?.version===s.npm&&ver(l.npm.version)&&sri(l.npm.integrity)&&url(l.npm.source,'registry.npmjs.org')&&url(l.npm.archive,'registry.npmjs.org')&&lic(l.npm.license),'npm pin/source/license');
  req(hex(l.cargo_lock_sha256)&&hex(l.npm_lock_sha256),'Missing lock checksum');

@@ -21,21 +21,11 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/c02-npm" --ignore-scripts --no-audit --no-fund npm@11.9.0
           echo "C02_NPM_CLI=$RUNNER_TEMP/c02-npm/node_modules/npm/bin/npm-cli.js" >> "$GITHUB_ENV"
       - run: rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
-      - name: Resolve or verify resources
-        env:
-          HEAD_REF: ${{ github.head_ref }}
-          EVENT_NAME: ${{ github.event_name }}
+      - name: Verify committed resource locks and real offline build
         run: |
-          if [ -f docs/engineering/toolchain-lock.json ] && [ -f tools/c02-probe/Cargo.lock ]; then
-            node scripts/verify-resources.mjs
-            python3 scripts/resolve-resources.py
-            node --test tests/resources/resource-contract.test.mjs
-          elif [ "$EVENT_NAME" = "pull_request" ] && [ "$HEAD_REF" = "feat/c02-reproducible-toolchain" ]; then
-            python3 scripts/resolve-resources.py --resolve
-          else
-            echo "Required locks missing" >&2
-            exit 1
-          fi
+          node scripts/verify-resources.mjs
+          python3 scripts/resolve-resources.py
+          node --test tests/resources/resource-contract.test.mjs
       - run: node "$C02_NPM_CLI" ci --ignore-scripts --no-audit --no-fund
       - run: npm run validate:plan
       - run: node scripts/verify-reference.mjs

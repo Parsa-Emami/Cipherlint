@@ -18,7 +18,7 @@
       "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": "Official resource selection, resolver, validator and compatibility probe implemented; exact committed locks and strict CI acceptance pending."
+      "notes": "Exact locks resolved by official CI run 47621498330; committed for strict resource and offline-build verification."
     },
     {
       "id": "C03",
