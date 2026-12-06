@@ -2,13 +2,147 @@
   "schema_version": 1,
   "project": "CipherLint",
   "commit_id": "C04",
-  "passed": false,
+  "passed": true,
   "planning_template": false,
-  "scope": "Typed metadata contract implementation; acceptance pending",
-  "source_identity": null,
-  "commands": [],
+  "scope": "Typed v1 pre-release scan metadata contracts and actual Rust CLI/browser validation, not scanning or proof of finding authenticity.",
+  "tested_commit": "82bdb6d88bc69ac34f7502c15e2237299c589543",
+  "ci_merge_commit": "5a51f2eecd9f764cba88049664e3b737417e3189",
+  "tested_tree": "cd09577d88e23a032bbc7fa4fb7e9b328c65dcd4",
+  "source_identity": "sha256:ef3f383db76023735827dce4cb32757dca6723661d503812231a8cc38800f3cf",
+  "source_identity_method": "Observed source-integrity job for exact tested Git tree; evidence publication preserves historical tested identity.",
+  "tools": {
+    "node": "24.19.0",
+    "npm_web_ci": "11.17.0",
+    "npm_c02_resource_probe": "11.9.0",
+    "rust": "1.99.1",
+    "serde": "1.0.229",
+    "serde_json": "1.0.154",
+    "regex": "1.13.2",
+    "platform": "GitHub Actions Linux x86_64"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C04/README.md": "c899b28e39017e097920745da977c1d7479b6de257089d2c650e874a1a61c886",
+    "tests/fixtures/cipherlint/C04/input.json": "926a4d12a51dfa9cb65f948d0459b05fca6ac336a0ce9477018fced41c193e13",
+    "tests/fixtures/cipherlint/C04/invalid.json": "e111af0281a1eabe9a10629e3dea97291decf1606bd14c627bc520de622fa5cb",
+    "tests/fixtures/cipherlint/C04/partial.json": "ca3744e5d7d195a4dee630b664dc011fdbd99c44cc9eac0d0b06f431afd7ae26",
+    "tests/fixtures/cipherlint/C04/result.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc"
+  },
+  "fixture_hash_method": "Observed sha256sum step on tested checkout",
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "npm run setup -- --skip-install --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "npm run test:contracts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "sha256sum tests/fixtures/cipherlint/C04/*",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084516"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084516"
+    },
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084578"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084493"
+    },
+    {
+      "command": "python3 scripts/resolve-resources.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084493"
+    }
+  ],
   "results": {
-    "status": "pending",
-    "scannerReady": false
-  }
+    "rust_tests_passed": 5,
+    "node_regression_tests_passed": 34,
+    "contract_tests_passed": 32,
+    "browser_tests_passed": 4,
+    "c04_browser_tests_passed": 1,
+    "cli_and_browser_metadata_parity_tested": true,
+    "real_stalled_input_deadline_passed": true,
+    "cancellation_passed": true,
+    "actual_wire_byte_cap_passed": true,
+    "ten_thousand_targets_passed": true,
+    "malformed_unicode_and_duplicate_keys_rejected": true,
+    "clean_clone_runtime_proof": true,
+    "cached_offline_setup_passed": true,
+    "scanner_ready": false,
+    "source_admission": false,
+    "ci_runs": [
+      47624084500,
+      47624084516,
+      47624084578,
+      47624084493
+    ]
+  },
+  "limitations": "Validation only. Actual scan-time resource enforcement, rule evaluation, stable finding ID derivation, report authenticity and durable recovery are later tasks. Validation cancellation is pre-cancel/cooperative budget and OS process cancellation; no scan-job cancellation exists yet. Linux x86_64 tested; hardware capacity unmeasured. Initial setup may require network. Web CI used bundled npm 11.17.0; C02 probe verified pinned 11.9.0 separately."
 }

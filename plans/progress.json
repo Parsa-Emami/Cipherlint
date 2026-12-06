@@ -33,10 +33,12 @@
     },
     {
       "id": "C04",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Typed versioned metadata contracts and real CLI/browser validation candidate; strict CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C04.json"
+      ],
+      "source_identity": "sha256:ef3f383db76023735827dce4cb32757dca6723661d503812231a8cc38800f3cf",
+      "notes": "32 actual contract integration tests, 5 Rust tests, 34 Node regressions, 4 browser tests, clone and C02 regression verification passed. Typed metadata validation only; scanner disabled."
     },
     {
       "id": "C05",
