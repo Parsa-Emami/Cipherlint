@@ -1,0 +1,26 @@
+{
+  "schema_version": "1",
+  "rules": [
+    {
+      "id": "hardcoded-key",
+      "role": "key",
+      "origin": "literal",
+      "summary": "none",
+      "requires": []
+    },
+    {
+      "id": "fixed-aead-nonce",
+      "role": "nonce",
+      "origin": "literal",
+      "summary": "none",
+      "requires": []
+    },
+    {
+      "id": "reused-aead-nonce",
+      "role": "nonce",
+      "origin": "api",
+      "summary": "cipher",
+      "requires": []
+    }
+  ]
+}

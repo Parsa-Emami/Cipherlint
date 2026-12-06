@@ -30,7 +30,15 @@ impl Origin{
 #[derive(Debug,Clone,PartialEq,Eq,Serialize)]
 pub struct FlowFact{pub fact:Fact,pub origin:Origin}
 #[derive(Debug,PartialEq,Eq,Serialize)]
-pub struct FlowResult{pub status:Status,pub facts:Vec<FlowFact>,pub unknown_calls:usize}
+pub struct FlowResult{pub status:Status,pub facts:Vec<FlowFact>,pub unknown_calls:usize,#[serde(skip)] pub aead:Vec<AeadUse>}
+#[derive(Debug,Clone,PartialEq,Eq)]
+pub struct AeadUse{pub nonce:FlowFact,pub key:Origin,pub family:&'static str,pub reuse_of:Option<usize>}
+pub fn literal_bytes(source:&SourceFile,o:&Origin)->bool{
+ if o.kind!=OriginKind::Literal{return false}
+ let Some(s)=o.spans.first().and_then(|s|source.bytes.get(s.start_byte..s.end_byte))else{return false};
+ let s=if source.language==Language::Python&&matches!(s.first(),Some(b'b'|b'B')){&s[1..]}else{s};
+ s.len()>=2&&matches!(s[0],b'\''|b'"')&&s.last()==Some(&s[0])
+}
 type Env<'a>=BTreeMap<&'a str,Origin>;
 struct Analysis<'a>{
  source:&'a SourceFile,nodes:&'a [AstNode],children:Vec<Vec<usize>>,
@@ -171,6 +179,106 @@ impl<'a> Analysis<'a>{
   Some(FlowFact{fact:Fact{api:"key-generator-return",role:Role::Key,value_kind:ValueKind::Expression,span:self.nodes[ret].span,call_span:self.nodes[i].span},origin})
  }
 
+
+ fn known_material(&self,o:Origin)->Origin{
+  if literal_bytes(self.source,&o)||o.kind==OriginKind::EntropyCandidate&&o.entropy_api.is_some(){o}else{Origin::unknown()}
+ }
+ fn same_material(&self,a:&Origin,b:&Origin)->bool{
+  if literal_bytes(self.source,a)&&literal_bytes(self.source,b){
+   let x=a.spans[0];let y=b.spans[0];
+   return self.source.bytes[x.start_byte..x.end_byte]==self.source.bytes[y.start_byte..y.end_byte]
+  }
+  a.kind==OriginKind::EntropyCandidate&&b.kind==OriginKind::EntropyCandidate&&a.entropy_api.is_some()&&a.entropy_api==b.entropy_api&&a.hops>0&&b.hops>0&&a.spans==b.spans
+ }
+ // Resolve only simple positional/keyword shapes, reject duplicate and mixed ambiguous bindings.
+ fn exact_args(&self,i:usize)->Option<(Vec<usize>,BTreeMap<&'a str,usize>)>{
+  let args=self.field(i,"arguments")?;
+  if !matches!(self.nodes[args].kind,"arguments"|"argument_list"){return None}
+  let mut positional=Vec::new();let mut keywords=BTreeMap::new();
+  for j in self.named(args){
+   if self.nodes[j].kind=="keyword_argument"{
+    let name=self.lex(self.field(j,"name")?);let val=self.field(j,"value")?;
+    if keywords.insert(name,val).is_some(){return None}
+   }else{
+    if !keywords.is_empty(){return None}
+    let v=self.unwrap_arg(j)?;if !self.simple_arg(v)&&self.entropy_api(v).is_none(){return None}positional.push(v);
+   }
+  }
+  if keywords.values().any(|&j|!self.simple_arg(j)&&self.entropy_api(j).is_none()){return None}
+  Some((positional,keywords))
+ }
+ fn arg(pos:&[usize],kw:&BTreeMap<&str,usize>,i:usize,name:&str)->Option<usize>{
+  match(pos.get(i).copied(),kw.get(name).copied()){(Some(_),Some(_))=>None,(a,b)=>a.or(b)}
+ }
+ fn aead_call(&self,i:usize,env:&Env<'a>,objects:&BTreeMap<&'a str,Origin>)->Option<AeadUse>{
+  let (pos,kw)=self.exact_args(i)?;
+  let name=self.call_name(i);
+  let (api,family,key,nonce)=match (self.source.language,name.as_deref()){
+   (Language::Php,Some("openssl_encrypt"))=>{
+    if !kw.is_empty()||pos.len()<5||pos.len()>8{return None}
+    let algo=self.value(pos[1],env);if !literal_bytes(self.source,&algo){return None}
+    let s=algo.spans[0];let text=std::str::from_utf8(&self.source.bytes[s.start_byte..s.end_byte]).ok()?;
+    let family=match text.trim_matches(|c|c=='\''||c=='"').to_ascii_lowercase().as_str(){"aes-128-gcm"=>"aes-128-gcm","aes-192-gcm"=>"aes-192-gcm","aes-256-gcm"=>"aes-256-gcm","aes-128-ccm"=>"aes-128-ccm","aes-192-ccm"=>"aes-192-ccm","aes-256-ccm"=>"aes-256-ccm",_=>return None};
+    ("openssl_encrypt",family,self.value(pos[2],env),pos[4])
+   }
+   (Language::Python,Some("AES.new"))=>{
+    if pos.len()>2||kw.keys().any(|k|!matches!(*k,"key"|"mode"|"nonce"|"mac_len")){return None}
+    let mode=Self::arg(&pos,&kw,1,"mode")?;
+    let family=match self.lex(mode){"AES.MODE_GCM"=>"aes-gcm-init","AES.MODE_CCM"=>"aes-ccm-init","AES.MODE_EAX"=>"aes-eax-init",_=>return None};
+    ("AES.new",family,self.value(Self::arg(&pos,&kw,0,"key")?,env),*kw.get("nonce")?)
+   }
+   (Language::Python,_)=>{
+    let fun=self.field(i,"function")?;
+    if self.nodes[fun].kind!="attribute"{return None}
+    let receiver=self.field(fun,"object")?;let method=self.field(fun,"attribute")?;
+    if self.nodes[receiver].kind!="identifier"||self.lex(method)!="encrypt"||pos.len()>3||kw.keys().any(|k|!matches!(*k,"nonce"|"data"|"associated_data")){return None}
+    let key=objects.get(self.lex(receiver))?.clone();
+    Self::arg(&pos,&kw,1,"data")?;Self::arg(&pos,&kw,2,"associated_data")?;
+    ("AESGCM.encrypt","aes-gcm",key,Self::arg(&pos,&kw,0,"nonce")?)
+   }
+   _=>return None
+  };
+  let origin=self.known_material(self.value(nonce,env));
+  let n=&self.nodes[nonce];let value_kind=if literal(n.kind){ValueKind::Literal}else if variable(n.kind){ValueKind::Reference}else if is_call(n.kind){ValueKind::Call}else{ValueKind::Expression};
+  Some(AeadUse{nonce:FlowFact{fact:Fact{api,role:Role::Nonce,value_kind,span:n.span,call_span:self.nodes[i].span},origin},key:self.known_material(key),family,reuse_of:None})
+ }
+ fn aead_body(&self,body:usize,out:&mut Vec<AeadUse>)->Result<bool,Failure>{
+  let mut env=Env::new();let mut objects:BTreeMap<&str,Origin>=BTreeMap::new();let mut prior:Vec<usize>=Vec::new();
+  for i in self.named(body){check(self.deadline,self.cancel)?;
+   let k=self.nodes[i].kind;if matches!(k,"php_tag"|"php_end_tag"|"pass_statement"|"empty_statement"){continue}
+   let expr=if matches!(k,"expression_statement"|"return_statement"){self.one(i)}else{None};
+   let Some(e)=expr else{env.clear();objects.clear();prior.clear();if k=="return_statement"{break}continue};
+   let (left,rhs)=if is_assignment(self.nodes[e].kind){
+    let (Some(l),Some(r))=(self.field(e,"left"),self.field(e,"right"))else{env.clear();objects.clear();prior.clear();continue};
+    if !variable(self.nodes[l].kind){env.clear();objects.clear();prior.clear();continue}(Some(self.lex(l)),r)
+   }else{(None,e)};
+   let mut recognized=false;
+   if is_call(self.nodes[rhs].kind){
+    if let Some(mut use_) = self.aead_call(rhs,&env,&objects){
+     if out.len()>=256{return Ok(false)}
+     // Only actual encrypt calls, not separate cipher constructors, prove a repeated use candidate.
+     if use_.nonce.fact.api!="AES.new"{
+      for &p in &prior{check(self.deadline,self.cancel)?;let old=&out[p];if old.family==use_.family&&self.same_material(&old.key,&use_.key)&&self.same_material(&old.nonce.origin,&use_.nonce.origin){use_.reuse_of=Some(p);break}}
+      prior.push(out.len());
+     }
+     out.push(use_);recognized=true;
+    }
+   }
+   let mut origin=self.value(rhs,&env);
+   let object=if self.source.language==Language::Python&&self.call_name(rhs).as_deref()==Some("AESGCM"){
+    self.exact_args(rhs).and_then(|(pos,kw)|if pos.len()<=1&&kw.keys().all(|k|*k=="key"){Self::arg(&pos,&kw,0,"key")}else{None}).map(|j|self.known_material(self.value(j,&env)))
+   }else if variable(self.nodes[rhs].kind){objects.get(self.lex(rhs)).cloned()}else{None};
+   if !recognized&&object.is_none()&&self.summary(rhs)==Summary::None&&!literal(self.nodes[rhs].kind)&&!variable(self.nodes[rhs].kind){env.clear();objects.clear();prior.clear();origin=Origin::unknown();}
+   if let Some(left)=left{
+    if env.len()>=MAX_BINDINGS&&!env.contains_key(left){return Ok(false)}
+    env.insert(left,origin.through());objects.remove(left);
+    if let Some(o)=object{objects.insert(left,o);}
+   }
+   if k=="return_statement"{break}
+  }
+  Ok(true)
+ }
+
  fn body(&self,body:usize,facts:&mut [FlowFact])->Result<bool,Failure>{
   let mut env=Env::new();
   for i in self.named(body){check(self.deadline,self.cancel)?;
@@ -196,12 +304,13 @@ impl<'a> Analysis<'a>{
   Ok(true)
  }
 }
-pub fn analyze(source:&SourceFile,deadline:Instant,cancel:&AtomicBool)->Result<FlowResult,Failure>{analyze_mode(source,deadline,cancel,false)}
-pub fn analyze_keys(source:&SourceFile,deadline:Instant,cancel:&AtomicBool)->Result<FlowResult,Failure>{analyze_mode(source,deadline,cancel,true)}
-fn analyze_mode(source:&SourceFile,deadline:Instant,cancel:&AtomicBool,key_mode:bool)->Result<FlowResult,Failure>{
+pub fn analyze(source:&SourceFile,deadline:Instant,cancel:&AtomicBool)->Result<FlowResult,Failure>{analyze_mode(source,deadline,cancel,false,false)}
+pub fn analyze_keys(source:&SourceFile,deadline:Instant,cancel:&AtomicBool)->Result<FlowResult,Failure>{analyze_mode(source,deadline,cancel,true,false)}
+pub fn analyze_key_nonce(source:&SourceFile,deadline:Instant,cancel:&AtomicBool)->Result<FlowResult,Failure>{analyze_mode(source,deadline,cancel,true,true)}
+fn analyze_mode(source:&SourceFile,deadline:Instant,cancel:&AtomicBool,key_mode:bool,nonce_mode:bool)->Result<FlowResult,Failure>{
  let parsed=match source.language{Language::Php=>php::parse(&source.bytes,deadline,cancel),Language::Python=>python::parse(&source.bytes,deadline,cancel)}?;
  let ir=ir::lower_parsed(source,&parsed,deadline,cancel)?;
- if ir.status!=Status::Parsed{return Ok(FlowResult{status:ir.status,facts:vec![],unknown_calls:0})}
+ if ir.status!=Status::Parsed{return Ok(FlowResult{status:ir.status,facts:vec![],unknown_calls:0,aead:vec![]})}
  let nodes=&parsed.nodes;let mut children=vec![Vec::new();nodes.len()];
  for(i,n)in nodes.iter().enumerate(){check(deadline,cancel)?;if let Some(p)=n.parent{children[p].push(i);}}
  let mut a=Analysis{source,nodes,children,shadowed:BTreeSet::new(),imports:BTreeMap::new(),key_mode,deadline,cancel};
@@ -225,19 +334,27 @@ fn analyze_mode(source:&SourceFile,deadline:Instant,cancel:&AtomicBool,key_mode:
    if let Some(j)=a.field(i,"left"){let mut todo=vec![j];while let Some(k)=todo.pop(){check(deadline,cancel)?;if variable(nodes[k].kind){shadowed.insert(a.lex(k));}todo.extend(a.children[k].iter().copied());}}
   }
   if n.kind=="function_definition"{if let Some(j)=a.field(i,"name"){shadowed.insert(a.lex(j));}}
+  if key_mode&&n.kind=="import_statement"{
+   for j in a.named(i){if nodes[j].kind=="dotted_name"{let name=a.lex(j);let root=name.split('.').next().unwrap_or("");if n.parent!=Some(0)||!matches!(name,"random"|"secrets"|"os"){shadowed.insert(root);}}}
+  }
   if matches!(n.kind,"parameters"|"formal_parameters"|"import_from_statement"|"aliased_import")&&!trusted_from.contains(&i){
    let mut todo=vec![i];while let Some(j)=todo.pop(){check(deadline,cancel)?;if variable(nodes[j].kind)||nodes[j].kind=="name"{shadowed.insert(a.lex(j));}todo.extend(a.children[j].iter().copied());}
   }
  }
  a.shadowed=shadowed;a.imports=imports;
  let mut facts:Vec<_>=ir.facts.into_iter().map(|fact|FlowFact{fact,origin:Origin::unknown()}).collect();
- if !a.body(0,&mut facts)?{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0})}
- for(i,n)in nodes.iter().enumerate(){check(deadline,cancel)?;if n.kind=="function_definition"{if let Some(body)=a.field(i,"body"){if !a.body(body,&mut facts)?{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0})}}}}
+ if !a.body(0,&mut facts)?{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0,aead:vec![]})}
+ for(i,n)in nodes.iter().enumerate(){check(deadline,cancel)?;if n.kind=="function_definition"{if let Some(body)=a.field(i,"body"){if !a.body(body,&mut facts)?{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0,aead:vec![]})}}}}
  if key_mode{
   for i in a.named(0){check(deadline,cancel)?;
-   if let Some(f)=a.generator(i){if facts.len()>=4096{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0})}facts.push(f);}
+   if let Some(f)=a.generator(i){if facts.len()>=4096{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0,aead:vec![]})}facts.push(f);}
   }
   facts.sort_by_key(|f|(f.fact.call_span.start_byte,f.fact.span.start_byte,f.fact.span.end_byte));
  }
- check(deadline,cancel)?;Ok(FlowResult{status:Status::Parsed,facts,unknown_calls:ir.unknown_calls})
+ let mut aead=Vec::new();
+ if nonce_mode{
+  if !a.aead_body(0,&mut aead)?{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0,aead:vec![]})}
+  for(i,n)in nodes.iter().enumerate(){check(deadline,cancel)?;if n.kind=="function_definition"{if let Some(body)=a.field(i,"body"){if !a.aead_body(body,&mut aead)?{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0,aead:vec![]})}}}}
+ }
+ check(deadline,cancel)?;Ok(FlowResult{status:Status::Parsed,facts,unknown_calls:ir.unknown_calls,aead})
 }

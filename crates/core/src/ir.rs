@@ -66,7 +66,7 @@ pub(crate) fn lower_parsed(source:&SourceFile,parsed:&php::Parsed,deadline:Insta
    }else if matches!(n.kind,"list_splat"|"dictionary_splat"|"generator_expression"){ambiguous=true}
    else{positional.push(j);}
   }
-  if ambiguous{unknown_calls+=1;continue}
+  if ambiguous||keywords.iter().enumerate().any(|(i,(k,_))|keywords[..i].iter().any(|(p,_)|p==k))||match api{"AESGCM"=>!positional.is_empty()&&keywords.iter().any(|(k,_)|*k=="key"),"AES.new"=>keywords.iter().any(|(k,_)|(*k=="key"&&!positional.is_empty())||(*k=="mode"&&positional.len()>1)),"hashlib.new"=>!positional.is_empty()&&keywords.iter().any(|(k,_)|*k=="name"),_=>false}{unknown_calls+=1;continue}
   let mut add=|role:Role,index:Option<usize>,kw:Option<&str>|->bool{
    let selected=kw.and_then(|name|keywords.iter().find(|(k,_)|*k==name).map(|(_,j)|*j)).or_else(||index.and_then(|i|positional.get(i).copied()));
    selected.is_none_or(|j|push(&mut facts,api,role,&nodes[j],call,false))

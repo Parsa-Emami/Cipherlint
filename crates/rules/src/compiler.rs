@@ -8,6 +8,7 @@ pub const MAX_RULES:usize=64;
 pub const MAX_REQUIRES:usize=8;
 pub const MAX_EVALUATED_FACTS:usize=4096;
 pub const BUILTIN:&[u8]=include_bytes!("../../../rules/foundation.json");
+pub const KEY_NONCE:&[u8]=include_bytes!("../../../rules/key-nonce.yaml");
 pub const RANDOMNESS:&[u8]=include_bytes!("../../../rules/randomness.yaml");
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]
 pub enum Error{Invalid,Version,Limit,Cancelled,Deadline,Provider}

@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 use cipherlint_core::{files::{Inventory,Language},flow::{self,OriginKind}};
 use cipherlint_parsers::php::{Failure,Status};
-use cipherlint_rules::compiler::{self,Compiled,Error,BUILTIN,RANDOMNESS};
+use cipherlint_rules::compiler::{self,Compiled,Error,BUILTIN,RANDOMNESS,KEY_NONCE};
 use crate::{contracts::{self,Budget},scan_cli::{emit,error,contract_error,invalid_arguments}};
 use serde_json::json;
 use std::{sync::{Arc,atomic::{AtomicBool,Ordering}},time::{Duration,Instant}};
 pub(crate) fn fail(e:Error)->i32{error(e.code(),match e{Error::Cancelled|Error::Deadline=>4,Error::Provider=>3,_=>2})}
-pub fn admit(digest:&str,deadline:Instant,cancel:&AtomicBool,randomness:bool)->Result<Compiled,i32>{
- let p=compiler::compile(if randomness{RANDOMNESS}else{BUILTIN},deadline,cancel).map_err(fail)?;
+pub fn admit(digest:&str,deadline:Instant,cancel:&AtomicBool,randomness:bool,key_nonce:bool)->Result<Compiled,i32>{
+ let p=compiler::compile(if key_nonce{KEY_NONCE}else if randomness{RANDOMNESS}else{BUILTIN},deadline,cancel).map_err(fail)?;
  if p.digest()!=digest{return Err(error("invalid_contract",2))}Ok(p)
 }
 pub fn compile_cli(args:&[String])->i32{
- if args.len()==2&&args[1]=="--help"{println!("Usage: cipherlint compile-rules --pack -|builtin|randomness [--cancel]");return 0}
- let (mode,cancel)=match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice(){["compile-rules","--pack",mode@("-"|"builtin"|"randomness")]=>(*mode,false),["compile-rules","--pack",mode@("-"|"builtin"|"randomness"),"--cancel"]=>(*mode,true),_=>return invalid_arguments()};
+ if args.len()==2&&args[1]=="--help"{println!("Usage: cipherlint compile-rules --pack -|builtin|randomness|key-nonce [--cancel]");return 0}
+ let (mode,cancel)=match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice(){["compile-rules","--pack",mode@("-"|"builtin"|"randomness"|"key-nonce")]=>(*mode,false),["compile-rules","--pack",mode@("-"|"builtin"|"randomness"|"key-nonce"),"--cancel"]=>(*mode,true),_=>return invalid_arguments()};
  let flag=Arc::new(AtomicBool::new(cancel));let deadline=Instant::now()+Duration::from_secs(2);
- let bytes=if mode=="builtin"{BUILTIN.to_vec()}else if mode=="randomness"{RANDOMNESS.to_vec()}else{let b=Budget::new(Duration::from_secs(2),flag.clone());match contracts::read_bounded(&b){Ok(x)=>x,Err(e)=>return contract_error(e)}};
+ let bytes=if mode=="builtin"{BUILTIN.to_vec()}else if mode=="randomness"{RANDOMNESS.to_vec()}else if mode=="key-nonce"{KEY_NONCE.to_vec()}else{let b=Budget::new(Duration::from_secs(2),flag.clone());match contracts::read_bounded(&b){Ok(x)=>x,Err(e)=>return contract_error(e)}};
  let p=match compiler::compile(&bytes,deadline,&flag){Ok(p)=>p,Err(e)=>return fail(e)};
  emit(json!({"schema_version":"1","kind":"rule-pack","status":"compiled","exit_code":0,"scan_performed":false,"digest":p.digest(),"pack":p.pack()}),0)
 }
