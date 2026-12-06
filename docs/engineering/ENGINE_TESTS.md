@@ -21,3 +21,5 @@ C09: cargo test -p cipherlint-parsers --locked --test php; actual PHP reference 
 C10: shared frontend extraction, cargo workspace includes Python tests, both PHP/Python CLI and browser integration. Mandatory discovery, minimum 45 Rust tests, 15 runtime Node tests, nine browser tests, C10 fixtures and storage parent alias regression.
 
 C11: actual mixed-language CryptoIR and source range tests, malformed/unsupported, redaction, bounded extraction, no source execution and restart preservation. Runtime CI requires 49 Rust tests, 17 runtime Node tests, ten browser tests and C11 fixture hashes.
+
+C11 regression: synchronous process tests redirect exact input through a private temporary stdin file to avoid an EPIPE race when the executable correctly rejects before reading (notably pre-cancellation). Actual pipe interruption and deadline tests remain enabled; exit and typed cancellation code are asserted. No product error or test failure is suppressed.
