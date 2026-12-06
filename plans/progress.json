@@ -132,10 +132,12 @@
     },
     {
       "id": "C15",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Key/nonce rule candidate; source-bound CI and cumulative review pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C15.json"
+      ],
+      "source_identity": "sha256:b5d023b4e84980759ff555c8952ffc692d070a0a1880f9661db0c1265720d577",
+      "notes": "Actual bounded static key and AEAD nonce misuse checks, redacted typed findings, explicit unresolved coverage, full source-bound CI and mandatory cumulative C01-C15 review."
     },
     {
       "id": "C16",

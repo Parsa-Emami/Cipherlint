@@ -91,7 +91,7 @@
     "default_engine_enabled": false,
     "preview_storage": "tab memory only",
     "offline_supported": false,
-    "engine_status": "runtime, contracts, storage, discovery, syntax, CryptoIR, bounded flow, declarative compiler and weak RNG check verified; remaining security rules and full scanner planned",
+    "engine_status": "runtime, contracts, storage, discovery, syntax, CryptoIR, bounded flow, declarative compiler, weak RNG and key/nonce checks verified; remaining security rules and full scanner planned",
     "source": "apps/web/src/main.tsx",
     "existing_backend": null,
     "runtime_ready": true
