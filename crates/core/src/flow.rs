@@ -18,7 +18,7 @@ pub enum Summary{None,Entropy,Hash,Cipher}
 #[serde(rename_all="snake_case")]
 pub enum EntropyQuality{Weak,Secure}
 pub fn entropy_quality(api:&str)->Option<EntropyQuality>{
- match api{"rand"|"mt_rand"|"random.getrandbits"|"random.randint"=>Some(EntropyQuality::Weak),"random_bytes"|"random_int"|"secrets.token_bytes"|"os.urandom"=>Some(EntropyQuality::Secure),_=>None}
+ match api{"rand"|"mt_rand"|"random.getrandbits"|"random.randint"|"random.randbytes"=>Some(EntropyQuality::Weak),"random_bytes"|"random_int"|"secrets.token_bytes"|"os.urandom"=>Some(EntropyQuality::Secure),_=>None}
 }
 #[derive(Debug,Clone,PartialEq,Eq,Serialize)]
 pub struct Origin{pub kind:OriginKind,pub spans:Vec<Span>,pub hops:u8,pub summary:Summary,#[serde(skip)] pub entropy_api:Option<&'static str>}
@@ -34,7 +34,7 @@ pub struct FlowResult{pub status:Status,pub facts:Vec<FlowFact>,pub unknown_call
 type Env<'a>=BTreeMap<&'a str,Origin>;
 struct Analysis<'a>{
  source:&'a SourceFile,nodes:&'a [AstNode],children:Vec<Vec<usize>>,
- shadowed:BTreeSet<&'a str>,key_mode:bool,deadline:Instant,cancel:&'a AtomicBool,
+ shadowed:BTreeSet<&'a str>,imports:BTreeMap<&'a str,usize>,key_mode:bool,deadline:Instant,cancel:&'a AtomicBool,
 }
 fn check(deadline:Instant,cancel:&AtomicBool)->Result<(),Failure>{if cancel.load(Ordering::Acquire){Err(Failure::Cancelled)}else if Instant::now()>=deadline{Err(Failure::Deadline)}else{Ok(())}}
 fn is_call(k:&str)->bool{matches!(k,"call"|"function_call_expression")}
@@ -47,6 +47,7 @@ impl<'a> Analysis<'a>{
  fn named(&self,i:usize)->impl Iterator<Item=usize>+'_ {self.children[i].iter().copied().filter(|&j|self.nodes[j].named&&self.nodes[j].kind!="comment")}
  fn one(&self,i:usize)->Option<usize>{let mut n=self.named(i);let j=n.next()?;n.next().is_none().then_some(j)}
  fn call_name(&self,i:usize)->Option<String>{let fun=self.field(i,"function")?;let s=self.lex(fun);let root=s.trim_start_matches('\\').split('.').next()?;if self.shadowed.contains(root)||self.source.language==Language::Php&&self.shadowed.iter().any(|x|x.eq_ignore_ascii_case(root)){return None}
+  if self.key_mode&&self.source.language==Language::Python&&matches!(s,"AESGCM"|"AES.new")&&!self.imports.get(root).is_some_and(|&end|end<=self.nodes[i].span.start_byte){return None}
   Some(if self.source.language==Language::Php{s.trim_start_matches('\\').to_ascii_lowercase()}else{s.to_owned()})
  }
  // Arguments must be side-effect-free syntax: no nested calls, mutation, splats or dynamic evaluation.
@@ -63,7 +64,7 @@ impl<'a> Analysis<'a>{
   if !self.simple_call(i){return Summary::None}
   let Some(name)=self.call_name(i)else{return Summary::None};
   match (self.source.language,name.as_str()){
-   (Language::Php,"random_bytes"|"random_int"|"rand"|"mt_rand")|(Language::Python,"random.getrandbits"|"random.randint"|"secrets.token_bytes"|"os.urandom")=>Summary::Entropy,
+   (Language::Php,"random_bytes"|"random_int"|"rand"|"mt_rand")|(Language::Python,"random.getrandbits"|"random.randint"|"random.randbytes"|"secrets.token_bytes"|"os.urandom")=>Summary::Entropy,
    (Language::Php,"hash"|"hash_hmac")|(Language::Python,"hashlib.new"|"hashlib.md5"|"hashlib.sha256")=>Summary::Hash,
    (Language::Php,"openssl_encrypt"|"openssl_decrypt")|(Language::Python,"AES.new"|"AESGCM")=>Summary::Cipher,
    _=>Summary::None
@@ -73,12 +74,12 @@ impl<'a> Analysis<'a>{
   if self.summary(i)!=Summary::Entropy{return None}
   let api=match self.call_name(i)?.as_str(){
    "rand"=>"rand","mt_rand"=>"mt_rand","random_bytes"=>"random_bytes","random_int"=>"random_int",
-   "random.getrandbits"=>"random.getrandbits","random.randint"=>"random.randint","secrets.token_bytes"=>"secrets.token_bytes","os.urandom"=>"os.urandom",_=>return None
+   "random.getrandbits"=>"random.getrandbits","random.randint"=>"random.randint","random.randbytes"=>"random.randbytes","secrets.token_bytes"=>"secrets.token_bytes","os.urandom"=>"os.urandom",_=>return None
   };
   if self.source.language==Language::Python{
    let module=api.split('.').next()?;
    // Only a preceding direct module import supplies syntactic module evidence.
-   if !self.named(0).any(|j|self.nodes[j].kind=="import_statement"&&self.nodes[j].span.end_byte<=self.nodes[i].span.start_byte&&self.named(j).any(|k|self.nodes[k].kind=="dotted_name"&&self.lex(k)==module)){return None}
+   if !self.imports.get(module).is_some_and(|&end|end<=self.nodes[i].span.start_byte){return None}
   }
   Some(api)
  }
@@ -130,10 +131,10 @@ impl<'a> Analysis<'a>{
  }
  fn py_generator(&self,ret:usize)->Option<usize>{
   if self.call_name(ret)?.as_str()!="bytes"{return None}
-  let gen=self.field(ret,"arguments")?;
-  if self.nodes[gen].kind!="generator_expression"{return None}
-  let children:Vec<_>=self.named(gen).collect();if children.len()!=2{return None}
-  let rng=self.field(gen,"body")?;let clause=children[1];
+  let generator_node=self.field(ret,"arguments")?;
+  if self.nodes[generator_node].kind!="generator_expression"{return None}
+  let children:Vec<_>=self.named(generator_node).collect();if children.len()!=2{return None}
+  let rng=self.field(generator_node,"body")?;let clause=children[1];
   if children[0]!=rng||self.nodes[clause].kind!="for_in_clause"{return None}
   let var=self.field(clause,"left")?;if self.nodes[var].kind!="identifier"||matches!(self.lex(var),"random"|"bytes"|"range"){return None}
   let range=self.named_call(self.field(clause,"right")?,"range")?;
@@ -203,19 +204,32 @@ fn analyze_mode(source:&SourceFile,deadline:Instant,cancel:&AtomicBool,key_mode:
  if ir.status!=Status::Parsed{return Ok(FlowResult{status:ir.status,facts:vec![],unknown_calls:0})}
  let nodes=&parsed.nodes;let mut children=vec![Vec::new();nodes.len()];
  for(i,n)in nodes.iter().enumerate(){check(deadline,cancel)?;if let Some(p)=n.parent{children[p].push(i);}}
- let mut a=Analysis{source,nodes,children,shadowed:BTreeSet::new(),key_mode,deadline,cancel};
+ let mut a=Analysis{source,nodes,children,shadowed:BTreeSet::new(),imports:BTreeMap::new(),key_mode,deadline,cancel};
  // File-wide overapproximation of lexical shadowing; never claim import identity.
- let mut shadowed=BTreeSet::new();
+ let mut shadowed=BTreeSet::new();let mut imports=BTreeMap::new();let mut trusted_from=BTreeSet::new();
+ if source.language==Language::Python{
+  for i in a.named(0){check(deadline,cancel)?;
+   if nodes[i].kind=="import_statement"{
+    for j in a.named(i){if nodes[j].kind=="dotted_name"&&matches!(a.lex(j),"random"|"secrets"|"os"){imports.entry(a.lex(j)).or_insert(nodes[i].span.end_byte);}}
+   }
+   if key_mode&&nodes[i].kind=="import_from_statement"{
+    if let (Some(module),Some(name))=(a.field(i,"module_name"),a.field(i,"name")){
+     let nm=a.lex(name);let recognized=matches!((a.lex(module),nm),("cryptography.hazmat.primitives.ciphers.aead","AESGCM")|("Crypto.Cipher","AES")|("Cryptodome.Cipher","AES"));
+     if recognized&&nodes[name].kind=="dotted_name"&&a.named(i).count()==2{imports.entry(nm).or_insert(nodes[i].span.end_byte);trusted_from.insert(i);}
+    }
+   }
+  }
+ }
  for(i,n)in nodes.iter().enumerate(){check(deadline,cancel)?;
   if is_assignment(n.kind)||matches!(n.kind,"augmented_assignment"|"augmented_assignment_expression"|"for_statement"|"for_in_clause"){
    if let Some(j)=a.field(i,"left"){let mut todo=vec![j];while let Some(k)=todo.pop(){check(deadline,cancel)?;if variable(nodes[k].kind){shadowed.insert(a.lex(k));}todo.extend(a.children[k].iter().copied());}}
   }
   if n.kind=="function_definition"{if let Some(j)=a.field(i,"name"){shadowed.insert(a.lex(j));}}
-  if matches!(n.kind,"parameters"|"formal_parameters"|"import_from_statement"|"aliased_import"){
+  if matches!(n.kind,"parameters"|"formal_parameters"|"import_from_statement"|"aliased_import")&&!trusted_from.contains(&i){
    let mut todo=vec![i];while let Some(j)=todo.pop(){check(deadline,cancel)?;if variable(nodes[j].kind)||nodes[j].kind=="name"{shadowed.insert(a.lex(j));}todo.extend(a.children[j].iter().copied());}
   }
  }
- a.shadowed=shadowed;
+ a.shadowed=shadowed;a.imports=imports;
  let mut facts:Vec<_>=ir.facts.into_iter().map(|fact|FlowFact{fact,origin:Origin::unknown()}).collect();
  if !a.body(0,&mut facts)?{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0})}
  for(i,n)in nodes.iter().enumerate(){check(deadline,cancel)?;if n.kind=="function_definition"{if let Some(body)=a.field(i,"body"){if !a.body(body,&mut facts)?{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0})}}}}

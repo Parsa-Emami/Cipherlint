@@ -258,6 +258,7 @@
                     "mt_rand",
                     "random.getrandbits",
                     "random.randint",
+                    "random.randbytes",
                     "random_bytes",
                     "random_int",
                     "secrets.token_bytes",

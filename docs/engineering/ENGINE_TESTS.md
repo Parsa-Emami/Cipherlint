@@ -28,4 +28,4 @@ C12: Rust tests for literal/entropy/hash provenance, alias chains, overwrite, sc
 
 C13: required compiler tests, actual rule evaluation on C12 data flow, CLI digest admission, browser recomputation and restart checks. Runtime proof requires 60 Rust, 21 runtime Node, 12 browser tests and C13 fixtures.
 
-C14: required reference corpus and direct key-sink tests, nonsecurity negative, unknown provenance, deterministic findings, actual CLI/browser and restart checks. Runtime proof requires 65 Rust, 23 runtime Node, 13 browser tests and C14 fixture digests.
+C14: required reference corpus and direct key-sink tests, nonsecurity negative, unknown provenance, deterministic findings, actual CLI/browser and restart checks. Runtime proof requires 66 Rust, 23 runtime Node, 13 browser tests and C14 fixture digests.

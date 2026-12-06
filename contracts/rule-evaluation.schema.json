@@ -286,6 +286,7 @@
                             "curl_setopt",
                             "random.getrandbits",
                             "random.randint",
+                            "random.randbytes",
                             "secrets.token_bytes",
                             "os.urandom",
                             "hashlib.new",

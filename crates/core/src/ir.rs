@@ -45,7 +45,7 @@ pub(crate) fn lower_parsed(source:&SourceFile,parsed:&php::Parsed,deadline:Insta
    (Language::Php,"openssl_encrypt")=>"openssl_encrypt",(Language::Php,"openssl_decrypt")=>"openssl_decrypt",
    (Language::Php,"random_bytes")=>"random_bytes",(Language::Php,"random_int")=>"random_int",(Language::Php,"rand")=>"rand",(Language::Php,"mt_rand")=>"mt_rand",
    (Language::Php,"hash")=>"hash",(Language::Php,"hash_hmac")=>"hash_hmac",(Language::Php,"curl_setopt")=>"curl_setopt",
-   (Language::Python,"random.getrandbits")=>"random.getrandbits",(Language::Python,"random.randint")=>"random.randint",
+   (Language::Python,"random.getrandbits")=>"random.getrandbits",(Language::Python,"random.randint")=>"random.randint",(Language::Python,"random.randbytes")=>"random.randbytes",
    (Language::Python,"secrets.token_bytes")=>"secrets.token_bytes",(Language::Python,"os.urandom")=>"os.urandom",
    (Language::Python,"hashlib.new")=>"hashlib.new",(Language::Python,"hashlib.md5")=>"hashlib.md5",(Language::Python,"hashlib.sha256")=>"hashlib.sha256",
    (Language::Python,"AES.new")=>"AES.new",(Language::Python,"AESGCM")=>"AESGCM",
