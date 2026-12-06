@@ -60,10 +60,12 @@
     },
     {
       "id": "C07",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "CLI configuration and policy exit contract candidate, actual CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C07.json"
+      ],
+      "source_identity": "sha256:0d3b1d8dd77323ad02c9e5ed3b0897a3e10293b9e1c9a925b9aae38fd2b2b6b0",
+      "notes": "Actual CLI exit 0–4 contract, C04 validation, imported policy evaluation, browser parity, cancellation, no-execution/restart tests and C05 writer-lock regression verified on five green workflows."
     },
     {
       "id": "C08",
