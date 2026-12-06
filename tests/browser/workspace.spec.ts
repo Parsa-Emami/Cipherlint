@@ -136,3 +136,13 @@ test('C13 actual rule evaluation imports locally and rejects altered matches',as
  const bad=JSON.parse(p.stdout.toString());bad.matches.pop();await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('C14 actual weak randomness findings and remediation import locally',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c14-browser-'));try{await mkdir(join(root,'src'));for(const n of ['unsafe.php','unsafe.py','ambiguous.py'])await writeFile(join(root,'src',n),await readFile('tests/fixtures/cipherlint/C14/'+n));
+ const pack=spawnSync('target/debug/cipherlint',['compile-rules','--pack','randomness'],{timeout:10000});expect(pack.status).toBe(0);const cfg=JSON.parse(await readFile('tests/fixtures/cipherlint/C14/config.json','utf8'));cfg.rule_pack_digest=JSON.parse(pack.stdout.toString()).digest;
+ const p=spawnSync('target/debug/cipherlint',['check-randomness','--config','-','--root',root],{input:JSON.stringify(cfg),timeout:10000});expect(p.status).toBe(3);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'rng.json',mimeType:'application/json',buffer:p.stdout});await expect(page.getByTestId('randomness-outcome')).toContainText('incomplete · 3/3 parsed · 2 findings · 1 unknown keys');await expect(page.getByTestId('randomness-outcome')).toContainText('random_bytes');await expect(page.getByTestId('randomness-outcome')).toContainText('secrets.token_bytes');
+ const bad=JSON.parse(p.stdout.toString());bad.findings.pop();await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});

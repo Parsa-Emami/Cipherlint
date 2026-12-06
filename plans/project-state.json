@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "5b6da91adfc9b75643c2fdf1ec9b5b430f577b49",
+  "reviewed_commit": "8b3438dc20f6d1976c67bdeb0bfed09bf7b73ae4",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -39,10 +39,13 @@
     "typed data-flow CLI and local browser import",
     "strict bounded declarative rule pack compiler",
     "canonical SHA-256 and stable rule IDs",
-    "typed mixed-language candidate rule evaluation and browser recomputation"
+    "typed mixed-language candidate rule evaluation and browser recomputation",
+    "weak RNG candidate findings for PHP/Python key generation",
+    "bounded RNG origin and exact key sink/factory recognition",
+    "typed weak randomness CLI and local browser findings"
   ],
-  "engine": "local runtime, discovery, PHP/Python syntax, CryptoIR, bounded flow and declarative rule compiler verified; weak RNG detection and scanner pending",
-  "next_task": "C14",
+  "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, declarative compiler and narrow weak RNG check verified; remaining rules and full scanner pending",
+  "next_task": "C15",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

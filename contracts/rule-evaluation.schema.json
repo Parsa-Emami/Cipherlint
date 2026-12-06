@@ -95,6 +95,12 @@
                   "maxLength": 128,
                   "pattern": "^[a-z][a-z0-9-]*$"
                 }
+              },
+              "entropy_quality": {
+                "enum": [
+                  "weak",
+                  "secure"
+                ]
               }
             }
           }
@@ -280,6 +286,7 @@
                             "curl_setopt",
                             "random.getrandbits",
                             "random.randint",
+                            "random.randbytes",
                             "secrets.token_bytes",
                             "os.urandom",
                             "hashlib.new",

@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parsa:cipherlint:weak-randomness:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "exit_code",
+    "scan_performed",
+    "digest",
+    "resolution",
+    "coverage",
+    "files",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "kind": {
+      "const": "weak-randomness"
+    },
+    "status": {
+      "enum": [
+        "evaluated",
+        "incomplete"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        3
+      ]
+    },
+    "scan_performed": {
+      "const": false
+    },
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "resolution": {
+      "const": "bounded_key_provenance"
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_count",
+        "parsed",
+        "key_count",
+        "unknown_keys",
+        "unknown_calls",
+        "ignored_entries",
+        "unsupported_entries"
+      ],
+      "properties": {
+        "file_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "parsed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "key_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "unknown_keys": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "unknown_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6400000
+        },
+        "ignored_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "unsupported_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "language",
+          "status",
+          "bytes",
+          "keys",
+          "unknown_calls"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+          },
+          "language": {
+            "enum": [
+              "php",
+              "python"
+            ]
+          },
+          "status": {
+            "enum": [
+              "parsed",
+              "syntax_error",
+              "unsupported_syntax",
+              "invalid_encoding",
+              "resource_limit"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2097152
+          },
+          "keys": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sink",
+                "span",
+                "call_span",
+                "rng",
+                "quality",
+                "origin_spans",
+                "hops"
+              ],
+              "properties": {
+                "sink": {
+                  "enum": [
+                    "openssl_encrypt",
+                    "openssl_decrypt",
+                    "hash_hmac",
+                    "AES.new",
+                    "AESGCM",
+                    "key-generator-return"
+                  ]
+                },
+                "span": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start_byte",
+                    "end_byte",
+                    "start_line",
+                    "start_column",
+                    "end_line",
+                    "end_column"
+                  ],
+                  "properties": {
+                    "start_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "end_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "start_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "start_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    }
+                  }
+                },
+                "call_span": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start_byte",
+                    "end_byte",
+                    "start_line",
+                    "start_column",
+                    "end_line",
+                    "end_column"
+                  ],
+                  "properties": {
+                    "start_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "end_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "start_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "start_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    }
+                  }
+                },
+                "rng": {
+                  "enum": [
+                    "unknown",
+                    "rand",
+                    "mt_rand",
+                    "random.getrandbits",
+                    "random.randint",
+                    "random.randbytes",
+                    "random_bytes",
+                    "random_int",
+                    "secrets.token_bytes",
+                    "os.urandom"
+                  ]
+                },
+                "quality": {
+                  "enum": [
+                    "unknown",
+                    "weak",
+                    "secure"
+                  ]
+                },
+                "origin_spans": {
+                  "type": "array",
+                  "maxItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "start_byte",
+                      "end_byte",
+                      "start_line",
+                      "start_column",
+                      "end_line",
+                      "end_column"
+                    ],
+                    "properties": {
+                      "start_byte": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2097152
+                      },
+                      "end_byte": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2097152
+                      },
+                      "start_line": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2097153
+                      },
+                      "start_column": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2097153
+                      },
+                      "end_line": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2097153
+                      },
+                      "end_column": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2097153
+                      }
+                    }
+                  }
+                },
+                "hops": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16
+                }
+              }
+            }
+          },
+          "unknown_calls": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file_index",
+          "key_index",
+          "rule_id",
+          "severity",
+          "confidence",
+          "explanation",
+          "remediation"
+        ],
+        "properties": {
+          "file_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+          },
+          "key_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "rule_id": {
+            "const": "weak-rng-key-generation"
+          },
+          "severity": {
+            "const": "high"
+          },
+          "confidence": {
+            "const": "medium"
+          },
+          "explanation": {
+            "const": "A recognized non-cryptographic random generator supplies a candidate cryptographic key. Predictable randomness can weaken key material. Review the actual callee and data path."
+          },
+          "remediation": {
+            "enum": [
+              "Generate key bytes using random_bytes with the key length required by the cryptographic API.",
+              "Generate key bytes using secrets.token_bytes with the key length required by the cryptographic API."
+            ]
+          }
+        }
+      }
+    }
+  }
+}

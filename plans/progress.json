@@ -123,10 +123,12 @@
     },
     {
       "id": "C14",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C14.json"
+      ],
+      "source_identity": "sha256:c145025ec8ff142d65d29e0bacff0697af0b161cc71505fc187aa4ab3d1e8d38",
+      "notes": "Actual weak RNG key-generation rule, C01 safe/unsafe pair and nonsecurity negatives, source provenance and strict CLI/browser outcomes; full CI verified."
     },
     {
       "id": "C15",

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "rule_id": "weak-rng-key-generation",
+  "findings": {
+    "unsafe.py": 1,
+    "unsafe.php": 1,
+    "safe.py": 0,
+    "safe.php": 0,
+    "nonsecurity.py": 0,
+    "nonsecurity.php": 0,
+    "ambiguous.py": 0,
+    "invalid.py": 0,
+    "sink.py": 1,
+    "sink.php": 1
+  },
+  "incomplete": [
+    "ambiguous.py",
+    "invalid.py"
+  ]
+}
