@@ -117,3 +117,12 @@ test('C11 actual mixed-language CryptoIR imports without upload or scanner claim
  const bad=JSON.parse(p.stdout.toString());bad.coverage.fact_count=0;await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('C12 actual data-flow outcome distinguishes unknown origins and incomplete syntax locally',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c12-browser-'));try{await mkdir(join(root,'src'));for(const name of ['flow.php','flow.py','invalid.py'])await writeFile(join(root,'src',name),await readFile('tests/fixtures/cipherlint/C12/'+name));await writeFile(join(root,'src/unknown.py'),'AESGCM(unknown_key)\n');
+ const p=spawnSync('target/debug/cipherlint',['data-flow','--config','-','--root',root],{input:await readFile('tests/fixtures/cipherlint/C12/config.json'),timeout:10000});expect(p.status).toBe(3);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'data-flow.json',mimeType:'application/json',buffer:p.stdout});await expect(page.getByTestId('data-flow-outcome')).toContainText('incomplete · 3/4 parsed · 9 candidate facts · 1 unknown origins');await expect(page.getByTestId('data-flow-outcome')).toContainText('no security scan performed');
+ const bad=JSON.parse(p.stdout.toString());bad.coverage.unknown_origins=0;await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});

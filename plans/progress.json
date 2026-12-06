@@ -105,10 +105,10 @@
     },
     {
       "id": "C12",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "C12 bounded intraprocedural provenance candidate; actual CI pending."
     },
     {
       "id": "C13",

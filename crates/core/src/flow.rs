@@ -120,8 +120,8 @@ pub fn analyze(source:&SourceFile,deadline:Instant,cancel:&AtomicBool)->Result<F
  // File-wide overapproximation of lexical shadowing; never claim import identity.
  let mut shadowed=BTreeSet::new();
  for(i,n)in nodes.iter().enumerate(){check(deadline,cancel)?;
-  if is_assignment(n.kind)||matches!(n.kind,"augmented_assignment"|"augmented_assignment_expression"){
-   if let Some(j)=a.field(i,"left"){if variable(nodes[j].kind){shadowed.insert(a.lex(j));}else if let Some(root)=a.named(j).next(){if variable(nodes[root].kind){shadowed.insert(a.lex(root));}}}
+  if is_assignment(n.kind)||matches!(n.kind,"augmented_assignment"|"augmented_assignment_expression"|"for_statement"|"for_in_clause"){
+   if let Some(j)=a.field(i,"left"){let mut todo=vec![j];while let Some(k)=todo.pop(){check(deadline,cancel)?;if variable(nodes[k].kind){shadowed.insert(a.lex(k));}todo.extend(a.children[k].iter().copied());}}
   }
   if n.kind=="function_definition"{if let Some(j)=a.field(i,"name"){shadowed.insert(a.lex(j));}}
   if matches!(n.kind,"parameters"|"formal_parameters"|"import_from_statement"|"aliased_import"){
