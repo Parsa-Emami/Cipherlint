@@ -78,10 +78,10 @@
     },
     {
       "id": "C09",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Actual PHP frontend candidate; CI pending."
     },
     {
       "id": "C10",

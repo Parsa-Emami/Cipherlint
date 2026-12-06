@@ -26,6 +26,7 @@ name = "cipherlint-cli"
 version = "0.1.0"
 dependencies = [
  "cipherlint-core",
+ "cipherlint-parsers",
  "regex",
  "serde",
  "serde_json",
@@ -40,6 +41,15 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "cipherlint-parsers"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tree-sitter",
+ "tree-sitter-php",
 ]
 
 [[package]]
