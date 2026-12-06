@@ -40,3 +40,8 @@ fn run(lang:Language,bytes:&[u8])->(Vec<String>,usize){
  let source=b"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport random\nimport random.custom\nkey = random.randbytes(32)\nAESGCM(key)\n";
  assert_eq!(run(Language::Python,source),(vec!["unknown".into()],0));
 }
+
+#[test]fn randomness_unresolved_module_call_is_effect_barrier(){
+ let source=b"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport random\nkey = random.randbytes(32)\nsecrets.token_bytes(12)\nAESGCM(key)\n";
+ assert_eq!(run(Language::Python,source),(vec!["unknown".into()],0));
+}

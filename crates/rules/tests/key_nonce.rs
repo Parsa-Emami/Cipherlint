@@ -36,3 +36,10 @@ fn run(lang:Language,bytes:&[u8])->(Vec<String>,Vec<String>){
  let (ids,_)=run(Language::Python,b"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nAESGCM(b'fixed',key=b'other')\n");assert!(ids.is_empty());
  let (ids,_)=run(Language::Python,b"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport AESGCM.custom\nAESGCM(b'fixed')\n");assert!(ids.is_empty());
 }
+
+#[test]fn key_nonce_dynamic_mode_and_missing_tag_are_unresolved(){
+ let d=Instant::now()+Duration::from_secs(5);let c=AtomicBool::new(false);
+ for(lang,src)in[(Language::Php,b"<?php $k=random_bytes(32); $n=random_bytes(12); openssl_encrypt($d,$algo,$k,0,$n,$tag); openssl_encrypt($d,'aes-256-gcm',$k,0,$n);".as_slice()),(Language::Python,b"from Crypto.Cipher import AES\nimport secrets\nkey=secrets.token_bytes(32)\nAES.new(key,mode,nonce=b'fixed')\n".as_slice())]{
+  let s=SourceFile{path:"x".into(),language:lang,bytes:src.to_vec()};let r=flow::analyze_key_nonce(&s,d,&c).unwrap();assert!(r.unresolved_aead>0);assert!(r.aead.is_empty());
+ }
+}

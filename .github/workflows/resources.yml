@@ -24,6 +24,7 @@ jobs:
       - name: Verify committed resource locks and real offline build
         run: |
           node scripts/verify-resources.mjs
+          python3 scripts/verify-active-lock.py
           python3 scripts/resolve-resources.py
           node --test tests/resources/resource-contract.test.mjs
       - run: node "$C02_NPM_CLI" ci --ignore-scripts --no-audit --no-fund

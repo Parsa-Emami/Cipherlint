@@ -30,4 +30,6 @@ C13: required compiler tests, actual rule evaluation on C12 data flow, CLI diges
 
 C14: required reference corpus and direct key-sink tests, nonsecurity negative, unknown provenance, deterministic findings, actual CLI/browser and restart checks. Runtime proof requires 66 Rust, 23 runtime Node, 13 browser tests and C14 fixture digests.
 
-C15: hardcoded key, fixed AEAD nonce and repeated same key/nonce, fresh nonce and non-AEAD negatives, shadowing and PHP tag by-reference invalidation, cancellation/restart/privacy. Runtime proof requires 73 Rust, 25 runtime Node, 14 browser tests and C15 fixture hashes. Cumulative review required.
+C15: hardcoded key, fixed AEAD nonce and repeated same key/nonce, fresh nonce and non-AEAD negatives, shadowing and PHP tag by-reference invalidation, cancellation/restart/privacy. Runtime proof requires 75 Rust, 25 runtime Node, 14 browser tests and C15 fixture hashes. Cumulative review required.
+
+C15 active lock inventory is verified against all workspace registry packages, with actual checksum/source mutation tests (10 resource tests).

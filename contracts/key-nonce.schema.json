@@ -56,7 +56,8 @@
         "finding_count",
         "unknown_calls",
         "ignored_entries",
-        "unsupported_entries"
+        "unsupported_entries",
+        "unresolved_aead"
       ],
       "properties": {
         "file_count": {
@@ -98,6 +99,11 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100000
+        },
+        "unresolved_aead": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6400000
         }
       }
     },
@@ -114,7 +120,8 @@
           "bytes",
           "unknown_calls",
           "observations",
-          "findings"
+          "findings",
+          "unresolved_aead"
         ],
         "properties": {
           "path": {
@@ -384,6 +391,11 @@
                 }
               }
             }
+          },
+          "unresolved_aead": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6400000
           }
         }
       }
