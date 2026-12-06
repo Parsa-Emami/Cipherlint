@@ -5,7 +5,7 @@ use crate::scan_cli::{emit,error};
 use serde_json::json;
 use std::{sync::atomic::AtomicBool,time::Instant};
 pub fn run(inventory:Inventory,deadline:Instant,cancel:&AtomicBool,language:Language)->i32{
- let (kind,grammar,version,diagnostic,parse)=match language{Language::Php=>("php-syntax","tree-sitter-php","0.24.2","incomplete_php_syntax",php::parse as fn(&[u8],Instant,&AtomicBool)->Result<php::Parsed,Failure>),Language::Python=>("python-syntax","tree-sitter-python","0.25.0","incomplete_python_syntax",python::parse)};
+ let (kind,grammar,version,diagnostic,parse)=match language{Language::Php=>("php-syntax","tree-sitter-php","0.24.2","incomplete_php_syntax",php::parse as fn(&[u8],Instant,&AtomicBool)->Result<php::Parsed,Failure>),Language::Python=>("python-syntax","tree-sitter-python","0.25.0","incomplete_python_syntax",python::parse as fn(&[u8],Instant,&AtomicBool)->Result<php::Parsed,Failure>)};
  // Bound the wire size and browser JSON complexity before producing an outcome.
  if inventory.files.len()>512{return error("file_limit",3)}
  let(mut parsed,mut syntax,mut unsupported,mut encoding,mut limited)=(0,0,0,0,0);

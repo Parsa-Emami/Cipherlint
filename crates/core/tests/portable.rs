@@ -22,3 +22,11 @@ impl Drop for Temp{fn drop(&mut self){let _=fs::remove_dir_all(&self.0);}}
  assert!(matches!(Store::open(&base.join("alias/store")),Err(Error::Unauthorized)));assert!(!real.join("store").exists());
  fs::remove_dir_all(base).unwrap();
 }
+
+#[test]fn duplicate_manifest_keys_fail_closed(){
+ let root=std::env::temp_dir().join(format!("c10-manifest-{}",std::process::id()));
+ {let mut s=Store::open(&root).unwrap();s.put(&mut Grant::local("one",true).unwrap(),"op","one",b"accepted").unwrap();}
+ let path=root.join("manifest.json");let original=fs::read_to_string(&path).unwrap();let duplicate=original.replacen("\"records\":{","\"records\":{},\"records\":{",1);assert_ne!(original,duplicate);fs::write(&path,duplicate).unwrap();
+ assert!(matches!(Store::open(&root),Err(Error::Corrupt)));assert!(fs::read_dir(&root).unwrap().any(|e|e.unwrap().file_name().to_string_lossy().starts_with("blob-")));
+ fs::write(&path,original).unwrap();let s=Store::open(&root).unwrap();assert_eq!(s.get(&mut Grant::local("one",false).unwrap(),"one").unwrap(),b"accepted");drop(s);fs::remove_dir_all(root).unwrap();
+}

@@ -80,7 +80,7 @@ impl Store{
   lock.try_lock().map_err(|_|Error::Busy)?;
   let lock=WriterLock(lock);
   let manifest=match fs::symlink_metadata(root.join("manifest.json")){
-   Ok(_)=>serde_json::from_slice(&read_private(&root.join("manifest.json"),owner,MAX_MANIFEST)?).map_err(|_|Error::Corrupt)?,
+   Ok(_)=>{let bytes=read_private(&root.join("manifest.json"),owner,MAX_MANIFEST)?;let m:Manifest=serde_json::from_slice(&bytes).map_err(|_|Error::Corrupt)?;if serde_json::to_vec(&m).map_err(|_|Error::Corrupt)?!=bytes{return Err(Error::Corrupt)}m},
    Err(e) if e.kind()==io::ErrorKind::NotFound=>{
     // An absent manifest must never reinterpret accepted blobs as orphans.
     // Before the first transaction only the lock and an interrupted initial stage may exist.

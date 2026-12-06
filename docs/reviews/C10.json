@@ -4,8 +4,66 @@
   "passed": false,
   "reviewer_type": "implementation-agent cumulative self-review; not independent approval",
   "scope": [
-    "C01–C10 active implementation"
+    "C01 reference workflow and fixture verifier",
+    "C02 resource lock and upstream verification",
+    "C03 local engine lifecycle and web server",
+    "C04 Rust and browser contracts",
+    "C05 portable store and recovery",
+    "C06 runtime proof and CI",
+    "C07 CLI exit and policy contracts",
+    "C08 source confinement and budgets",
+    "C09 PHP parser",
+    "C10 Python parser and shared AST"
   ],
-  "findings": [],
+  "findings": [
+    {
+      "id": "C10-R01",
+      "severity": "medium",
+      "path": "crates/cli/src/syntax_frontend.rs",
+      "issue": "Different function item and pointer types in shared dispatch prevented compilation",
+      "status": "fix_pending_ci",
+      "remediation": "Explicitly coerce both grammar functions to identical function pointer type."
+    },
+    {
+      "id": "C10-R02",
+      "severity": "high",
+      "path": "crates/core/src/portable.rs",
+      "issue": "Store creation could follow an already present parent symlink",
+      "status": "fix_pending_ci",
+      "remediation": "Preflight canonical parent before creation and test absence of side effects."
+    },
+    {
+      "id": "C10-R03",
+      "severity": "medium",
+      "path": "crates/core/src/portable.rs",
+      "issue": "Duplicate or noncanonical manifest keys could be accepted by serde map parsing",
+      "status": "fix_pending_ci",
+      "remediation": "Require byte-exact canonical manifest serialization before reconciliation; preserve blob on rejection."
+    },
+    {
+      "id": "C10-R04",
+      "severity": "low",
+      "path": "docs/product/REFERENCE_WORKFLOW.md",
+      "issue": "Status was stale after C03-C09",
+      "status": "resolved",
+      "remediation": "Clarify specification versus implemented foundations."
+    },
+    {
+      "id": "C10-R05",
+      "severity": "medium",
+      "path": "crates/parsers/src/frontend.rs",
+      "issue": "Native parser allocation and runtime semantics not fully bounded or validated",
+      "status": "documented limitation",
+      "remediation": "Bound source and extracted AST, shared cooperative deadline; hardware measurements C28; no scanner-ready claim."
+    },
+    {
+      "id": "C10-R06",
+      "severity": "medium",
+      "path": "crates/core/src/files.rs",
+      "issue": "Whole-tree atomicity and hostile same-UID mutation outside local profile",
+      "status": "documented limitation",
+      "remediation": "Preserve descriptor confinement, mount/identity checks and stable-root assumption."
+    }
+  ],
   "status": "in_progress"
 }
