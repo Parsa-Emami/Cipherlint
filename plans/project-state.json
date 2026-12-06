@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "f3fb6a845e069dc07b841370c912639335197439",
+  "reviewed_commit": "34caf97067cd63215459599e0e0d3121c9f7e963",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -17,10 +17,13 @@
     "atomic private local report repository",
     "bounded immutable SHA-256 report bytes and idempotent receipts",
     "actual crash and ENOSPC recovery",
-    "mandatory cumulative review gates"
+    "mandatory cumulative review gates",
+    "independent pinned clean-checkout engine CI",
+    "mandatory actual engine test collection and source-bound evidence",
+    "real provider/storage/browser integration and ephemeral signed evidence validation"
   ],
-  "engine": "local Rust runtime, typed contracts and recoverable report storage verified; scanner pending",
-  "next_task": "C06",
+  "engine": "local Rust runtime, typed contracts, recoverable storage and independent runtime-engine CI verified; scanner pending",
+  "next_task": "C07",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

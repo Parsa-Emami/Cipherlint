@@ -572,9 +572,15 @@
         },
         {
           "command": "cargo test --workspace",
-          "available_now": false,
+          "available_now": true,
           "introduced_by": "C03",
           "expected": "C03 creates this engine test command in the same commit; C06 adds CI/integration collection. Pass the actual C06 acceptance and negative cases on the selected engine; shell-only tests cannot certify this task."
+        },
+        {
+          "command": "npm run test:runtime",
+          "available_now": true,
+          "introduced_by": "C06",
+          "expected": "Actual engine integration, signed evidence negative cases and stored-byte corruption regressions."
         }
       ],
       "stop_conditions": [

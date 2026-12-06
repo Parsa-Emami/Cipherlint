@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C06",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Actual clean-checkout engine/runtime, typed contracts, recoverable local report storage, browser integration and source-bound ephemeral signed CI evidence; no scan or release provenance claim.",
+  "tested_commit": "34caf97067cd63215459599e0e0d3121c9f7e963",
+  "ci_merge_commit": "c76edbfe37c32a44514efcc471760aa5b72866a0",
+  "tested_tree": "eefaa107b3f736544b190599760d03d1a2c7551e",
+  "source_identity": "sha256:dc8042fdedde89142342dc5661ffa850358c4a44f6eb29271da6cc93d5008c5d",
+  "source_identity_method": "Matching independent contracts CI and runtime-engine proof; exact tested tree.",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo": "1.99.1 (5f94df478 2026-08-27)",
+    "hash_provider": "sha256sum (GNU coreutils) 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C01/README.md": "8e7468a5e88747594992fbd8b57952771a31f8d0b390ff63d678054ddd28bfa1",
+    "tests/fixtures/cipherlint/C01/invalid.py": "0f3b4303bc229e901356eb7310d86df8f929d3fc0478e228278a140f7b9182d7",
+    "tests/fixtures/cipherlint/C01/safe.php": "20e0ba0f690117ca93cee21275b3e17eecefbc9861d468acf3512f8b78b40872",
+    "tests/fixtures/cipherlint/C01/safe.py": "50c2f0f8170046300d8de4dac536640b048438aa65c61f49a0d53af179448977",
+    "tests/fixtures/cipherlint/C01/unsafe.php": "648db020bc4b0f7ccca410d150beee328c2f36530b0f4090b5b5c653a74a7490",
+    "tests/fixtures/cipherlint/C01/unsafe.py": "9a03fd0bf016e761ccb5be56ea6b98696dd53d005496e801fd9e1e80580db797",
+    "tests/fixtures/cipherlint/C02/negative-cases.json": "de2bf8551f03411ffd9d509e003aeda608eb2dc92ca7d8c11c855c992b9c1c05",
+    "tests/fixtures/cipherlint/C03/expected-health.json": "70b8630dcc4779d5d5f9dfe6288b20c6ec493ed43b189d6f7145151c2e5e7851",
+    "tests/fixtures/cipherlint/C03/invalid-health.json": "c45924e18282daaf9311e2b7c867dd97c6b97f000229ef70049f05e2534e54a0",
+    "tests/fixtures/cipherlint/C03/scan-contract.json": "869a7ab7e122472299a013ff48d1a19e96e054c0ca328a553db69f89916a7c3b",
+    "tests/fixtures/cipherlint/C04/README.md": "c899b28e39017e097920745da977c1d7479b6de257089d2c650e874a1a61c886",
+    "tests/fixtures/cipherlint/C04/input.json": "926a4d12a51dfa9cb65f948d0459b05fca6ac336a0ce9477018fced41c193e13",
+    "tests/fixtures/cipherlint/C04/invalid.json": "e111af0281a1eabe9a10629e3dea97291decf1606bd14c627bc520de622fa5cb",
+    "tests/fixtures/cipherlint/C04/partial.json": "ca3744e5d7d195a4dee630b664dc011fdbd99c44cc9eac0d0b06f431afd7ae26",
+    "tests/fixtures/cipherlint/C04/result.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+    "tests/fixtures/cipherlint/C05/README.md": "c6793e236d8b5a2a04afdce5e4c4091c09ce77091cad4e0b4315ff6ef487940e",
+    "tests/fixtures/cipherlint/C05/expected.json": "711e79cde5ef253bb5b58846a27eeb371fc179a5903493415cd4b9592aa84c99",
+    "tests/fixtures/cipherlint/C05/report.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+    "tests/fixtures/cipherlint/C06/README.md": "37716fca4a33571b4ee8e6f2fdb9cdf407062ba9d45a3340e11a89d6a37d6190",
+    "tests/fixtures/cipherlint/C06/expected.json": "09c24f3405c6fae32a92b67f5f40858e054f028e212e040e2b71df6bb1673291",
+    "tests/fixtures/cipherlint/C06/report.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc"
+  },
+  "commands": [
+    {
+      "command": "npm pack npm@11.9.0 --pack-destination $RUNNER_TEMP; verify archive SHA-512 against C02 lock; install exact tarball",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node $C06_NPM_CLI ci --ignore-scripts --no-audit --no-fund",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node $C06_NPM_CLI exec -- playwright install --with-deps chromium",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "C05_DISK_FULL_ROOT=<isolated 2 MiB tmpfs> node scripts/runtime-ci.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node scripts/verify-reference.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/resources/resource-contract.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node $C06_NPM_CLI run setup -- --skip-install",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node $C06_NPM_CLI run setup -- --skip-install --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline -- --list",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/web/local-launch.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/contracts/domain-contracts.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/contracts/storage.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/runtime/runtime-ci.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "cargo test -p cipherlint-core --locked --offline --test portable actual_disk_full_recovery -- --exact --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780810"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780616"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780616"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780659"
+    },
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780671"
+    },
+    {
+      "command": "python3 scripts/resolve-resources.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47625780517"
+    }
+  ],
+  "results": {
+    "rust_tests_reported": 14,
+    "resources_tests": 9,
+    "runtime_lifecycle_tests": 9,
+    "contract_tests": 32,
+    "storage_tests": 2,
+    "runtime_integration_tests": 7,
+    "browser_tests": 5,
+    "real_enospc_separate_pass": true,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47625780810,
+    "wrong_signer_rejected": true,
+    "modified_and_missing_evidence_rejected": true,
+    "stale_expired_replayed_revision_rejected": true,
+    "actual_stored_byte_corruption_rejected": true,
+    "clean_clone_regression_passed": true,
+    "scanner_ready": false,
+    "ci_runs": [
+      47625780810,
+      47625780616,
+      47625780659,
+      47625780671,
+      47625780517
+    ]
+  },
+  "limitations": [
+    "Ephemeral key is not an independently trusted release signing identity. Uploaded key is not itself a trust anchor; release signing remains C35.",
+    "No actual scanner, durable scan job or multi-user identity service.",
+    "Linux x86_64 only; C28 hardware target not measured.",
+    "Signed evidence verifier consumes trusted expected revision and prior acceptance floor; no durable remote revision service added."
+  ]
+}
