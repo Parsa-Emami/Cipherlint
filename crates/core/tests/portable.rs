@@ -14,3 +14,11 @@ impl Drop for Temp{fn drop(&mut self){let _=fs::remove_dir_all(&self.0);}}
  let blob=t.0.join(format!("blob-{}",r.sha256));fs::remove_file(t.0.join("manifest.json")).unwrap();
  assert!(matches!(Store::open(&t.0),Err(Error::Corrupt)));assert_eq!(fs::read(blob).unwrap(),b"hello");
 }
+
+#[test]fn store_parent_symlink_has_no_side_effect(){
+ let base=std::env::temp_dir().join(format!("c10-store-parent-{}",std::process::id()));
+ fs::create_dir(&base).unwrap();let real=base.join("real");fs::create_dir(&real).unwrap();
+ std::os::unix::fs::symlink(&real,base.join("alias")).unwrap();
+ assert!(matches!(Store::open(&base.join("alias/store")),Err(Error::Unauthorized)));assert!(!real.join("store").exists());
+ fs::remove_dir_all(base).unwrap();
+}

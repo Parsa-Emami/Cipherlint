@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "files": {
+    "invalid.py": "syntax_error",
+    "safe.py": "parsed",
+    "unsafe.py": "parsed",
+    "unsupported.py": "unsupported_syntax"
+  },
+  "scan_performed": false
+}

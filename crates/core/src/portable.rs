@@ -70,6 +70,8 @@ impl Store{
  pub fn open(root:&Path)->R<Self>{
   let owner=uid()?;
   if !root.is_absolute()||root.components().any(|c|matches!(c,std::path::Component::ParentDir)){return Err(Error::Unauthorized)}
+  let parent=root.parent().ok_or(Error::Unauthorized)?;
+  if fs::canonicalize(parent).map_err(ioerr)?!=parent{return Err(Error::Unauthorized)}
   match fs::DirBuilder::new().mode(0o700).create(root){Ok(())=>{File::open(root.parent().ok_or(Error::Unauthorized)?).and_then(|f|f.sync_all()).map_err(ioerr)?;},Err(e) if e.kind()==io::ErrorKind::AlreadyExists=>{},Err(e)=>return Err(ioerr(e))}
   check_meta(&fs::symlink_metadata(root).map_err(ioerr)?,owner,true)?;
   if fs::canonicalize(root).map_err(ioerr)?!=root{return Err(Error::Unauthorized)}

@@ -50,6 +50,7 @@ dependencies = [
  "serde",
  "tree-sitter",
  "tree-sitter-php",
+ "tree-sitter-python",
 ]
 
 [[package]]
