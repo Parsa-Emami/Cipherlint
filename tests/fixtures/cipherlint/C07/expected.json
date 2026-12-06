@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "exit_codes": {
+    "pass": 0,
+    "violation": 1,
+    "invalid": 2,
+    "runtime_failure_or_incomplete": 3,
+    "cancelled_or_deadline": 4
+  },
+  "scanner_ready": false,
+  "scope": "synthetic metadata; no scan"
+}

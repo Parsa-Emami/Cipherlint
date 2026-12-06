@@ -2,6 +2,7 @@
 //! Local runtime and metadata validation. No scan admission or source execution.
 mod contracts;
 mod storage;
+mod scan_cli;
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
@@ -73,10 +74,12 @@ fn serve() -> Result<(), String> {
     Ok(())
 }
 fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let os_args: Vec<_> = std::env::args_os().skip(1).collect();
+    let args: Vec<String> = match os_args.into_iter().map(|a|a.into_string()).collect::<Result<_,_>>() {Ok(a)=>a,Err(_)=>std::process::exit(scan_cli::invalid_arguments())};
+    if matches!(args.first().map(String::as_str),Some("scan"|"policy")){std::process::exit(scan_cli::run(&args));}
     let result = match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["--version"] => { println!("cipherlint {VERSION}"); Ok(()) }
-        ["--help"] => { println!("CipherLint {VERSION}\nUsage: cipherlint --version | --help | serve | validate input|result | storage put ROOT OP OBJECT | storage get ROOT OBJECT\nValidation reads bounded JSON metadata from stdin; scanning is not available."); Ok(()) }
+        ["--help"] => { println!("CipherLint {VERSION}\nUsage: cipherlint --version | --help | serve | validate input|result | storage put ROOT OP OBJECT | storage get ROOT OBJECT | scan --config - --root DIR [--fail-on LEVEL] [--cancel] | policy --report - [--fail-on LEVEL] [--cancel]\nValidation reads bounded JSON metadata from stdin; scanning is not available. Policy evaluates imported reports only; no source execution."); Ok(()) }
         ["serve"] => serve(),
         ["storage", "put", root, op, object] => std::process::exit(storage::put(root, op, object)),
         ["storage", "get", root, object] => std::process::exit(storage::get(root, object)),

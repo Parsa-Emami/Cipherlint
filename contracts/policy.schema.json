@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parsa:cipherlint:policy:1",
+  "title": "CipherLint policy v1 (pre-release)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "exit_code",
+    "threshold",
+    "report_status",
+    "finding_count",
+    "matched_findings",
+    "report_authenticity",
+    "scan_performed"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "kind": {
+      "const": "policy-evaluation"
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "violation",
+        "incomplete"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        1,
+        3
+      ]
+    },
+    "threshold": {
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "report_status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed",
+        "unverified"
+      ]
+    },
+    "finding_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "matched_findings": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "report_authenticity": {
+      "const": "unverified"
+    },
+    "scan_performed": {
+      "const": false
+    }
+  }
+}

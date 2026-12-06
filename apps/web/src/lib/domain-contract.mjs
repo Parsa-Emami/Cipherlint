@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import input from '../../../../contracts/input.schema.json' with {type:'json'};
 import result from '../../../../contracts/result.schema.json' with {type:'json'};
+import policy from '../../../../contracts/policy.schema.json' with {type:'json'};
 const patterns=new Map();
 const scalar=s=>{for(const c of s){const n=c.codePointAt(0);if(n>=0xd800&&n<=0xdfff)fail('invalid_json');}return s;};
 const fail=code=>{const e=new Error(code);e.code=code;throw e;};
@@ -48,6 +49,7 @@ export function validateDomainContract(kind,text){
  req(v.findings.length===0||c.files_analyzed>0);
  const ids=new Set();for(const f of v.findings){req(!ids.has(f.finding_id)&&pathOk(f.path)&&(f.start.line<f.end.line||f.start.line===f.end.line&&f.start.column<=f.end.column));ids.add(f.finding_id);}
  req(c.diagnostics.every(d=>pathOk(d.path)));
- }else fail('invalid_contract');
+ }else if(kind==='policy'){shape(v,policy);req(v.matched_findings<=v.finding_count);if(v.report_status!=='complete')req(v.status==='incomplete'&&v.exit_code===3);else if(v.matched_findings>0)req(v.status==='violation'&&v.exit_code===1);else req(v.status==='pass'&&v.exit_code===0);if(v.report_status==='failed'||v.report_status==='unverified')req(v.finding_count===0);}
+ else fail('invalid_contract');
  return {schema_version:'1',status:'valid',kind};
 }

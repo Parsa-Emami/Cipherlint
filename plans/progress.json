@@ -60,10 +60,10 @@
     },
     {
       "id": "C07",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "CLI configuration and policy exit contract candidate, actual CI pending."
     },
     {
       "id": "C08",
