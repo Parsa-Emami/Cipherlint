@@ -26,6 +26,9 @@ pub fn compile(bytes:&[u8],deadline:Instant,cancel:&AtomicBool)->Result<Compiled
  check(deadline,cancel)?;
  if bytes.len()>MAX_PACK_BYTES{return Err(Error::Limit)}
  // Typed deserialization rejects duplicate/unknown fields and arbitrary expressions.
+ let raw:serde_json::Value=serde_json::from_slice(bytes).map_err(|_|Error::Invalid)?;
+ if !raw.is_object()||!raw.get("rules").and_then(|r|r.as_array()).is_some_and(|rules|rules.iter().all(|r|r.is_object())){return Err(Error::Invalid)}
+ // Decode the original bytes (not the Value) so duplicate keys cannot disappear.
  let mut pack:Pack=serde_json::from_slice(bytes).map_err(|_|Error::Invalid)?;
  if pack.schema_version!="1"{return Err(Error::Version)}
  if pack.rules.is_empty(){return Err(Error::Invalid)}

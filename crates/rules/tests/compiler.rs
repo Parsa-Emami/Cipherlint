@@ -39,3 +39,9 @@ fn facts(bytes:&[u8])->Vec<flow::FlowFact>{
  let m=p.evaluate(&a,256,deadline,&cancel).unwrap();assert_eq!(m.iter().map(|x|x.rule_id.as_str()).collect::<Vec<_>>(),["dependent-key","key-literal-candidate"]);
  v["rules"][3]["requires"]=json!(["algorithm-literal-candidate","key-literal-candidate"]);let p=run(&wire(&v)).unwrap();assert_eq!(p.evaluate(&a,256,deadline,&cancel).unwrap().len(),1);
 }
+
+#[test]fn rule_pack_rejects_positional_structs_and_duplicate_fields(){
+ for b in [br#"["1",[["rule-a","key","literal","none",[]]]]"#.as_slice(),br#"{"schema_version":"1","rules":[["rule-a","key","literal","none",[]]]}"#.as_slice(),br#"{"schema_version":"1","rules":[{"id":"a","id":"b","role":"key","origin":"literal","summary":"none","requires":[]}]}"#.as_slice()]{assert_eq!(run(b).unwrap_err(),Error::Invalid);}
+ let mut v:Value=serde_json::from_slice(PACK).unwrap();let mut r=v["rules"][1].clone();r["id"]=json!("dependent-key");r["requires"]=json!(["key-literal-candidate","algorithm-literal-candidate"]);v["rules"].as_array_mut().unwrap().push(r);
+ let a=run(&wire(&v)).unwrap();v["rules"][3]["requires"].as_array_mut().unwrap().reverse();v["rules"].as_array_mut().unwrap().reverse();let b=run(&wire(&v)).unwrap();assert_eq!(a.digest(),b.digest());
+}
