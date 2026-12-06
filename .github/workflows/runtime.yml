@@ -1,0 +1,46 @@
+name: runtime-engine
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: runtime-engine-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - name: Verify and install exact npm archive
+        run: |
+          set -eu
+          npm pack npm@11.9.0 --pack-destination "$RUNNER_TEMP"
+          node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";const l=JSON.parse(fs.readFileSync("docs/engineering/toolchain-lock.json"));const a=fs.readFileSync(process.env.RUNNER_TEMP+"/npm-11.9.0.tgz");if("sha512-"+crypto.createHash("sha512").update(a).digest("base64")!==l.npm.integrity)process.exit(1);'
+          npm install --prefix "$RUNNER_TEMP/c06-npm" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/npm-11.9.0.tgz"
+          echo "C06_NPM_CLI=$RUNNER_TEMP/c06-npm/node_modules/npm/bin/npm-cli.js" >> "$GITHUB_ENV"
+      - run: rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
+      - run: node "$C06_NPM_CLI" ci --ignore-scripts --no-audit --no-fund
+      - run: node "$C06_NPM_CLI" exec -- playwright install --with-deps chromium
+      - name: Collect clean engine integration and signed ephemeral test evidence
+        run: |
+          set -eu
+          volume=$(mktemp -d)
+          sudo mount -t tmpfs -o size=2m,mode=0700,uid=$(id -u),gid=$(id -g) tmpfs "$volume"
+          trap 'sudo umount "$volume"; rmdir "$volume"' EXIT
+          C05_DISK_FULL_ROOT="$volume" node scripts/runtime-ci.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runtime-engine-${{ github.sha }}-${{ github.run_id }}
+          path: dist/runtime-ci/
+          if-no-files-found: error
+          retention-days: 14

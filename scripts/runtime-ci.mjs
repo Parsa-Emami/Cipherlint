@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0
+import {spawnSync} from 'node:child_process';
+import {mkdir,readFile,readdir,writeFile,rm} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {generateKeyPairSync} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {digest,signProof,verifyProof,requiredSuites} from './runtime-proof.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const out=resolve(root,'dist/runtime-ci');
+const npm=process.env.C06_NPM_CLI;
+if(!npm||!process.env.C05_DISK_FULL_ROOT)throw Error('Exact npm and isolated bounded ENOSPC mount are required; see ENGINE_TESTS.md');
+const revision=Number(process.env.GITHUB_RUN_ID??process.env.C06_REVISION);
+if(!Number.isSafeInteger(revision)||revision<1)throw Error('Positive runtime proof revision required');
+await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
+const logs=new Map(),suites=[];
+function run(command,args,opts={}){
+ const p=spawnSync(command,args,{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024,timeout:300000,env:{...process.env,...opts.env}});
+ if(p.error)throw p.error;
+ const text=(p.stdout??'')+(p.stderr??'');
+ process.stdout.write(text);
+ if(p.status!==0)throw Error(command+' '+args.join(' ')+' failed: '+p.status);
+ return text;
+}
+async function suite(name,action){
+ if(requiredSuites[suites.length]!==name)throw Error('Unexpected suite order: '+name);
+ const result=await action();
+ const bytes=Buffer.from(result);await writeFile(join(out,name+'.log'),bytes);
+ logs.set(name,bytes);suites.push({name,exit_code:0,sha256:digest(bytes)});
+}
+const npmRun=(...args)=>run(process.execPath,[npm,...args]);
+const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
+const tap=(files,min)=>{
+ const log=run(process.execPath,['--test','--test-reporter=tap',...files]);
+ const n=Number(log.match(/^# tests (\d+)$/m)?.[1]),p=Number(log.match(/^# pass (\d+)$/m)?.[1]);
+ assert(n>=min&&p===n&&/^# fail 0$/m.test(log)&&/^# skipped 0$/m.test(log)&&/^# todo 0$/m.test(log),'Missing, skipped or failed test collection: '+files.join(','));
+ return log;
+};
+const collect=async dir=>(await readdir(resolve(root,dir))).filter(x=>x.endsWith('.test.mjs')).sort().map(x=>dir+'/'+x);
+await suite('source',()=>run('python3',['scripts/verify_ci_source.py']));
+const source=JSON.parse(await readFile(resolve(root,'dist/ci/source.json'),'utf8'));
+const expected={commit:source.commit,tree:source.git_tree,source_identity:source.current_source_identity,revision};
+await suite('toolchain',()=>{
+ const n=run(process.execPath,['--version']).trim(),np=npmRun('--version').trim(),r=run('rustc',['--version']).trim(),c=run('cargo',['--version']).trim();
+ assert(n==='v24.19.0'&&np==='11.9.0'&&r.startsWith('rustc 1.99.1 ')&&c.startsWith('cargo 1.99.1 '),'Unpinned toolchain');
+ return [n,np,r,c,run('/usr/bin/sha256sum',['--version']),run(process.execPath,['-p','process.versions.openssl'])].join('\n');
+});
+await suite('resources',()=>run(process.execPath,['scripts/verify-resources.mjs'])+run(process.execPath,['scripts/verify-reference.mjs'])+tap(['tests/resources/resource-contract.test.mjs'],9));
+await suite('setup',()=>npmRun('ci','--ignore-scripts','--no-audit','--no-fund')+npmRun('run','setup','--','--skip-install')+npmRun('run','doctor'));
+await suite('setup-offline',()=>npmRun('run','setup','--','--skip-install','--offline'));
+await suite('rust-discovery',()=>{
+ const log=run('cargo',['test','--workspace','--locked','--offline','--','--list']);
+ for(const name of ['actual_grammars','cancellation_and_deadline','actual_interruption_recovery','actual_disk_full_recovery','missing_manifest_preserves_accepted_bytes'])assert(log.includes(name+': test'),'Missing Rust test: '+name);
+ return log;
+});
+await suite('rust',()=>{
+ const log=run('cargo',['test','--workspace','--locked','--offline']);
+ const counts=[...log.matchAll(/test result: ok\. (\d+) passed; 0 failed; 0 ignored/g)].map(m=>+m[1]);
+ assert(counts.reduce((a,b)=>a+b,0)>=14&&counts.filter(n=>n>0).length>=3,'Missing Rust suites');
+ return log;
+});
+await suite('runtime-lifecycle',()=>tap(['tests/web/local-launch.test.mjs'],9));
+await suite('contracts',async()=>{
+ const files=(await collect('tests/contracts')).filter(x=>!x.endsWith('/storage.test.mjs'));
+ assert(files.includes('tests/contracts/domain-contracts.test.mjs'),'Required contract suite absent');return tap(files,32);
+});
+await suite('storage',()=>tap(['tests/contracts/storage.test.mjs'],2));
+await suite('runtime-integration',async()=>{
+ const files=await collect('tests/runtime');assert(files.includes('tests/runtime/runtime-ci.test.mjs'),'Required runtime integration absent');return tap(files,7);
+});
+await suite('enospc',()=>{
+ const log=run('cargo',['test','-p','cipherlint-core','--locked','--offline','--test','portable','actual_disk_full_recovery','--','--exact','--nocapture']);
+ assert(log.includes('C05_REAL_ENOSPC_RECOVERY_PASS')&&log.includes('1 passed; 0 failed'),'Real ENOSPC recovery absent');return log;
+});
+await suite('browser',()=>{
+ const log=npmRun('run','test:browser');
+ assert(/(?:^|\n)\s*[5-9]\d* passed \(/.test(log)||/(?:^|\n)\s*\d{2,} passed \(/.test(log),'Missing browser domain tests');return log;
+});
+const fixtures=new Map();
+for(const phase of ['C01','C02','C03','C04','C05','C06']){
+ const dir='tests/fixtures/cipherlint/'+phase;
+ for(const name of (await readdir(resolve(root,dir))).sort())fixtures.set(dir+'/'+name,await readFile(resolve(root,dir,name)));
+}
+const now=Date.now();
+const payload={schema_version:1,purpose:'ephemeral-runtime-ci',...expected,issued_at:now,expires_at:now+3600000,suites,fixtures:Object.fromEntries([...fixtures].map(([p,b])=>[p,digest(b)])),scanner_ready:false};
+const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+const trustedKey=publicKey.export({type:'spki',format:'pem'});
+const proof=signProof(payload,privateKey);
+const accepted=verifyProof(proof,{trustedKey,expected,logs,fixtures,now});
+await writeFile(join(out,'proof.json'),JSON.stringify(proof,null,2)+'\n');
+await writeFile(join(out,'ephemeral-public.pem'),trustedKey);
+await writeFile(join(out,'source.json'),JSON.stringify(source,null,2)+'\n');
+console.log(JSON.stringify({marker:'C06_RUNTIME_PROOF_PASS',...accepted,commit:expected.commit,tree:expected.tree,suites:suites.map(s=>s.name),fixture_sha256:payload.fixtures,scope:'ephemeral integrity test, not release provenance',scanner_ready:false}));

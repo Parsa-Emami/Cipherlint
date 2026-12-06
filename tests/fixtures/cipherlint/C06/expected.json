@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "provenance": "repository-authored synthetic metadata",
+  "scanner_ready": false,
+  "negative": [
+    "modified bytes",
+    "missing evidence",
+    "wrong signer",
+    "expired evidence",
+    "stale revision",
+    "replayed revision",
+    "corrupt local report"
+  ]
+}

@@ -52,3 +52,21 @@ test('C04 validates actual versioned reports in tab, no uploads, rejects malform
  await expect(page.getByRole('status')).toContainText('Findings are not independently verified');
  expect(uploads).toEqual([]);
 });
+
+test('C06 exported real CLI report validates in browser with no upload',async({page})=>{
+ const {spawnSync}=await import('node:child_process');
+ const {mkdtemp,readFile,rm}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');
+ const {join,resolve}=await import('node:path');
+ const dir=await mkdtemp(join(tmpdir(),'c06-browser-'));const store=join(dir,'store');const binary=resolve('target/debug/cipherlint');
+ try{
+  const report=await readFile('tests/fixtures/cipherlint/C06/report.json');
+  const put=spawnSync(binary,['storage','put',store,'op','report'],{input:report,timeout:10000});
+  expect(put.status).toBe(0);
+  const get=spawnSync(binary,['storage','get',store,'report'],{timeout:10000});expect(get.status).toBe(0);expect(get.stdout.equals(report)).toBe(true);
+  const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url());});
+  await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'exported.json',mimeType:'application/json',buffer:get.stdout});
+  await expect(page.getByRole('status')).toContainText('CipherLint v1 result contract valid locally');
+  expect(uploads).toEqual([]);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

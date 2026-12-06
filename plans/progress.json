@@ -51,10 +51,10 @@
     },
     {
       "id": "C06",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Pinned clean runtime CI and proof/integration candidate; acceptance pending."
     },
     {
       "id": "C07",
