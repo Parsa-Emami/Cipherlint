@@ -1,7 +1,7 @@
 {
   "project": "CipherLint",
   "date": "2026-12-06",
-  "base_commit": "82bdb6d88bc69ac34f7502c15e2237299c589543",
+  "base_commit": "45155f14d65e683ff8235f7849dc68221e372345",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -10,100 +10,9 @@
   ],
   "current_core_ready": false,
   "next_task": "C05",
-  "blockers": [],
-  "protected_paths_changed": [],
-  "tested_source_identity": "sha256:ef3f383db76023735827dce4cb32757dca6723661d503812231a8cc38800f3cf",
-  "commands": [
-    {
-      "command": "npm ci --ignore-scripts",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "npm run validate:plan",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "npm run setup -- --skip-install",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "npm run setup -- --skip-install --offline",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "cargo test --workspace --locked",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "npm run doctor",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "npm test",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "npm run test:contracts",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "sha256sum tests/fixtures/cipherlint/C04/*",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "npm run test:browser",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "npm run test:clone",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "npm run package:web",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084500"
-    },
-    {
-      "command": "python3 scripts/verify_ci_source.py",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084516"
-    },
-    {
-      "command": "python3 scripts/validate_repo.py",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084516"
-    },
-    {
-      "command": "python3 scripts/plan.py validate",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084578"
-    },
-    {
-      "command": "node scripts/verify-resources.mjs",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084493"
-    },
-    {
-      "command": "python3 scripts/resolve-resources.py",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47624084493"
-    }
+  "blockers": [
+    "Actual CI and cumulative review evidence pending"
   ],
-  "continuation": "C05 implements bounded single-writer atomic storage and real interruption, disk-full and replay recovery per ADR-0003. Preserve C04 contract and C03 runtime. Scanner admission remains disabled."
+  "protected_paths_changed": [],
+  "continuation": "Verify C05 actual filesystem including bounded tmpfs ENOSPC, crash/replay/authorization and cumulative checkpoint review."
 }

@@ -32,6 +32,16 @@ jobs:
       - run: npm run doctor
       - run: npm test
       - run: npm run test:contracts
+      - run: npm run test:storage
+      - name: Actual bounded filesystem ENOSPC recovery
+        run: |
+          set -eu
+          volume=$(mktemp -d)
+          sudo mount -t tmpfs -o size=2m,mode=0700,uid=$(id -u),gid=$(id -g) tmpfs "$volume"
+          trap 'sudo umount "$volume"; rmdir "$volume"' EXIT
+          C05_DISK_FULL_ROOT="$volume" cargo test -p cipherlint-core --locked --test portable actual_disk_full_recovery -- --exact --nocapture
+      - name: Record C05 fixture identities
+        run: sha256sum tests/fixtures/cipherlint/C05/*
       - name: Record C04 fixture identities
         run: sha256sum tests/fixtures/cipherlint/C04/*
       - run: npx --no-install playwright install --with-deps chromium

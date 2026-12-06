@@ -1,4 +1,4 @@
 [workspace]
-members = ["crates/cli"]
+members = ["crates/cli", "crates/core"]
 exclude = ["tools/c02-probe"]
 resolver = "3"

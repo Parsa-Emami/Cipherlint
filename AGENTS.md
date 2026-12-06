@@ -12,3 +12,7 @@ Read START_HERE.md, docs/agents/EXECUTION_CONTRACT.md, docs/architecture/ADR-000
 Permanent owner restrictions: do not modify database schemas, migrations, .env files or Dockerfiles. Use compatible ADR-0003 adapters; record a precise blocker if a protected change is unavoidable and continue independent authorized work. Preserve existing code including RiskWeft's optional API, and fix observed CI defects without disabling checks or adding broad analysis ignores.
 
 All core features remain open source with no required paid/cloud account, public domain or sibling clone. Pin compatible upstream licenses/provenance. Never invent versions, tests, customer feedback, deployment or release claims. Routine reversible authorized work needs no repeated approval; a planned task title does not authorize destructive data actions or publication. Implementation guidance and UI are English, with Persian overview in docs/ROADMAP_FA.md. There is no requirement to spawn subagents.
+
+## Mandatory five-phase review checkpoints
+
+Before verifying C05, C10, C15, C20, C25, C30 and C35, review the cumulative active implementation and tests, dependency/resource integrity, architecture, security/privacy, data integrity/recovery, CI and documentation. Record source-bound findings, severity, remediation and test evidence in `docs/reviews/Cxx.json`; unresolved critical/high findings block verification. See `docs/agents/REVIEW_GATES.md`. Self-review must not be represented as independent approval.

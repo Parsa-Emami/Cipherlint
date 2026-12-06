@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Local runtime and metadata validation. No scan admission or source execution.
 mod contracts;
+mod storage;
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
@@ -75,8 +76,10 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["--version"] => { println!("cipherlint {VERSION}"); Ok(()) }
-        ["--help"] => { println!("CipherLint {VERSION}\nUsage: cipherlint --version | --help | serve | validate input|result\nValidation reads bounded JSON metadata from stdin; scanning is not available."); Ok(()) }
+        ["--help"] => { println!("CipherLint {VERSION}\nUsage: cipherlint --version | --help | serve | validate input|result | storage put ROOT OP OBJECT | storage get ROOT OBJECT\nValidation reads bounded JSON metadata from stdin; scanning is not available."); Ok(()) }
         ["serve"] => serve(),
+        ["storage", "put", root, op, object] => std::process::exit(storage::put(root, op, object)),
+        ["storage", "get", root, object] => std::process::exit(storage::get(root, object)),
         ["validate", kind @ ("input" | "result")] => std::process::exit(contracts::cli(kind, false)),
         ["validate", kind @ ("input" | "result"), "--cancel"] => std::process::exit(contracts::cli(kind, true)),
         _ => Err("unsupported command; use --help (scanner not implemented)".into()),

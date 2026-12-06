@@ -42,10 +42,10 @@
     },
     {
       "id": "C05",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Portable storage and cumulative review candidate; actual CI and review closure pending."
     },
     {
       "id": "C06",

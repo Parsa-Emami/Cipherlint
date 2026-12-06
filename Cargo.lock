@@ -25,12 +25,21 @@ dependencies = [
 name = "cipherlint-cli"
 version = "0.1.0"
 dependencies = [
+ "cipherlint-core",
  "regex",
  "serde",
  "serde_json",
  "tree-sitter",
  "tree-sitter-php",
  "tree-sitter-python",
+]
+
+[[package]]
+name = "cipherlint-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

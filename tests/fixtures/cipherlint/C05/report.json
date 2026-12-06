@@ -1,0 +1,36 @@
+{
+  "schema_version": "1",
+  "scan_id": "scan-01",
+  "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "rule_pack_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "engine_version": "0.1.0",
+  "status": "complete",
+  "findings": [
+    {
+      "finding_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "rule_id": "weak-randomness-key-generation",
+      "severity": "high",
+      "confidence": "high",
+      "language": "python",
+      "path": "src/demo.py",
+      "start": {
+        "line": 2,
+        "column": 1
+      },
+      "end": {
+        "line": 2,
+        "column": 8
+      },
+      "explanation": "Synthetic example only.",
+      "remediation": "Use a cryptographic RNG."
+    }
+  ],
+  "coverage": {
+    "complete": true,
+    "files_discovered": 1,
+    "files_analyzed": 1,
+    "files_skipped": 0,
+    "files_failed": 0,
+    "diagnostics": []
+  }
+}
