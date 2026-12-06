@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C09",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Actual pinned PHP Tree-sitter syntax frontend on C08 confined source bytes, bounded AST, byte/line/column locations, documented conservative subset, explicit unsupported/malformed/encoding/resource coverage, real CLI/browser and restart regressions. Not security scanning.",
+  "tested_commit": "8a7ff1ba1fdfe7f688390573c2ade0842ffdfa1f",
+  "ci_merge_commit": "2eafff1dc5b5d14571b81d83c891a56d6cf5f0a4",
+  "tested_tree": "3651db9b92ca1d51f01c4c3a029283d7c4711a42",
+  "source_identity": "sha256:59910d9b5765ab82a5d1c31fccd1f4999cb76e4909a4161386f4a80144dbdbe1",
+  "source_identity_method": "Matching contracts CI and runtime-engine signed ephemeral proof; exact head tree",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_php": "0.24.2",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C01/README.md": "8e7468a5e88747594992fbd8b57952771a31f8d0b390ff63d678054ddd28bfa1",
+    "tests/fixtures/cipherlint/C01/invalid.py": "0f3b4303bc229e901356eb7310d86df8f929d3fc0478e228278a140f7b9182d7",
+    "tests/fixtures/cipherlint/C01/safe.php": "20e0ba0f690117ca93cee21275b3e17eecefbc9861d468acf3512f8b78b40872",
+    "tests/fixtures/cipherlint/C01/safe.py": "50c2f0f8170046300d8de4dac536640b048438aa65c61f49a0d53af179448977",
+    "tests/fixtures/cipherlint/C01/unsafe.php": "648db020bc4b0f7ccca410d150beee328c2f36530b0f4090b5b5c653a74a7490",
+    "tests/fixtures/cipherlint/C01/unsafe.py": "9a03fd0bf016e761ccb5be56ea6b98696dd53d005496e801fd9e1e80580db797",
+    "tests/fixtures/cipherlint/C02/negative-cases.json": "de2bf8551f03411ffd9d509e003aeda608eb2dc92ca7d8c11c855c992b9c1c05",
+    "tests/fixtures/cipherlint/C03/expected-health.json": "70b8630dcc4779d5d5f9dfe6288b20c6ec493ed43b189d6f7145151c2e5e7851",
+    "tests/fixtures/cipherlint/C03/invalid-health.json": "c45924e18282daaf9311e2b7c867dd97c6b97f000229ef70049f05e2534e54a0",
+    "tests/fixtures/cipherlint/C03/scan-contract.json": "869a7ab7e122472299a013ff48d1a19e96e054c0ca328a553db69f89916a7c3b",
+    "tests/fixtures/cipherlint/C04/README.md": "c899b28e39017e097920745da977c1d7479b6de257089d2c650e874a1a61c886",
+    "tests/fixtures/cipherlint/C04/input.json": "926a4d12a51dfa9cb65f948d0459b05fca6ac336a0ce9477018fced41c193e13",
+    "tests/fixtures/cipherlint/C04/invalid.json": "e111af0281a1eabe9a10629e3dea97291decf1606bd14c627bc520de622fa5cb",
+    "tests/fixtures/cipherlint/C04/partial.json": "ca3744e5d7d195a4dee630b664dc011fdbd99c44cc9eac0d0b06f431afd7ae26",
+    "tests/fixtures/cipherlint/C04/result.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+    "tests/fixtures/cipherlint/C05/README.md": "c6793e236d8b5a2a04afdce5e4c4091c09ce77091cad4e0b4315ff6ef487940e",
+    "tests/fixtures/cipherlint/C05/expected.json": "711e79cde5ef253bb5b58846a27eeb371fc179a5903493415cd4b9592aa84c99",
+    "tests/fixtures/cipherlint/C05/report.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+    "tests/fixtures/cipherlint/C06/README.md": "37716fca4a33571b4ee8e6f2fdb9cdf407062ba9d45a3340e11a89d6a37d6190",
+    "tests/fixtures/cipherlint/C06/expected.json": "09c24f3405c6fae32a92b67f5f40858e054f028e212e040e2b71df6bb1673291",
+    "tests/fixtures/cipherlint/C06/report.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+    "tests/fixtures/cipherlint/C07/README.md": "c4d373719a095041d71b57065a7fc416c3715bdc444354e4f16ff3cb834ded31",
+    "tests/fixtures/cipherlint/C07/config.json": "926a4d12a51dfa9cb65f948d0459b05fca6ac336a0ce9477018fced41c193e13",
+    "tests/fixtures/cipherlint/C07/expected.json": "ef16f9b60514f3eb8affb342b2af07121e22610ed6df0d9418d7ffec8cbebd14",
+    "tests/fixtures/cipherlint/C07/partial.json": "ca3744e5d7d195a4dee630b664dc011fdbd99c44cc9eac0d0b06f431afd7ae26",
+    "tests/fixtures/cipherlint/C07/pass.json": "586bb9ed786c3965a354c0f2b12b13191939a15b421f2614b32effaab1050122",
+    "tests/fixtures/cipherlint/C07/violation.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+    "tests/fixtures/cipherlint/C08/README.md": "cbae847cdee9f3b2df7fdeda84b7b1006124f7833b7b70cbe5c122c068cc6d5f",
+    "tests/fixtures/cipherlint/C08/a.php": "cb805ba64ec682691af2a6e3e277d0d1cb077af7bc658bc0a295aaffb06a0b98",
+    "tests/fixtures/cipherlint/C08/config.json": "d8ccb1d8af36f5734d6921627b2aeccfd73951db0dde6f950ce98283a8cc2af7",
+    "tests/fixtures/cipherlint/C08/expected.json": "f7dfb548eaae90a5ff9249d3e402099adadab4aaa258749ee01a9cd2fb213e4e",
+    "tests/fixtures/cipherlint/C08/z.py": "edab0b4cefbb53dfccabcaced6798d1913925bc522d9dbc28e29a3b820123628",
+    "tests/fixtures/cipherlint/C09/README.md": "d2b63723de61a3f8baedd2eb738c6dbfd0feeb41af11bf14990fb8198ef4dd29",
+    "tests/fixtures/cipherlint/C09/config.json": "444b567bf05af1a0088cb2b45a6b8ae38bd89cb836dbe0713699077f9f07a51d",
+    "tests/fixtures/cipherlint/C09/expected.json": "69456671b9453f6590d149457eb6fff88cd3857adb4558a7cc181ee41691d059",
+    "tests/fixtures/cipherlint/C09/invalid.php": "f9d594b4d6fd3e2200373963c47321407c9bf4bceb7d671884ad4c8d2f4145d7",
+    "tests/fixtures/cipherlint/C09/safe.php": "20e0ba0f690117ca93cee21275b3e17eecefbc9861d468acf3512f8b78b40872",
+    "tests/fixtures/cipherlint/C09/unsafe.php": "648db020bc4b0f7ccca410d150beee328c2f36530b0f4090b5b5c653a74a7490",
+    "tests/fixtures/cipherlint/C09/unsupported.php": "982792c1a21975ff5d1ce81d13fadc9427ccb0706f8733d9957476ab6b5ce1f4"
+  },
+  "commands": [
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "node scripts/verify-reference.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/resources/resource-contract.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "node $C06_NPM_CLI run setup -- --skip-install",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "node $C06_NPM_CLI run setup -- --skip-install --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline -- --list",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/web/local-launch.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/contracts/domain-contracts.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/contracts/storage.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/runtime/cli-contract.test.mjs tests/runtime/discovery.test.mjs tests/runtime/php-frontend.test.mjs tests/runtime/runtime-ci.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "cargo test -p cipherlint-core --locked --offline --test portable actual_disk_full_recovery -- --exact --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468169"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468235"
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468235"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468235"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468235"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47631468235"
+    }
+  ],
+  "results": {
+    "rust_tests_reported": 38,
+    "c09_rust_tests": 7,
+    "resource_tests": 9,
+    "runtime_lifecycle_tests": 9,
+    "domain_contract_tests": 32,
+    "storage_tests": 2,
+    "runtime_integration_tests": 13,
+    "c09_runtime_tests": 2,
+    "browser_tests": 8,
+    "c09_browser_test": 1,
+    "real_enospc_separate_pass": true,
+    "total_counted_test_executions": 112,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47631468169,
+    "reference_safe_and_unsafe_php_parsed": true,
+    "ast_spans_and_parent_indices": true,
+    "byte_columns": true,
+    "syntax_error_and_unsupported_coverage": true,
+    "static_double_quotes_vs_interpolation": true,
+    "encoding_and_source_node_depth_limits": true,
+    "pre_cancel_and_deadline": true,
+    "repeat_deterministic": true,
+    "malformed_unsupported_version_oversized_traversal_symlink_rejected": true,
+    "interrupted_input_no_output": true,
+    "prior_authoritative_report_preserved": true,
+    "source_execution_marker_absent": true,
+    "browser_incomplete_outcome_and_no_upload": true,
+    "clean_clone": true,
+    "scanner_ready": false,
+    "ci_runs": [
+      47631468183,
+      47631468235,
+      47631468171,
+      47631468146,
+      47631468169
+    ]
+  },
+  "regression": {
+    "observed_failure_run": 47631290638,
+    "issue": "Static double-quoted PHP strings incorrectly marked unsupported in no-source-execution CLI integration",
+    "fix_commit": "8a7ff1ba1fdfe7f688390573c2ade0842ffdfa1f",
+    "remediation": "Permit encapsed_string only with constant string_content or escape_sequence children; test static strings and dynamic interpolation separately; final full CI passed."
+  },
+  "limitations": [
+    "Documented PHP subset, not full PHP language or runtime-semantic validation. Classes, dynamic calls, interpolation and other unsupported named constructs remain explicit incomplete coverage.",
+    "Only first diagnostic location per file exported with counts; full bounded token-inclusive AST remains internal, no lexemes/source exported.",
+    "PHP-only config for parse-php, max 512 report files, 2 MiB per file, 50,000 AST nodes and 256 AST depth, 1 MiB wire; native parser memory not independently hard-capped.",
+    "Shared discovery/parse deadline and actual progress callback, pre-cancel and interrupted input verified; no claim of exhaustive mid-parse interruption testing or durable scan jobs.",
+    "Linux local profile; C28 hardware target unmeasured. No source execution, no rule evaluation/security findings, scanner_ready false."
+  ]
+}

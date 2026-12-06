@@ -91,7 +91,7 @@
     "default_engine_enabled": false,
     "preview_storage": "tab memory only",
     "offline_supported": false,
-    "engine_status": "runtime, contracts, storage, CI, CLI policy and source discovery verified; parser and scanner planned",
+    "engine_status": "runtime, contracts, storage, CI, CLI, source discovery and PHP syntax frontend verified; Python parser and security scanner planned",
     "source": "apps/web/src/main.tsx",
     "existing_backend": null,
     "runtime_ready": true

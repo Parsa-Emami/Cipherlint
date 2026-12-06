@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parsa:cipherlint:php-syntax:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "exit_code",
+    "scan_performed",
+    "grammar",
+    "grammar_version",
+    "coverage",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "kind": {
+      "const": "php-syntax"
+    },
+    "status": {
+      "enum": [
+        "parsed",
+        "incomplete"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        3
+      ]
+    },
+    "scan_performed": {
+      "const": false
+    },
+    "grammar": {
+      "const": "tree-sitter-php"
+    },
+    "grammar_version": {
+      "const": "0.24.2"
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_count",
+        "parsed",
+        "syntax_error",
+        "unsupported_syntax",
+        "invalid_encoding",
+        "resource_limit",
+        "ignored_entries",
+        "unsupported_entries"
+      ],
+      "properties": {
+        "file_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "parsed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "syntax_error": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "unsupported_syntax": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "invalid_encoding": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "resource_limit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "ignored_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "unsupported_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "status",
+          "bytes",
+          "node_count",
+          "syntax_errors",
+          "unsupported_nodes",
+          "diagnostics"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+          },
+          "status": {
+            "enum": [
+              "parsed",
+              "syntax_error",
+              "unsupported_syntax",
+              "invalid_encoding",
+              "resource_limit"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2097152
+          },
+          "node_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "syntax_errors": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "unsupported_nodes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50001
+          },
+          "diagnostics": {
+            "type": "array",
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "span"
+              ],
+              "properties": {
+                "code": {
+                  "enum": [
+                    "syntax_error",
+                    "unsupported_syntax",
+                    "invalid_encoding",
+                    "resource_limit"
+                  ]
+                },
+                "span": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start_byte",
+                    "end_byte",
+                    "start_line",
+                    "start_column",
+                    "end_line",
+                    "end_column"
+                  ],
+                  "properties": {
+                    "start_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "end_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "start_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "start_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+[package]
+name = "cipherlint-parsers"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+tree-sitter = "=0.25.10"
+tree-sitter-php = "=0.24.2"
+serde = { version = "=1.0.229", features = ["derive"] }

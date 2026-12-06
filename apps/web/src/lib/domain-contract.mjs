@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import input from '../../../../contracts/input.schema.json' with {type:'json'};
 import result from '../../../../contracts/result.schema.json' with {type:'json'};
+import phpSyntax from '../../../../contracts/php-syntax.schema.json' with {type:'json'};
 import inventory from '../../../../contracts/inventory.schema.json' with {type:'json'};
 import cliError from '../../../../contracts/cli-error.schema.json' with {type:'json'};
 import policy from '../../../../contracts/policy.schema.json' with {type:'json'};
@@ -53,6 +54,7 @@ export function validateDomainContract(kind,text){
  req(c.diagnostics.every(d=>pathOk(d.path)));
  }else if(kind==='policy'){shape(v,policy);req(v.matched_findings<=v.finding_count);if(v.report_status!=='complete')req(v.status==='incomplete'&&v.exit_code===3);else if(v.matched_findings>0)req(v.status==='violation'&&v.exit_code===1);else req(v.status==='pass'&&v.exit_code===0);if(v.report_status==='failed'||v.report_status==='unverified')req(v.finding_count===0);}
  else if(kind==='inventory'){shape(v,inventory);req(v.files.length===v.file_count&&v.files.every((p,i)=>pathOk(p)&&p.split('/').length<=32&&/\.(py|php)$/.test(p)&&(i===0||v.files[i-1]<p))&&(v.file_count!==0||v.total_bytes===0));}
+ else if(kind==='php-syntax'){shape(v,phpSyntax);const c=v.coverage;const counts={parsed:0,syntax_error:0,unsupported_syntax:0,invalid_encoding:0,resource_limit:0};req(c.file_count===v.files.length);for(let i=0;i<v.files.length;i++){const f=v.files[i];req(pathOk(f.path)&&f.path.endsWith('.php')&&f.path.split('/').length<=32&&(i===0||v.files[i-1].path<f.path));counts[f.status]++;req(f.syntax_errors+f.unsupported_nodes<=f.node_count+1);if(f.status==='parsed')req(f.node_count>0&&f.syntax_errors===0&&f.unsupported_nodes===0&&f.diagnostics.length===0);else{req(f.diagnostics.length===1&&f.diagnostics[0].code===f.status);const s=f.diagnostics[0].span;req(s.start_byte<=s.end_byte&&s.end_byte<=f.bytes&&(s.start_line<s.end_line||s.start_line===s.end_line&&s.start_column<=s.end_column));if(f.status==='syntax_error')req(f.syntax_errors>0);else if(f.status==='unsupported_syntax')req(f.syntax_errors===0&&f.unsupported_nodes>0);else req(f.node_count===0&&f.syntax_errors===0&&f.unsupported_nodes===0);}}for(const k of Object.keys(counts))req(c[k]===counts[k]);const complete=c.file_count>0&&c.parsed===c.file_count;req(v.status===(complete?'parsed':'incomplete')&&v.exit_code===(complete?0:3));}
  else if(kind==='cli-error'){shape(v,cliError);const expected=['cancelled','deadline_exceeded'].includes(v.code)?4:['io_error','missing_prerequisite','provider_unavailable','scanner_unavailable','unsafe_source_path','permission_denied','source_changed','file_limit','file_size_limit','total_size_limit'].includes(v.code)?3:2;req(v.exit_code===expected);}
  else fail('invalid_contract');
  return {schema_version:'1',status:'valid',kind};

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "files": {
+    "invalid.php": "syntax_error",
+    "safe.php": "parsed",
+    "unsafe.php": "parsed",
+    "unsupported.php": "unsupported_syntax"
+  },
+  "scan_performed": false
+}
