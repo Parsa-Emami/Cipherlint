@@ -6,10 +6,12 @@
   "commits": [
     {
       "id": "C01",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "C01 reference specification, fixtures, validator and regressions implemented on review branch; source-bound CI proof pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C01.json"
+      ],
+      "source_identity": "sha256:ad93ff658d90b24e2b8641970a75971665d0c99b48f7730548a8728b58478538",
+      "notes": "19 reference regressions passed; specification only. Historical source-bound CI proof."
     },
     {
       "id": "C02",

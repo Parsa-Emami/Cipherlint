@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "cb9bb948191dec35247d9763d33e484a02023f6a",
+  "reviewed_commit": "3005635fcb53435199ad4f5744549ab374d87862",
   "readiness": "WEB_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -9,7 +9,7 @@
     "local bounded JSON structure preview"
   ],
   "engine": "not implemented",
-  "next_task": "C01",
+  "next_task": "C02",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

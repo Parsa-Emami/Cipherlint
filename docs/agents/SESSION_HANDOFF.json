@@ -3,7 +3,9 @@
   "date": "2026-12-06",
   "base_commit": "649406eda77407ee6ffce181a45d25f4d6b4e21d",
   "scope": "C01 reference specification and validation",
-  "core_tasks_verified": [],
+  "core_tasks_verified": [
+    "C01"
+  ],
   "changed_paths": [
     "tests/fixtures/cipherlint/C01/unsafe.py",
     "tests/fixtures/cipherlint/C01/safe.py",
@@ -19,17 +21,63 @@
     "docs/evidence/C01.json",
     "docs/agents/SESSION_HANDOFF.json"
   ],
-  "commands_pending": [
-    "npm run validate:plan",
-    "node scripts/verify-reference.mjs",
-    "node --test tests/web/reference-contract.test.mjs"
-  ],
-  "final_source_identity": null,
+  "commands_pending": [],
+  "final_source_identity": "sha256:ad93ff658d90b24e2b8641970a75971665d0c99b48f7730548a8728b58478538",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C01",
-  "blockers": [
-    "CI acceptance and source-bound evidence pending"
-  ],
-  "continuation": "Validate the exact candidate, capture fixture hashes and source identity, and only then verify C01. C02 depends on verified C01."
+  "next_task": "C02",
+  "blockers": [],
+  "continuation": "C01 specification verified on historical tested tree; C02 resource locking next. No engine proof.",
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47620789467"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47620789467"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47620789467"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47620789467"
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47620789467"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47620789467"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47620789467"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47620789477"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47620789477"
+    },
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47620789471"
+    }
+  ]
 }
