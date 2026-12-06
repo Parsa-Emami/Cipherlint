@@ -4,6 +4,7 @@ use cipherlint_core::files::{self,Language,Limits,Error};
 use serde_json::json;
 use std::{path::PathBuf,sync::{Arc,atomic::AtomicBool},time::{Duration,Instant}};
 pub fn run(args:&[String])->i32{
+ let crypto=args.first().map(String::as_str)==Some("crypto-ir");
  let syntax=match args.first().map(String::as_str){Some("parse-php")=>Some(Language::Php),Some("parse-python")=>Some(Language::Python),_=>None};
  if args.len()==2&&args[1]=="--help"{println!("Usage: cipherlint {} --config - --root DIR [--ignore PREFIX] [--cancel]\nRead-only source metadata; no scan performed.",args[0]);return 0}
  let(mut config,mut root,mut cancel,mut ignores)=(false,None,false,Vec::new());let mut i=1;
@@ -24,6 +25,7 @@ pub fn run(args:&[String])->i32{
  let deadline=Instant::now()+Duration::from_millis(cfg.limits.deadline_ms);
  let limits=Limits{max_file_bytes:cfg.limits.max_file_bytes,max_total_bytes:cfg.limits.max_total_bytes,max_files:cfg.limits.max_files as usize,deadline:Duration::from_millis(cfg.limits.deadline_ms)};
  match files::discover(&root,&cfg.targets,&langs,&ignores,limits,&flag){
+ Ok(v) if crypto=>crate::ir_frontend::run(v,deadline,&flag),
  Ok(v) if syntax.is_some()=>crate::syntax_frontend::run(v,deadline,&flag,syntax.unwrap()),
  Ok(v)=>{let paths:Vec<_>=v.files.iter().map(|f|f.path.as_str()).collect();let value=json!({"schema_version":"1","kind":"source-inventory","status":"discovered","exit_code":0,"scan_performed":false,"files":paths,"file_count":paths.len(),"total_bytes":v.total_bytes,"ignored_entries":v.ignored_entries,"unsupported_entries":v.unsupported_entries});if value.to_string().len()+1>contracts::MAX_BYTES{return error("size_limit",2)}emit(value,0)},
  Err(e)=>error(e.code(),match e{Error::Cancelled|Error::Deadline=>4,Error::InvalidPath|Error::EntryLimit=>2,_=>3})

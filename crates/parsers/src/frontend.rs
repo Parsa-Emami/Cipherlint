@@ -18,7 +18,7 @@ impl Span{fn node(n:Node<'_>)->Self{let a=n.start_position();let b=n.end_positio
 #[derive(Debug,Clone,PartialEq,Eq,Serialize)]
 pub struct Diagnostic{pub code:Status,pub span:Span}
 #[derive(Debug,Clone,PartialEq,Eq)]
-pub struct AstNode{pub kind:&'static str,pub parent:Option<usize>,pub span:Span,pub named:bool}
+pub struct AstNode{pub kind:&'static str,pub parent:Option<usize>,pub field:Option<&'static str>,pub span:Span,pub named:bool}
 #[derive(Debug,PartialEq,Eq)]
 pub struct Parsed{pub status:Status,pub nodes:Vec<AstNode>,pub syntax_errors:usize,pub unsupported_nodes:usize,pub diagnostics:Vec<Diagnostic>}
 fn check(deadline:Instant,cancel:&AtomicBool)->Result<(),Failure>{if cancel.load(Ordering::Acquire){Err(Failure::Cancelled)}else if Instant::now()>=deadline{Err(Failure::Deadline)}else{Ok(())}}
@@ -46,7 +46,7 @@ pub(crate) fn parse(source:&[u8],deadline:Instant,cancel:&AtomicBool,language:tr
   if nodes.len()>=MAX_NODES||parents.len()>=MAX_DEPTH{return Ok(single(Status::ResourceLimit,span))}
   if n.is_error()||n.is_missing(){syntax_errors+=1;syntax.get_or_insert(span);}
   else if !allowed(n){unsupported_nodes+=1;unsupported.get_or_insert(span);}
-  let idx=nodes.len();nodes.push(AstNode{kind:n.kind(),parent:parents.last().copied(),span,named:n.is_named()});
+  let idx=nodes.len();nodes.push(AstNode{kind:n.kind(),parent:parents.last().copied(),field:cursor.field_name(),span,named:n.is_named()});
   if cursor.goto_first_child(){parents.push(idx);continue}
   loop{
    if cursor.goto_next_sibling(){break}

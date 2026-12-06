@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "roles": [
+    "algorithm",
+    "key",
+    "nonce",
+    "entropy",
+    "tls"
+  ],
+  "facts_per_file": 5,
+  "scan_performed": false
+}
