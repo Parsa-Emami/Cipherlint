@@ -3,10 +3,10 @@
 use crate::files::{Language,SourceFile};
 use cipherlint_parsers::{php,python};
 use php::{AstNode,Failure,Span,Status};
-use serde::Serialize;
+use serde::{Serialize,Deserialize};
 use std::{sync::atomic::{AtomicBool,Ordering},time::Instant};
 const MAX_FACTS:usize=4096;
-#[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize)]
+#[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="snake_case")]
 pub enum Role{Algorithm,Key,Nonce,Entropy,Tls}
 #[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize)]

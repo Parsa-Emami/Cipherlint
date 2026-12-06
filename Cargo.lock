@@ -27,6 +27,7 @@ version = "0.1.0"
 dependencies = [
  "cipherlint-core",
  "cipherlint-parsers",
+ "cipherlint-rules",
  "regex",
  "serde",
  "serde_json",
@@ -52,6 +53,15 @@ dependencies = [
  "tree-sitter",
  "tree-sitter-php",
  "tree-sitter-python",
+]
+
+[[package]]
+name = "cipherlint-rules"
+version = "0.1.0"
+dependencies = [
+ "cipherlint-core",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

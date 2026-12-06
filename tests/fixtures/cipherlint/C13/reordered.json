@@ -1,0 +1,26 @@
+{
+  "rules": [
+    {
+      "id": "nonce-entropy-candidate",
+      "role": "nonce",
+      "origin": "entropy_candidate",
+      "summary": "entropy",
+      "requires": []
+    },
+    {
+      "id": "key-literal-candidate",
+      "role": "key",
+      "origin": "literal",
+      "summary": "none",
+      "requires": []
+    },
+    {
+      "id": "algorithm-literal-candidate",
+      "role": "algorithm",
+      "origin": "literal",
+      "summary": "none",
+      "requires": []
+    }
+  ],
+  "schema_version": "1"
+}

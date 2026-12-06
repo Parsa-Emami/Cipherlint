@@ -21,7 +21,7 @@ fn uid_from(path:&Path)->R<u32>{
 fn uid()->R<u32>{uid_from(Path::new("/proc/self/status"))}
 pub fn valid_id(v:&str)->bool{!v.is_empty()&&v.len()<=128&&v.as_bytes()[0].is_ascii_alphanumeric()&&v.bytes().all(|b|b.is_ascii_alphanumeric()||b"_-.".contains(&b))}
 fn hash_ok(v:&str)->bool{v.len()==64&&v.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))}
-fn digest(bytes:&[u8])->R<String>{
+pub fn digest(bytes:&[u8])->R<String>{
  // Trust the OS-installed absolute executable, not PATH or shell/user arguments.
  let mut p=Command::new("/usr/bin/sha256sum").arg("-").env_clear().stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|_|Error::ProviderUnavailable)?;
  let written=p.stdin.take().ok_or(Error::ProviderUnavailable)?.write_all(bytes);

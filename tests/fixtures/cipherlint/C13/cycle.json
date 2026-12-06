@@ -1,0 +1,23 @@
+{
+  "schema_version": "1",
+  "rules": [
+    {
+      "id": "algorithm-literal-candidate",
+      "role": "algorithm",
+      "origin": "literal",
+      "summary": "none",
+      "requires": [
+        "key-literal-candidate"
+      ]
+    },
+    {
+      "id": "key-literal-candidate",
+      "role": "key",
+      "origin": "literal",
+      "summary": "none",
+      "requires": [
+        "algorithm-literal-candidate"
+      ]
+    }
+  ]
+}

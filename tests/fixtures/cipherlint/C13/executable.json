@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "rules": [
+    {
+      "id": "algorithm-literal-candidate",
+      "role": "algorithm",
+      "origin": "literal",
+      "summary": "none",
+      "requires": [],
+      "execute": "not an executable rule"
+    }
+  ]
+}

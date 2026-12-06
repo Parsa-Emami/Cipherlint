@@ -4,14 +4,14 @@
 use crate::{files::{Language,SourceFile},ir::{self,Fact,ValueKind}};
 use cipherlint_parsers::{php,python};
 use php::{AstNode,Failure,Span,Status};
-use serde::Serialize;
+use serde::{Serialize,Deserialize};
 use std::{collections::{BTreeMap,BTreeSet},sync::atomic::{AtomicBool,Ordering},time::Instant};
 pub const MAX_BINDINGS:usize=1024;
 pub const MAX_HOPS:u8=16;
-#[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize)]
+#[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="snake_case")]
 pub enum OriginKind{Unknown,Literal,EntropyCandidate,CallCandidate,Api}
-#[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize)]
+#[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="snake_case")]
 pub enum Summary{None,Entropy,Hash,Cipher}
 #[derive(Debug,Clone,PartialEq,Eq,Serialize)]
