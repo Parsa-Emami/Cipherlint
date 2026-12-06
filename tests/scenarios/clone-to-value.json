@@ -1,14 +1,143 @@
 {
+  "schema_version": 1,
   "project": "CipherLint",
   "status": "planned acceptance contract; not executed domain proof",
+  "engine_executed": false,
   "input": "repository-authored synthetic licensed fixtures",
+  "fixtures": [
+    {
+      "id": "PY-UNSAFE-RNG",
+      "path": "tests/fixtures/cipherlint/C01/unsafe.py",
+      "language": "python",
+      "expect": {
+        "status": "complete",
+        "findings": [
+          {
+            "category": "weak-randomness-key-generation",
+            "symbol": "key_bytes",
+            "explanation": "Non-cryptographic PRNG supplies key bytes.",
+            "remediation": "Use secrets.token_bytes."
+          }
+        ]
+      },
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic fixture",
+      "owner": "CipherLint repository"
+    },
+    {
+      "id": "PY-SAFE-RNG",
+      "path": "tests/fixtures/cipherlint/C01/safe.py",
+      "language": "python",
+      "expect": {
+        "status": "complete",
+        "findings": []
+      },
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic fixture",
+      "owner": "CipherLint repository"
+    },
+    {
+      "id": "PHP-UNSAFE-RNG",
+      "path": "tests/fixtures/cipherlint/C01/unsafe.php",
+      "language": "php",
+      "expect": {
+        "status": "complete",
+        "findings": [
+          {
+            "category": "weak-randomness-key-generation",
+            "symbol": "key_bytes",
+            "explanation": "Non-cryptographic PRNG supplies key bytes.",
+            "remediation": "Use random_bytes."
+          }
+        ]
+      },
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic fixture",
+      "owner": "CipherLint repository"
+    },
+    {
+      "id": "PHP-SAFE-RNG",
+      "path": "tests/fixtures/cipherlint/C01/safe.php",
+      "language": "php",
+      "expect": {
+        "status": "complete",
+        "findings": []
+      },
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic fixture",
+      "owner": "CipherLint repository"
+    },
+    {
+      "id": "PY-INVALID-SYNTAX",
+      "path": "tests/fixtures/cipherlint/C01/invalid.py",
+      "language": "python",
+      "expect": {
+        "status": "partial",
+        "findings": [],
+        "diagnostic": "syntax-error",
+        "coverage_complete": false
+      },
+      "license": "Apache-2.0",
+      "provenance": "repository-authored synthetic fixture",
+      "owner": "CipherLint repository"
+    }
+  ],
   "steps": [
-    "Install CLI",
-    "scan positive/negative crypto fixtures",
-    "check stable IDs",
-    "produce SARIF",
-    "load report locally in viewer",
-    "confirm no source network transmission."
+    {
+      "id": "install",
+      "action": "Install local CLI from a clean source clone",
+      "expected": "Version and help succeed; no external account or sibling clone",
+      "failure": "Missing required tool reports explicit installation error"
+    },
+    {
+      "id": "scan",
+      "action": "Scan safe, unsafe and malformed inputs separately without executing them",
+      "expected": "Match each fixture expectation; incomplete coverage is explicit",
+      "failure": "Malformed input reports partial scan with syntax diagnostic; never silently clean",
+      "fixtures": [
+        "PY-UNSAFE-RNG",
+        "PY-SAFE-RNG",
+        "PHP-UNSAFE-RNG",
+        "PHP-SAFE-RNG",
+        "PY-INVALID-SYNTAX"
+      ]
+    },
+    {
+      "id": "repeat",
+      "action": "Repeat with identical source and rule pack",
+      "expected": "Finding IDs and ordering are identical; scan IDs may differ",
+      "failure": "Any finding identity drift fails acceptance"
+    },
+    {
+      "id": "sarif",
+      "action": "Export JSON and SARIF 2.1.0",
+      "expected": "Valid reports contain relative locations, explanation and remediation; stable IDs correlate",
+      "failure": "Malformed or unsupported report is rejected"
+    },
+    {
+      "id": "viewer",
+      "action": "Open the report in the local viewer",
+      "expected": "Findings and partial coverage are visible without transmitting source",
+      "failure": "Invalid report fails closed without rendering unsafe markup"
+    },
+    {
+      "id": "privacy",
+      "action": "Observe process and network boundaries during scan and import",
+      "expected": "No source execution; no source or report transmission to external endpoints",
+      "failure": "Unexpected execution or external transmission fails acceptance"
+    },
+    {
+      "id": "restart",
+      "action": "Restart local process and reopen saved report",
+      "expected": "Previously saved report remains readable; finding IDs unchanged",
+      "failure": "Missing or corrupt report is explicit; never fabricate recovery"
+    },
+    {
+      "id": "restore",
+      "action": "Restore an exported report and baseline from known-good local copies",
+      "expected": "Verified bytes are restored and same findings and coverage are available",
+      "failure": "Corrupt or incompatible copy is rejected without overwriting valid state"
+    }
   ],
   "expected_invariants": [
     "No source execution",
@@ -16,9 +145,9 @@
     "Unsupported syntax and incomplete scan are explicit"
   ],
   "negative_uat": [
-    "روی fixture crypto ناامن نتیجهٔ توضیح‌دار و روی نمونهٔ اصلاح‌شده نتیجهٔ مناسب بدهد",
-    "SARIF در CI خوانده شود و finding IDs با اجرای مجدد ثابت بمانند",
-    "source هیچ‌وقت اجرا یا به دامنهٔ viewer ارسال نشود"
+    "Unsafe fixture yields explained finding and corrected fixture does not",
+    "SARIF is readable and repeat finding IDs stable",
+    "Source is never executed or transmitted to the viewer domain"
   ],
   "clean_host_commands": [
     "git clone https://github.com/Parsa-Emami/Cipherlint.git",
@@ -31,5 +160,26 @@
     "the entire workflow",
     "restart and restore",
     "no paid/cloud account or sibling clone"
-  ]
+  ],
+  "output_contract": {
+    "primary": "scan-result",
+    "required_fields": [
+      "scan_id",
+      "source_digest",
+      "rule_pack_digest",
+      "engine_version",
+      "findings",
+      "coverage"
+    ],
+    "finding_fields": [
+      "stable_id",
+      "category",
+      "relative_path",
+      "symbol",
+      "explanation",
+      "remediation"
+    ],
+    "sarif_version": "2.1.0",
+    "zero_findings_means_secure": false
+  }
 }

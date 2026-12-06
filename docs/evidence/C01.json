@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C01",
+  "passed": false,
+  "planning_template": false,
+  "scope": "Specification implementation only; engine unexecuted; CI acceptance pending",
+  "base_commit": "649406eda77407ee6ffce181a45d25f4d6b4e21d",
+  "source_identity": null,
+  "commands": [],
+  "results": {
+    "status": "pending",
+    "engine_executed": false
+  },
+  "fixture_license": "Apache-2.0"
+}
