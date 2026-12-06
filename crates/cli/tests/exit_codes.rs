@@ -36,7 +36,7 @@ fn err(args:&[&str],bytes:&[u8],exit:i32,code:&str){let o=call(args,bytes);let v
 }
 #[test]fn restart_deterministic_no_source_execution(){
  let dir:PathBuf=std::env::temp_dir().join(format!("cipherlint-c07-no-execute-{}",std::process::id()));fs::create_dir(&dir).unwrap();fs::create_dir(dir.join("src")).unwrap();
- fs::write(dir.join("src/demo.py"),"from pathlib import Path\nPath('executed').write_text('unsafe')\n").unwrap();
+ let marker=dir.join("executed");let script=format!("from pathlib import Path\nPath({}).write_text('unsafe')\n",serde_json::to_string(marker.to_str().unwrap()).unwrap());fs::write(dir.join("src/demo.py"),script).unwrap();
  let args=["scan","--config","-","--root",dir.to_str().unwrap()];let a=call(&args,CONFIG);let b=call(&args,CONFIG);assert_eq!(a.stdout,b.stdout);assert_eq!(a.stderr,b.stderr);assert_eq!(outcome(&a,3)["code"],"scanner_unavailable");assert!(!dir.join("executed").exists());fs::remove_dir_all(dir).unwrap();
  let a=call(&["policy","--report","-"],VIOLATION);let b=call(&["policy","--report","-"],VIOLATION);assert_eq!(a.stdout,b.stdout);assert_eq!(a.stderr,b.stderr);
 }
@@ -46,4 +46,11 @@ fn err(args:&[&str],bytes:&[u8],exit:i32,code:&str){let o=call(args,bytes);let v
  p.stdin.as_mut().unwrap().write_all(b"{").unwrap();
  loop{if p.try_wait().unwrap().is_some(){break}if start.elapsed()>Duration::from_secs(5){p.kill().unwrap();panic!("deadline exceeded")};thread::sleep(Duration::from_millis(10));}
  let o=p.wait_with_output().unwrap();assert_eq!(outcome(&o,4)["code"],"deadline_exceeded");
+}
+
+#[test]fn invalid_utf8_args_and_symlink_root_fail_closed(){
+ use std::{ffi::OsString,os::unix::{ffi::OsStringExt,fs::symlink}};
+ let o=Command::new(env!("CARGO_BIN_EXE_cipherlint")).arg("scan").arg(OsString::from_vec(vec![255])).output().unwrap();assert_eq!(outcome(&o,2)["code"],"invalid_arguments");
+ let dir=std::env::temp_dir().join(format!("cipherlint-c07-link-{}",std::process::id()));symlink(std::env::current_dir().unwrap(),&dir).unwrap();
+ err(&["scan","--config","-","--root",dir.to_str().unwrap()],CONFIG,3,"missing_prerequisite");fs::remove_file(dir).unwrap();
 }
