@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! C12: bounded, conservative straight-line intraprocedural provenance.
 //! No interpreter, callee identity proof, literal bytes or cross-scope propagation.
-use crate::{files::{Language,SourceFile},ir::{self,Fact,ValueKind}};
+use crate::{files::{Language,SourceFile},ir::{self,Fact,Role,ValueKind}};
 use cipherlint_parsers::{php,python};
 use php::{AstNode,Failure,Span,Status};
 use serde::{Serialize,Deserialize};
@@ -14,11 +14,17 @@ pub enum OriginKind{Unknown,Literal,EntropyCandidate,CallCandidate,Api}
 #[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="snake_case")]
 pub enum Summary{None,Entropy,Hash,Cipher}
+#[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize,Deserialize)]
+#[serde(rename_all="snake_case")]
+pub enum EntropyQuality{Weak,Secure}
+pub fn entropy_quality(api:&str)->Option<EntropyQuality>{
+ match api{"rand"|"mt_rand"|"random.getrandbits"|"random.randint"=>Some(EntropyQuality::Weak),"random_bytes"|"random_int"|"secrets.token_bytes"|"os.urandom"=>Some(EntropyQuality::Secure),_=>None}
+}
 #[derive(Debug,Clone,PartialEq,Eq,Serialize)]
-pub struct Origin{pub kind:OriginKind,pub spans:Vec<Span>,pub hops:u8,pub summary:Summary}
+pub struct Origin{pub kind:OriginKind,pub spans:Vec<Span>,pub hops:u8,pub summary:Summary,#[serde(skip)] pub entropy_api:Option<&'static str>}
 impl Origin{
- fn unknown()->Self{Self{kind:OriginKind::Unknown,spans:vec![],hops:0,summary:Summary::None}}
- fn at(kind:OriginKind,span:Span,summary:Summary)->Self{Self{kind,spans:vec![span],hops:0,summary}}
+ fn unknown()->Self{Self{kind:OriginKind::Unknown,spans:vec![],hops:0,summary:Summary::None,entropy_api:None}}
+ fn at(kind:OriginKind,span:Span,summary:Summary)->Self{Self{kind,spans:vec![span],hops:0,summary,entropy_api:None}}
  fn through(mut self)->Self{if self.kind==OriginKind::Unknown||self.hops>=MAX_HOPS{return Self::unknown()}self.hops+=1;self}
 }
 #[derive(Debug,Clone,PartialEq,Eq,Serialize)]
@@ -28,7 +34,7 @@ pub struct FlowResult{pub status:Status,pub facts:Vec<FlowFact>,pub unknown_call
 type Env<'a>=BTreeMap<&'a str,Origin>;
 struct Analysis<'a>{
  source:&'a SourceFile,nodes:&'a [AstNode],children:Vec<Vec<usize>>,
- shadowed:BTreeSet<&'a str>,deadline:Instant,cancel:&'a AtomicBool,
+ shadowed:BTreeSet<&'a str>,key_mode:bool,deadline:Instant,cancel:&'a AtomicBool,
 }
 fn check(deadline:Instant,cancel:&AtomicBool)->Result<(),Failure>{if cancel.load(Ordering::Acquire){Err(Failure::Cancelled)}else if Instant::now()>=deadline{Err(Failure::Deadline)}else{Ok(())}}
 fn is_call(k:&str)->bool{matches!(k,"call"|"function_call_expression")}
@@ -63,15 +69,43 @@ impl<'a> Analysis<'a>{
    _=>Summary::None
   }
  }
+ fn entropy_api(&self,i:usize)->Option<&'static str>{
+  if self.summary(i)!=Summary::Entropy{return None}
+  let api=match self.call_name(i)?.as_str(){
+   "rand"=>"rand","mt_rand"=>"mt_rand","random_bytes"=>"random_bytes","random_int"=>"random_int",
+   "random.getrandbits"=>"random.getrandbits","random.randint"=>"random.randint","secrets.token_bytes"=>"secrets.token_bytes","os.urandom"=>"os.urandom",_=>return None
+  };
+  if self.source.language==Language::Python{
+   let module=api.split('.').next()?;
+   // Only a preceding direct module import supplies syntactic module evidence.
+   if !self.named(0).any(|j|self.nodes[j].kind=="import_statement"&&self.nodes[j].span.end_byte<=self.nodes[i].span.start_byte&&self.named(j).any(|k|self.nodes[k].kind=="dotted_name"&&self.lex(k)==module)){return None}
+  }
+  Some(api)
+ }
+ fn call_origin(&self,i:usize,s:Summary)->Origin{
+  let mut o=Origin::at(if s==Summary::Entropy{OriginKind::EntropyCandidate}else{OriginKind::CallCandidate},self.nodes[i].span,s);
+  if s==Summary::Entropy{o.entropy_api=self.entropy_api(i)}o
+ }
+ fn unwrap_arg(&self,j:usize)->Option<usize>{
+  match self.nodes[j].kind{"argument"=>self.one(j),"keyword_argument"=>self.field(j,"value"),_=>Some(j)}
+ }
+ fn call_args(&self,i:usize)->Option<Vec<usize>>{
+  let args=self.field(i,"arguments")?;
+  if !matches!(self.nodes[args].kind,"arguments"|"argument_list"){return None}
+  self.named(args).map(|j|self.unwrap_arg(j)).collect()
+ }
+ fn direct_entropy_arg(&self,i:usize)->bool{
+  self.key_mode&&self.call_args(i).is_some_and(|args|args.iter().filter(|&&j|self.entropy_api(j).is_some()).count()==1&&args.iter().all(|&j|self.simple_arg(j)||self.entropy_api(j).is_some()))
+ }
  fn value(&self,i:usize,env:&Env<'a>)->Origin{
   let n=&self.nodes[i];if literal(n.kind){return Origin::at(OriginKind::Literal,n.span,Summary::None)}
   if variable(n.kind){return env.get(self.lex(i)).cloned().unwrap_or_else(Origin::unknown)}
   let s=self.summary(i);
-  if s!=Summary::None{return Origin::at(if s==Summary::Entropy{OriginKind::EntropyCandidate}else{OriginKind::CallCandidate},n.span,s)}
+  if s!=Summary::None{return self.call_origin(i,s)}
   Origin::unknown()
  }
  fn mark(&self,i:usize,facts:&mut [FlowFact],env:&Env<'a>){
-  if !self.simple_call(i)||self.call_name(i).is_none(){return}
+  if (!self.simple_call(i)&&!self.direct_entropy_arg(i))||self.call_name(i).is_none(){return}
   let call=self.nodes[i].span;
   let start=facts.partition_point(|f|f.fact.call_span.start_byte<call.start_byte);
   for item in facts[start..].iter_mut().take_while(|f|f.fact.call_span.start_byte==call.start_byte){
@@ -80,11 +114,62 @@ impl<'a> Analysis<'a>{
    item.origin=match f.value_kind{
     ValueKind::Literal=>Origin::at(OriginKind::Literal,f.span,Summary::None),
     ValueKind::Reference=>{let s=std::str::from_utf8(&self.source.bytes[f.span.start_byte..f.span.end_byte]).unwrap_or("");env.get(s).cloned().unwrap_or_else(Origin::unknown)},
-    ValueKind::Api=>{let s=self.summary(i);if s==Summary::Entropy{Origin::at(OriginKind::EntropyCandidate,call,s)}else{Origin::at(OriginKind::Api,f.span,s)}},
+    ValueKind::Api=>{let s=self.summary(i);if s==Summary::Entropy{self.call_origin(i,s)}else{Origin::at(OriginKind::Api,f.span,s)}},
+    ValueKind::Call if self.key_mode=>self.call_args(i).and_then(|args|args.into_iter().find(|&j|self.nodes[j].span==f.span&&self.entropy_api(j).is_some())).map(|j|self.call_origin(j,Summary::Entropy)).unwrap_or_else(Origin::unknown),
     _=>Origin::unknown()
    };
   }
  }
+
+ // Strict structural recognition for named, zero-argument key byte factories.
+ // Function name alone is insufficient: require a supported return data path.
+ fn int(&self,i:usize,n:usize)->bool{self.nodes[i].kind=="integer"&&self.lex(i).parse::<usize>()==Ok(n)}
+ fn count(&self,i:usize)->bool{self.nodes[i].kind=="integer"&&self.lex(i).parse::<usize>().is_ok_and(|n|(1..=4096).contains(&n))}
+ fn named_call(&self,i:usize,name:&str)->Option<Vec<usize>>{
+  if self.call_name(i)?.as_str()!=name{return None}self.call_args(i)
+ }
+ fn py_generator(&self,ret:usize)->Option<usize>{
+  if self.call_name(ret)?.as_str()!="bytes"{return None}
+  let gen=self.field(ret,"arguments")?;
+  if self.nodes[gen].kind!="generator_expression"{return None}
+  let children:Vec<_>=self.named(gen).collect();if children.len()!=2{return None}
+  let rng=self.field(gen,"body")?;let clause=children[1];
+  if children[0]!=rng||self.nodes[clause].kind!="for_in_clause"{return None}
+  let var=self.field(clause,"left")?;if self.nodes[var].kind!="identifier"||matches!(self.lex(var),"random"|"bytes"|"range"){return None}
+  let range=self.named_call(self.field(clause,"right")?,"range")?;
+  if range.len()!=1||!self.count(range[0]){return None}
+  let a=self.named_call(rng,"random.getrandbits")?;
+  if a.len()!=1||!self.int(a[0],8)||self.entropy_api(rng)!=Some("random.getrandbits"){return None}Some(rng)
+ }
+ fn php_generator(&self,body:&[usize],ret:usize)->Option<usize>{
+  if body.len()!=3||self.nodes[body[0]].kind!="expression_statement"||self.nodes[body[1]].kind!="for_statement"||self.nodes[ret].kind!="variable_name"{return None}
+  let init=self.one(body[0])?;if self.nodes[init].kind!="assignment_expression"{return None}
+  let key=self.field(init,"left")?;let empty=self.field(init,"right")?;
+  if self.nodes[key].kind!="variable_name"||self.lex(key)!=self.lex(ret)||!matches!(self.lex(empty),"''"|"\"\""){return None}
+  let loop_i=body[1];let init=self.field(loop_i,"initialize")?;let cond=self.field(loop_i,"condition")?;let upd=self.field(loop_i,"update")?;
+  if self.nodes[init].kind!="assignment_expression"||self.nodes[cond].kind!="binary_expression"||self.nodes[upd].kind!="update_expression"{return None}
+  let counter=self.field(init,"left")?;if self.nodes[counter].kind!="variable_name"||self.lex(counter)==self.lex(key)||!self.int(self.field(init,"right")?,0){return None}
+  if self.lex(self.field(cond,"left")?)!=self.lex(counter)||self.lex(self.field(cond,"operator")?)!="<"||!self.count(self.field(cond,"right")?){return None}
+  if self.lex(self.field(upd,"argument")?)!=self.lex(counter)||self.lex(self.field(upd,"operator")?)!="++"{return None}
+  let block=self.field(loop_i,"body")?;if self.nodes[block].kind!="compound_statement"{return None}
+  let stmt=self.one(block)?;if self.nodes[stmt].kind!="expression_statement"{return None}
+  let append=self.one(stmt)?;if self.nodes[append].kind!="augmented_assignment_expression"||self.lex(self.field(append,"left")?)!=self.lex(key)||self.lex(self.field(append,"operator")?)!=".="{return None}
+  let chr=self.named_call(self.field(append,"right")?,"chr")?;if chr.len()!=1{return None}let rng=chr[0];
+  if !matches!(self.entropy_api(rng),Some("mt_rand"|"rand")){return None}
+  let args=self.call_args(rng)?;if args.len()!=2||!self.int(args[0],0)||!self.int(args[1],255){return None}Some(rng)
+ }
+ fn generator(&self,i:usize)->Option<FlowFact>{
+  if self.nodes[i].kind!="function_definition"{return None}
+  let name=self.lex(self.field(i,"name")?);
+  if !matches!(name,"key_bytes"|"generate_key"|"generate_key_bytes"){return None}
+  if self.named(self.field(i,"parameters")?).next().is_some(){return None}
+  let body:Vec<_>=self.named(self.field(i,"body")?).collect();
+  let last=*body.last()?;if self.nodes[last].kind!="return_statement"{return None}let ret=self.one(last)?;
+  let rng=if body.len()==1&&self.entropy_api(ret).is_some(){Some(ret)}else if self.source.language==Language::Python&&body.len()==1{self.py_generator(ret)}else if self.source.language==Language::Php{self.php_generator(&body,ret)}else{None};
+  let origin=rng.map(|j|self.call_origin(j,Summary::Entropy)).unwrap_or_else(Origin::unknown);
+  Some(FlowFact{fact:Fact{api:"key-generator-return",role:Role::Key,value_kind:ValueKind::Expression,span:self.nodes[ret].span,call_span:self.nodes[i].span},origin})
+ }
+
  fn body(&self,body:usize,facts:&mut [FlowFact])->Result<bool,Failure>{
   let mut env=Env::new();
   for i in self.named(body){check(self.deadline,self.cancel)?;
@@ -110,13 +195,15 @@ impl<'a> Analysis<'a>{
   Ok(true)
  }
 }
-pub fn analyze(source:&SourceFile,deadline:Instant,cancel:&AtomicBool)->Result<FlowResult,Failure>{
+pub fn analyze(source:&SourceFile,deadline:Instant,cancel:&AtomicBool)->Result<FlowResult,Failure>{analyze_mode(source,deadline,cancel,false)}
+pub fn analyze_keys(source:&SourceFile,deadline:Instant,cancel:&AtomicBool)->Result<FlowResult,Failure>{analyze_mode(source,deadline,cancel,true)}
+fn analyze_mode(source:&SourceFile,deadline:Instant,cancel:&AtomicBool,key_mode:bool)->Result<FlowResult,Failure>{
  let parsed=match source.language{Language::Php=>php::parse(&source.bytes,deadline,cancel),Language::Python=>python::parse(&source.bytes,deadline,cancel)}?;
  let ir=ir::lower_parsed(source,&parsed,deadline,cancel)?;
  if ir.status!=Status::Parsed{return Ok(FlowResult{status:ir.status,facts:vec![],unknown_calls:0})}
  let nodes=&parsed.nodes;let mut children=vec![Vec::new();nodes.len()];
  for(i,n)in nodes.iter().enumerate(){check(deadline,cancel)?;if let Some(p)=n.parent{children[p].push(i);}}
- let mut a=Analysis{source,nodes,children,shadowed:BTreeSet::new(),deadline,cancel};
+ let mut a=Analysis{source,nodes,children,shadowed:BTreeSet::new(),key_mode,deadline,cancel};
  // File-wide overapproximation of lexical shadowing; never claim import identity.
  let mut shadowed=BTreeSet::new();
  for(i,n)in nodes.iter().enumerate(){check(deadline,cancel)?;
@@ -132,5 +219,11 @@ pub fn analyze(source:&SourceFile,deadline:Instant,cancel:&AtomicBool)->Result<F
  let mut facts:Vec<_>=ir.facts.into_iter().map(|fact|FlowFact{fact,origin:Origin::unknown()}).collect();
  if !a.body(0,&mut facts)?{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0})}
  for(i,n)in nodes.iter().enumerate(){check(deadline,cancel)?;if n.kind=="function_definition"{if let Some(body)=a.field(i,"body"){if !a.body(body,&mut facts)?{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0})}}}}
+ if key_mode{
+  for i in a.named(0){check(deadline,cancel)?;
+   if let Some(f)=a.generator(i){if facts.len()>=4096{return Ok(FlowResult{status:Status::ResourceLimit,facts:vec![],unknown_calls:0})}facts.push(f);}
+  }
+  facts.sort_by_key(|f|(f.fact.call_span.start_byte,f.fact.span.start_byte,f.fact.span.end_byte));
+ }
  check(deadline,cancel)?;Ok(FlowResult{status:Status::Parsed,facts,unknown_calls:ir.unknown_calls})
 }

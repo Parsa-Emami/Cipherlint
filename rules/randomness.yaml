@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "rules": [
+    {
+      "id": "weak-rng-key-generation",
+      "role": "key",
+      "origin": "entropy_candidate",
+      "summary": "entropy",
+      "requires": [],
+      "entropy_quality": "weak"
+    }
+  ]
+}
