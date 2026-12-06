@@ -26,6 +26,7 @@ fn single(status:Status,span:Span)->Parsed{Parsed{status,nodes:vec![],syntax_err
 fn at_start()->Span{Span{start_byte:0,end_byte:0,start_line:1,start_column:1,end_line:1,end_column:1}}
 fn allowed(n:Node<'_>)->bool{
  if !n.is_named(){return true}
+ if n.kind()=="encapsed_string"{let mut c=n.walk();return n.named_children(&mut c).all(|child|matches!(child.kind(),"string_content"|"escape_sequence"));}
  let supported=matches!(n.kind(),
  "program"|"php_tag"|"php_end_tag"|"comment"|"function_definition"|"formal_parameters"|"simple_parameter"|"primitive_type"|"named_type"|"optional_type"|"compound_statement"|"return_statement"|"expression_statement"|"empty_statement"|"assignment_expression"|"augmented_assignment_expression"|"variable_name"|"name"|"qualified_name"|"namespace_name"|"function_call_expression"|"arguments"|"argument"|"integer"|"float"|"boolean"|"null"|"string"|"string_content"|"escape_sequence"|"binary_expression"|"unary_op_expression"|"update_expression"|"parenthesized_expression"|"for_statement"|"while_statement"|"if_statement"|"else_clause"|"else_if_clause"|"break_statement"|"continue_statement"|"array_creation_expression"|"array_element_initializer"|"subscript_expression");
  // Dynamic calls are intentionally outside the initial static syntax subset.

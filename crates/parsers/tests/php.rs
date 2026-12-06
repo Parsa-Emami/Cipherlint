@@ -29,3 +29,11 @@ const UNSAFE:&[u8]=include_bytes!("../../../tests/fixtures/cipherlint/C09/unsafe
  assert_eq!(parse(SAFE,Instant::now(),&AtomicBool::new(false)),Err(Failure::Deadline));
  assert_eq!(read(SAFE).status,Status::Parsed);
 }
+
+#[test]fn static_double_quoted_strings_supported_interpolation_not(){
+ let static_string=read(br#"<?php file_put_contents("/tmp/synthetic-path", "unsafe");"#);
+ assert_eq!(static_string.status,Status::Parsed,"{:?}",static_string.diagnostics);
+ for source in [br#"<?php $s="hello $name";"#.as_slice(),br#"<?php $s="{$obj->field}";"#.as_slice()]{
+  let r=read(source);assert_eq!(r.status,Status::UnsupportedSyntax);assert!(r.unsupported_nodes>0);
+ }
+}
