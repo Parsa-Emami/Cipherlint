@@ -1,0 +1,11 @@
+{
+  "protocolVersion": 1,
+  "status": "ready",
+  "engineVersion": "0.1.0",
+  "runtimeReady": true,
+  "scannerReady": true,
+  "grammars": [
+    "php",
+    "python"
+  ]
+}

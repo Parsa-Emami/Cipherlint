@@ -18,16 +18,18 @@ Development URL: http://127.0.0.1:5173. To run the built shell separately:
 
 ```sh
 npm run build
-npm start -- --port 4306
+npm run start:web -- --port 4306
 ```
 
 Built URL: http://127.0.0.1:4306. Browser routing uses hashes and hosting at the origin root. There is no subpath deployment in this release. Change the public nonsecret configuration in `ops/web/runtime-config.json`; `apps/web/public/runtime-config.json` must mirror it for static hosts/development. The Node server validates its config at startup and the browser validates its own project identity. Do not put credentials in either file.
 
 ## What is runnable
 
+For unified local setup/start and runtime tests, see [ENGINE_LAUNCH.md](ENGINE_LAUNCH.md). The packaged static shell remains separate.
+
 The responsive React workspace, forty-step product roadmap, local bounded JSON structure preview, Node static server and its health endpoints are implemented. Preview uses tab memory, does not persist files and does not send them to the server. Reload clears the preview. This is not a domain import or a security assessment. The PWA manifest supplies install metadata; there is no service worker or offline claim. Cache rules retain only fingerprinted static assets; HTML and runtime configuration are no-store.
 
-`GET /healthz` covers the web process; `GET /readyz` covers web assets and valid startup configuration. Neither proves engine/provider/database health. `/api` and all `/api/` routes return 503 while the engine is unavailable. No upload endpoint or authentication service is created. Engine admission cannot be enabled by a public config flag.
+`GET /healthz` covers the web process; `GET /readyz` covers web assets and valid startup configuration. In standalone web mode neither proves engine health. In supervised source mode, `/readyz` checks live runtime readiness and `/api/v1/engine/health` returns the validated health response. All scan admission remains disabled; the web-only artifact has no engine. No upload endpoint or authentication service is created. Engine admission cannot be enabled by a public config flag.
 
 ## Build an artifact
 

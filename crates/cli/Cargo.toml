@@ -1,0 +1,15 @@
+[package]
+name = "cipherlint-cli"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "cipherlint"
+path = "src/main.rs"
+
+[dependencies]
+tree-sitter = "=0.25.10"
+tree-sitter-php = "=0.24.2"
+tree-sitter-python = "=0.25.0"
