@@ -34,3 +34,9 @@ test('mandatory review rejects malformed severity, unresolved findings, duplicat
  assert.equal(validReview({...review,commands:[]},state),false);
  assert.equal(validReview({...review,tested_commit:'fake'},state),false);
 });
+
+test('mandatory review must bind the same tested commit and tree as phase evidence',async()=>{
+ const review=JSON.parse(await readFile(new URL('../../docs/reviews/C05.json',import.meta.url),'utf8'));const proof=JSON.parse(await readFile(new URL('../../docs/evidence/C05.json',import.meta.url),'utf8'));
+ const state={id:'C05',source_identity:review.source_identity};assert.equal(validReview(review,state,proof),true);
+ assert.equal(validReview(review,state,{...proof,tested_tree:'0'.repeat(40)}),false);assert.equal(validReview(review,state,{...proof,tested_commit:'0'.repeat(40)}),false);assert.equal(validReview(review,state,{...proof,passed:false}),false);
+});

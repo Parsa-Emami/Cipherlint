@@ -5,3 +5,5 @@ Compile with `cipherlint compile-rules --pack key-nonce`; pass the resulting dig
 Review: ambiguous duplicate Python keyword binding is rejected in C11, nonapproved Python imports that rebind recognized modules suppress C14/C15 provenance; no new dependencies.
 
 Cumulative hardening: active Cargo.lock registry packages must exactly match the C02 inventory (27 external crates; no new dependency); unproved module call summaries are effect barriers. PHP AEAD requires a supported explicit mode and output-tag variable. Dynamic mode or incomplete recognized encryption shape increments unresolved_aead and makes the check incomplete. Literal equality is bounded to 4096 bytes; longer literals still support hardcoded-material findings but not equality proof.
+
+The browser also displays unresolved AEAD call count, with actual mixed-corpus integration coverage; a dynamic-mode result cannot claim evaluated coverage.
