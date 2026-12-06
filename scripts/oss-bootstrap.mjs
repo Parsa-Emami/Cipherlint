@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFile, access, mkdir, rm, writeFile, rename } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
-import { binary, marker, requireSetup } from './engine-runtime.mjs';
+import { binary, marker, requireSetup, binaryDigest } from './engine-runtime.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 export const supportedNode=version=>{const [major,minor]=version.replace(/^v/,'').split('.').map(Number);return major===24&&minor>=19;};
 export function setup(args=[],run=spawnSync,version=process.version){
@@ -11,7 +11,7 @@ export function setup(args=[],run=spawnSync,version=process.version){
   if(process.platform!=='linux'||process.arch!=='x64')throw Error('Supported runtime: Linux x86_64.');
   const steps=[];
   if(!args.includes('--skip-install'))steps.push(['npm','ci','--ignore-scripts','--no-fund',...(args.includes('--offline')?['--offline']:[])]);
-  steps.push(['rustup','run','1.99.1','cargo','build','--workspace','--locked',...(args.includes('--offline')?['--offline']:[])],['npm','run','build'],[binary,'--version']);
+  steps.push(['rustup','run','1.99.1','cargo','build','--workspace','--locked','--target-dir',resolve(root,'target'),...(args.includes('--offline')?['--offline']:[])],['npm','run','build'],[binary,'--version']);
   if(!args.includes('--check'))for(const [command,...params] of steps){
     if(command==='npm'&&!process.env.npm_execpath)throw Error('Run this command through npm run setup.');
     const result=run(command==='npm'?process.execPath:command,command==='npm'?[process.env.npm_execpath,...params]:params,{cwd:root,stdio:'inherit'});
@@ -29,7 +29,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
       const args=process.argv.slice(3);
       if(!args.includes('--check'))await rm(marker,{force:true});
       const outcome=setup(args);
-      if(outcome.executed){await mkdir(dirname(marker),{recursive:true});const temp=marker+'.tmp';await writeFile(temp,JSON.stringify({schemaVersion:1,engine:'cipherlint',version:'0.1.0'})+'\n',{mode:0o600});await rename(temp,marker);}
+      if(outcome.executed){await mkdir(dirname(marker),{recursive:true});const temp=marker+'.tmp';await writeFile(temp,JSON.stringify({schemaVersion:1,engine:'cipherlint',version:'0.1.0',binarySha256:await binaryDigest()})+'\n',{mode:0o600});await rename(temp,marker);}
       console.log(JSON.stringify({...outcome,start:'npm start',note:'Runtime health is not scanner readiness. Full product requires C30.'},null,2));
     }
   }catch(e){console.error(e.message);process.exitCode=1;}

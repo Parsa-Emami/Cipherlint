@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
 import {createServer,createConnection} from 'node:net';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdtemp,mkdir,writeFile,copyFile,rm,access} from 'node:fs/promises';
 import {once} from 'node:events';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {binary,root,launchEngine,validateEngineHealth} from '../../scripts/engine-runtime.mjs';
 import {setup} from '../../scripts/oss-bootstrap.mjs';
 const expected=JSON.parse(await readFile(new URL('../fixtures/cipherlint/C03/expected-health.json',import.meta.url)));
@@ -62,4 +64,31 @@ test('C03 missing prerequisite and partial setup fail explicitly',()=>{
  try{let calls=0;assert.throws(()=>setup(['--skip-install'],()=>{calls++;return {error:Error('ENOENT'),status:null};},'v24.19.0'),/rustup/);assert.equal(calls,1);
  calls=0;assert.throws(()=>setup(['--skip-install'],()=>({status:++calls===1?0:1}),'v24.19.0'),/npm run build/);assert.equal(calls,2);}
  finally{if(prior===undefined)delete process.env.npm_execpath;else process.env.npm_execpath=prior;}
+});
+
+test('C03 failed real setup clears stale marker and doctor refuses readiness',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'cipherlint-c03-'));
+ try{
+   await mkdir(join(dir,'scripts'));await mkdir(join(dir,'dist'));
+   for(const name of ['oss-bootstrap.mjs','engine-runtime.mjs'])await copyFile(join(root,'scripts',name),join(dir,'scripts',name));
+   const marker=join(dir,'dist/local-runtime.json');await writeFile(marker,'{"schemaVersion":1,"engine":"cipherlint","version":"0.1.0"}');
+   const env={...process.env,PATH:dir};
+   const check=spawnSync(process.execPath,['scripts/oss-bootstrap.mjs','setup','--check'],{cwd:dir,env,encoding:'utf8'});
+   assert.equal(check.status,0,check.stderr);await access(marker);
+   const result=spawnSync(process.execPath,['scripts/oss-bootstrap.mjs','setup','--skip-install'],{cwd:dir,env,encoding:'utf8'});
+   assert.equal(result.status,1);assert.match(result.stderr,/Setup failed at rustup/);
+   await assert.rejects(access(marker),/ENOENT/);
+   const doctor=spawnSync(process.execPath,['scripts/oss-bootstrap.mjs','doctor'],{cwd:dir,env,encoding:'utf8'});
+   assert.equal(doctor.status,1);assert.equal(JSON.parse(doctor.stdout).runtimePrepared,false);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+test('C03 cancellation during actual child startup terminates the process',async()=>{
+ const e=launchEngine();const readiness=e.ready.catch(()=>null);
+ const result=await e.stop();await readiness;assert.equal(result.code,0);
+ assert.throws(()=>process.kill(e.child.pid,0),/ESRCH/);
+});
+test('C03 root Cargo lock preserves C02 exact dependency bytes',async()=>{
+ const original=await readFile(join(root,'tools/c02-probe/Cargo.lock'),'utf8');
+ const actual=await readFile(join(root,'Cargo.lock'),'utf8');
+ assert.equal(actual,original.replace('name = "cipherlint-resource-probe"','name = "cipherlint-cli"'));
 });

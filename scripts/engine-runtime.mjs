@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash } from 'node:crypto';
 import { createConnection } from 'node:net';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,12 +16,14 @@ export function validateEngineHealth(value) {
     || JSON.stringify(value.grammars) !== '["php","python"]') throw Error('Invalid engine health response');
   return value;
 }
+export const binaryDigest=async()=>createHash('sha256').update(await readFile(binary)).digest('hex');
 export async function requireSetup() {
   if (process.platform !== 'linux' || process.arch !== 'x64') throw Error('Supported runtime: Linux x86_64.');
   try {
     const state = JSON.parse(await readFile(marker,'utf8'));
     if (state.schemaVersion !== 1 || state.engine !== 'cipherlint' || state.version !== '0.1.0') throw Error('Invalid setup marker');
     await access(binary, constants.X_OK);
+    if(state.binarySha256!==await binaryDigest())throw Error('Prepared binary changed');
     await access(resolve(root,'dist/web/index.html'));
   } catch { throw Error('Local setup incomplete; run npm run setup.'); }
 }

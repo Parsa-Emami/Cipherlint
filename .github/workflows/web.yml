@@ -25,7 +25,10 @@ jobs:
       - run: npm run validate:plan
       - run: rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
       - run: npm run setup -- --skip-install
+      - run: npm run setup -- --skip-install --offline
       - run: cargo test --workspace --locked
+      - name: Record C03 fixture identities
+        run: sha256sum tests/fixtures/cipherlint/C03/*.json
       - run: npm run doctor
       - run: npm test
       - run: npx --no-install playwright install --with-deps chromium
