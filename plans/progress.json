@@ -96,10 +96,10 @@
     },
     {
       "id": "C11",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "CryptoIR candidate; full actual CI pending."
     },
     {
       "id": "C12",

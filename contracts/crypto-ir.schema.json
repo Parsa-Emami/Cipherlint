@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parsa:cipherlint:crypto-ir:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "exit_code",
+    "scan_performed",
+    "resolution",
+    "coverage",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "kind": {
+      "const": "crypto-ir"
+    },
+    "status": {
+      "enum": [
+        "normalized",
+        "incomplete"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        3
+      ]
+    },
+    "scan_performed": {
+      "const": false
+    },
+    "resolution": {
+      "const": "syntactic_candidates"
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_count",
+        "parsed",
+        "fact_count",
+        "unknown_calls",
+        "ignored_entries",
+        "unsupported_entries"
+      ],
+      "properties": {
+        "file_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "parsed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "fact_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "unknown_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 25600000
+        },
+        "ignored_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "unsupported_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "language",
+          "status",
+          "bytes",
+          "facts",
+          "unknown_calls"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+          },
+          "language": {
+            "enum": [
+              "php",
+              "python"
+            ]
+          },
+          "status": {
+            "enum": [
+              "parsed",
+              "syntax_error",
+              "unsupported_syntax",
+              "invalid_encoding",
+              "resource_limit"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2097152
+          },
+          "facts": {
+            "type": "array",
+            "maxItems": 512,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "api",
+                "role",
+                "value_kind",
+                "span",
+                "call_span"
+              ],
+              "properties": {
+                "api": {
+                  "enum": [
+                    "openssl_encrypt",
+                    "openssl_decrypt",
+                    "random_bytes",
+                    "random_int",
+                    "rand",
+                    "mt_rand",
+                    "hash",
+                    "hash_hmac",
+                    "curl_setopt",
+                    "random.getrandbits",
+                    "random.randint",
+                    "secrets.token_bytes",
+                    "os.urandom",
+                    "hashlib.new",
+                    "hashlib.md5",
+                    "hashlib.sha256",
+                    "AES.new",
+                    "AESGCM",
+                    "requests.get",
+                    "requests.post"
+                  ]
+                },
+                "role": {
+                  "enum": [
+                    "algorithm",
+                    "key",
+                    "nonce",
+                    "entropy",
+                    "tls"
+                  ]
+                },
+                "value_kind": {
+                  "enum": [
+                    "literal",
+                    "reference",
+                    "call",
+                    "expression",
+                    "api"
+                  ]
+                },
+                "span": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start_byte",
+                    "end_byte",
+                    "start_line",
+                    "start_column",
+                    "end_line",
+                    "end_column"
+                  ],
+                  "properties": {
+                    "start_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "end_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "start_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "start_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    }
+                  }
+                },
+                "call_span": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start_byte",
+                    "end_byte",
+                    "start_line",
+                    "start_column",
+                    "end_line",
+                    "end_column"
+                  ],
+                  "properties": {
+                    "start_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "end_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "start_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "start_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "unknown_calls": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000
+          }
+        }
+      }
+    }
+  }
+}

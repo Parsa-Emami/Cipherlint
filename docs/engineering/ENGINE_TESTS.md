@@ -19,3 +19,5 @@ C08: cargo test -p cipherlint-core --locked --test files; mandatory runtime disc
 C09: cargo test -p cipherlint-parsers --locked --test php; actual PHP reference fixtures, AST spans/parents, invalid encoding, unsupported grammar nodes and bounds; runtime proof requires at least 38 Rust tests, 13 runtime Node tests, eight browser tests and C09 fixture hashes.
 
 C10: shared frontend extraction, cargo workspace includes Python tests, both PHP/Python CLI and browser integration. Mandatory discovery, minimum 45 Rust tests, 15 runtime Node tests, nine browser tests, C10 fixtures and storage parent alias regression.
+
+C11: actual mixed-language CryptoIR and source range tests, malformed/unsupported, redaction, bounded extraction, no source execution and restart preservation. Runtime CI requires 49 Rust tests, 17 runtime Node tests, ten browser tests and C11 fixture hashes.

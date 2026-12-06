@@ -49,13 +49,13 @@ await suite('setup',()=>npmRun('ci','--ignore-scripts','--no-audit','--no-fund')
 await suite('setup-offline',()=>npmRun('run','setup','--','--skip-install','--offline'));
 await suite('rust-discovery',()=>{
  const log=run('cargo',['test','--workspace','--locked','--offline','--','--list']);
- for(const name of ['actual_grammars','cancellation_and_deadline','actual_interruption_recovery','actual_disk_full_recovery','missing_manifest_preserves_accepted_bytes','policy_pass_and_violation_distinct','scan_valid_config_never_claims_success','cancel_and_stalled_input_are_bounded','invalid_utf8_args_and_symlink_root_fail_closed','explicit_writer_unlock_with_retained_descriptor','deterministic_order_and_ignore_prefixes','symlink_and_hardlink_escape_fail_closed','actual_file_and_total_budget_and_restart','descriptor_does_not_follow_replaced_source_path','ignored_subtree_is_not_opened_and_depth_is_bounded','actual_php_reference_pair_parses','ast_spans_and_parent_indices_are_exact','malformed_and_unsupported_have_explicit_coverage','resource_depth_node_and_source_limits','parser_cancellation_and_deadline','static_double_quoted_strings_supported_interpolation_not','actual_python_reference_pair_parses','python_ast_spans_and_parents','malformed_python_and_parse_gaps','python_resource_bounds_and_cancel','store_parent_symlink_has_no_side_effect','duplicate_manifest_keys_fail_closed'])assert(log.includes(name+': test'),'Missing Rust test: '+name);
+ for(const name of ['actual_grammars','cancellation_and_deadline','actual_interruption_recovery','actual_disk_full_recovery','missing_manifest_preserves_accepted_bytes','policy_pass_and_violation_distinct','scan_valid_config_never_claims_success','cancel_and_stalled_input_are_bounded','invalid_utf8_args_and_symlink_root_fail_closed','explicit_writer_unlock_with_retained_descriptor','deterministic_order_and_ignore_prefixes','symlink_and_hardlink_escape_fail_closed','actual_file_and_total_budget_and_restart','descriptor_does_not_follow_replaced_source_path','ignored_subtree_is_not_opened_and_depth_is_bounded','actual_php_reference_pair_parses','ast_spans_and_parent_indices_are_exact','malformed_and_unsupported_have_explicit_coverage','resource_depth_node_and_source_limits','parser_cancellation_and_deadline','static_double_quoted_strings_supported_interpolation_not','actual_python_reference_pair_parses','python_ast_spans_and_parents','malformed_python_and_parse_gaps','python_resource_bounds_and_cancel','store_parent_symlink_has_no_side_effect','duplicate_manifest_keys_fail_closed','crypto_ir_five_roles_both_languages','crypto_ir_malformed_unsupported_and_unknown_explicit','crypto_ir_cancellation_and_fact_limit'])assert(log.includes(name+': test'),'Missing Rust test: '+name);
  return log;
 });
 await suite('rust',()=>{
  const log=run('cargo',['test','--workspace','--locked','--offline']);
  const counts=[...log.matchAll(/test result: ok\. (\d+) passed; 0 failed; 0 ignored/g)].map(m=>+m[1]);
- assert(counts.reduce((a,b)=>a+b,0)>=46&&counts.filter(n=>n>0).length>=6,'Missing Rust suites');
+ assert(counts.reduce((a,b)=>a+b,0)>=49&&counts.filter(n=>n>0).length>=6,'Missing Rust suites');
  return log;
 });
 await suite('runtime-lifecycle',()=>tap(['tests/web/local-launch.test.mjs'],9));
@@ -65,7 +65,7 @@ await suite('contracts',async()=>{
 });
 await suite('storage',()=>tap(['tests/contracts/storage.test.mjs'],2));
 await suite('runtime-integration',async()=>{
- const files=await collect('tests/runtime');assert(files.includes('tests/runtime/runtime-ci.test.mjs')&&files.includes('tests/runtime/cli-contract.test.mjs'),'Required runtime integration absent');assert(files.includes('tests/runtime/discovery.test.mjs'),'Missing C08 runtime integration');assert(files.includes('tests/runtime/php-frontend.test.mjs'),'Missing C09 PHP frontend integration');assert(files.includes('tests/runtime/python-frontend.test.mjs'),'Missing C10 Python frontend integration');return tap(files,15);
+ const files=await collect('tests/runtime');assert(files.includes('tests/runtime/runtime-ci.test.mjs')&&files.includes('tests/runtime/cli-contract.test.mjs'),'Required runtime integration absent');assert(files.includes('tests/runtime/discovery.test.mjs'),'Missing C08 runtime integration');assert(files.includes('tests/runtime/php-frontend.test.mjs'),'Missing C09 PHP frontend integration');assert(files.includes('tests/runtime/python-frontend.test.mjs'),'Missing C10 Python frontend integration');assert(files.includes('tests/runtime/crypto-ir.test.mjs'),'Missing C11 IR integration');return tap(files,17);
 });
 await suite('enospc',()=>{
  const log=run('cargo',['test','-p','cipherlint-core','--locked','--offline','--test','portable','actual_disk_full_recovery','--','--exact','--nocapture']);
@@ -73,10 +73,10 @@ await suite('enospc',()=>{
 });
 await suite('browser',()=>{
  const log=npmRun('run','test:browser');
- assert(/(?:^|\n)\s*[9]\d* passed \(/.test(log)||/(?:^|\n)\s*\d{2,} passed \(/.test(log),'Missing browser domain tests');return log;
+ assert(/(?:^|\n)\s*\d{2,} passed \(/.test(log),'Missing browser domain tests');return log;
 });
 const fixtures=new Map();
-for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10']){
+for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11']){
  const dir='tests/fixtures/cipherlint/'+phase;
  for(const name of (await readdir(resolve(root,dir))).sort())fixtures.set(dir+'/'+name,await readFile(resolve(root,dir,name)));
 }

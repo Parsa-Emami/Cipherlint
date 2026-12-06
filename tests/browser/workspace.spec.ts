@@ -108,3 +108,12 @@ test('C10 actual Python syntax coverage is visible locally and incomplete cannot
  const bad=JSON.parse(p.stdout.toString());bad.coverage.parsed=3;await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('C11 actual mixed-language CryptoIR imports without upload or scanner claim',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c11-browser-'));try{await mkdir(join(root,'src'));for(const name of ['crypto.php','crypto.py','invalid.py'])await writeFile(join(root,'src',name),await readFile('tests/fixtures/cipherlint/C11/'+name));
+ const p=spawnSync('target/debug/cipherlint',['crypto-ir','--config','-','--root',root],{input:await readFile('tests/fixtures/cipherlint/C11/config.json'),timeout:10000});expect(p.status).toBe(3);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'crypto-ir.json',mimeType:'application/json',buffer:p.stdout});await expect(page.getByTestId('crypto-ir-outcome')).toContainText('incomplete · 2/3 parsed · 10 candidate facts');await expect(page.getByTestId('crypto-ir-outcome')).toContainText('no security scan performed');
+ const bad=JSON.parse(p.stdout.toString());bad.coverage.fact_count=0;await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
