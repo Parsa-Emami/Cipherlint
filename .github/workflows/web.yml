@@ -42,6 +42,8 @@ jobs:
           C05_DISK_FULL_ROOT="$volume" cargo test -p cipherlint-core --locked --test portable actual_disk_full_recovery -- --exact --nocapture
       - name: Record C05 OS hashing provider
         run: /usr/bin/sha256sum --version
+      - name: Record C12 fixture identities
+        run: sha256sum tests/fixtures/cipherlint/C12/*
       - name: Record C11 fixture identities
         run: sha256sum tests/fixtures/cipherlint/C11/*
       - name: Record C10 fixture identities

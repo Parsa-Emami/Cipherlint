@@ -105,10 +105,12 @@
     },
     {
       "id": "C12",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C12.json"
+      ],
+      "source_identity": "sha256:8273956daab3d36f8ddfc070c0bc7f53a9f6d6089fbfabd1c0bf4313fe92f458",
+      "notes": "Actual bounded mixed-language intraprocedural syntactic provenance, simple call summaries, scope/unknown/bounds and typed CLI/browser with full CI."
     },
     {
       "id": "C13",

@@ -91,7 +91,7 @@
     "default_engine_enabled": false,
     "preview_storage": "tab memory only",
     "offline_supported": false,
-    "engine_status": "runtime, contracts, storage, discovery, PHP/Python syntax and CryptoIR foundations verified; flow and security scanner planned",
+    "engine_status": "runtime, contracts, storage, discovery, PHP/Python syntax, CryptoIR and bounded data-flow foundations verified; rule engine and scanner planned",
     "source": "apps/web/src/main.tsx",
     "existing_backend": null,
     "runtime_ready": true
