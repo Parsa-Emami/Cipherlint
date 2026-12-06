@@ -87,13 +87,14 @@
     "status": "foundation_implemented",
     "deployment_profile": "web-viewer-private-engine",
     "frontend": "React + TypeScript + Vite",
-    "web_runtime": "Node.js supervised local runtime or standalone static shell",
+    "web_runtime": "Node.js supervisor and Rust private loopback health; standalone static shell optional",
     "default_engine_enabled": false,
     "preview_storage": "tab memory only",
     "offline_supported": false,
-    "engine_status": "local-runtime candidate; scanner planned",
+    "engine_status": "local-runtime verified; scanner planned",
     "source": "apps/web/src/main.tsx",
-    "existing_backend": null
+    "existing_backend": null,
+    "runtime_ready": true
   },
   "web_version": "0.0.1",
   "open_source": {

@@ -1,16 +1,103 @@
 {
   "project": "CipherLint",
   "date": "2026-12-06",
-  "base_commit": "38b098b19d3d70f6a53c7caf50ad2b1be64773ca",
+  "base_commit": "a9de979c73824da1ddc2d26fa1779f138a806e27",
   "core_tasks_verified": [
     "C01",
-    "C02"
+    "C02",
+    "C03"
   ],
   "current_core_ready": false,
-  "next_task": "C03",
-  "blockers": [
-    "Observe full C03 candidate CI and record exact evidence"
-  ],
+  "next_task": "C04",
+  "blockers": [],
   "protected_paths_changed": [],
-  "continuation": "Verify real Rust runtime, lifecycle, browser and clean clone; C04 depends on verified C03."
+  "tested_source_identity": "sha256:e10dc75525e7c920308ee9979e59f3108439d57dc3ddd458544e16a89fc87feb",
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run setup -- --skip-install --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "sha256sum tests/fixtures/cipherlint/C03/*.json",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824392"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824392"
+    },
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824399"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824409"
+    },
+    {
+      "command": "python3 scripts/resolve-resources.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824409"
+    }
+  ],
+  "continuation": "C04 implements exact typed/versioned inputs, results, errors, limits and compatibility validators. Preserve C03 local runtime and disabled scanner admission until actual scan implementation."
 }

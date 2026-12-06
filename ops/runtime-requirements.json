@@ -33,5 +33,6 @@
     "C compiler/linker"
   ],
   "privileges": "Ordinary user, initial official dependency download requires network; cached locked probe builds offline",
-  "optional_providers": []
+  "optional_providers": [],
+  "local_runtime_status": "C03 verified on Linux x86_64; scanner not implemented"
 }

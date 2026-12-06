@@ -2,13 +2,139 @@
   "schema_version": 1,
   "project": "CipherLint",
   "commit_id": "C03",
-  "passed": false,
+  "passed": true,
   "planning_template": false,
-  "scope": "Local runtime candidate; CI pending; scanner not implemented",
-  "source_identity": null,
-  "commands": [],
+  "scope": "Actual supervised Linux x86_64 Rust runtime and linked grammar readiness, browser health, lifecycle and clone-to-runtime setup; not a scanner or durable scan-state implementation.",
+  "tested_commit": "a9de979c73824da1ddc2d26fa1779f138a806e27",
+  "ci_merge_commit": "7286253b9f89ec21a00a7650a3f676c51ac76706",
+  "tested_tree": "35d2cfe6571b5c12b2d00927c4bd07adb40ad311",
+  "source_identity": "sha256:e10dc75525e7c920308ee9979e59f3108439d57dc3ddd458544e16a89fc87feb",
+  "source_identity_method": "Observed source-integrity job for exact tested Git tree; subsequent metadata preserves historical proof.",
+  "tools": {
+    "node": "24.19.0",
+    "npm_web_ci": "11.17.0",
+    "npm_c02_resource_probe": "11.9.0",
+    "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_php": "0.24.2",
+    "tree_sitter_python": "0.25.0",
+    "platform": "GitHub Actions Linux x86_64"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C03/expected-health.json": "70b8630dcc4779d5d5f9dfe6288b20c6ec493ed43b189d6f7145151c2e5e7851",
+    "tests/fixtures/cipherlint/C03/invalid-health.json": "c45924e18282daaf9311e2b7c867dd97c6b97f000229ef70049f05e2534e54a0",
+    "tests/fixtures/cipherlint/C03/scan-contract.json": "869a7ab7e122472299a013ff48d1a19e96e054c0ca328a553db69f89916a7c3b"
+  },
+  "fixture_hash_method": "Observed sha256sum step on tested checkout",
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run setup -- --skip-install",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run setup -- --skip-install --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "sha256sum tests/fixtures/cipherlint/C03/*.json",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824431"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824392"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824392"
+    },
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824399"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824409"
+    },
+    {
+      "command": "python3 scripts/resolve-resources.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47622824409"
+    }
+  ],
   "results": {
-    "status": "pending",
-    "scannerReady": false
-  }
+    "rust_tests_passed": 3,
+    "node_tests_passed": 34,
+    "c03_node_tests_passed": 9,
+    "browser_tests_passed": 3,
+    "c03_browser_tests_passed": 1,
+    "clean_clone_runtime_proof": true,
+    "cached_offline_setup_passed": true,
+    "real_missing_rustup_test_passed": true,
+    "real_child_crash_and_restart_passed": true,
+    "real_occupied_port_test_passed": true,
+    "real_child_startup_cancellation_passed": true,
+    "real_authenticated_health_passed": true,
+    "scanner_ready": false,
+    "source_admission": false,
+    "ci_runs": [
+      47622824431,
+      47622824392,
+      47622824399,
+      47622824409
+    ]
+  },
+  "limitations": "No actual crypto scan, durable state restore or public admission is implemented. Recovery in C03 is process restart, not data recovery. Initial installation needs network and explicit prerequisites; cached offline build does not prove air-gapped fresh install. Hardware capacity and other platforms not measured. Runtime CI used bundled npm 11.17.0; C02 separate resource job reverified pinned npm 11.9.0."
 }

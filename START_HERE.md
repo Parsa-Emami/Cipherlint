@@ -1,6 +1,6 @@
 # Continue CipherLint
 
-Current: local runtime foundation candidate; full scanner workflow pending.
+Current: verified local runtime foundation; full scanner workflow pending.
 
 ```sh
 npm run setup
