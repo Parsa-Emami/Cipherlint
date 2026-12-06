@@ -146,3 +146,13 @@ test('C14 actual weak randomness findings and remediation import locally',async(
  const bad=JSON.parse(p.stdout.toString());bad.findings.pop();await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('C15 actual key and nonce findings import locally with redacted remediation',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c15-browser-'));try{await mkdir(join(root,'src'));for(const n of ['unsafe.php','unsafe.py','ambiguous.py'])await writeFile(join(root,'src',n),await readFile('tests/fixtures/cipherlint/C15/'+n));
+ const pack=spawnSync('target/debug/cipherlint',['compile-rules','--pack','key-nonce'],{timeout:10000});expect(pack.status).toBe(0);const cfg=JSON.parse(await readFile('tests/fixtures/cipherlint/C15/config.json','utf8'));cfg.rule_pack_digest=JSON.parse(pack.stdout.toString()).digest;
+ const p=spawnSync('target/debug/cipherlint',['check-key-nonce','--config','-','--root',root],{input:JSON.stringify(cfg),timeout:10000});expect(p.status).toBe(3);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'keys.json',mimeType:'application/json',buffer:p.stdout});await expect(page.getByTestId('key-nonce-outcome')).toContainText('incomplete · 3/3 parsed · 7 findings · 2 unknown origins');await expect(page.getByTestId('key-nonce-outcome')).toContainText('reused-aead-nonce');await expect(page.getByTestId('key-nonce-outcome')).not.toContainText('synthetic-secret');
+ const bad=JSON.parse(p.stdout.toString());bad.files.find((f:{path:string})=>f.path.endsWith('unsafe.php')).findings.pop();await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});

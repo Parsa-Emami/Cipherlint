@@ -35,3 +35,8 @@ fn run(lang:Language,bytes:&[u8])->(Vec<String>,usize){
  for source in [b"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport random\nkey = random.randbytes(32)\nAESGCM(key)\n".as_slice(),b"from Crypto.Cipher import AES\nimport random\nAES.new(random.randbytes(32), 1)\n"]{assert_eq!(run(Language::Python,source),(vec!["weak".into()],1));}
  for source in [b"import random\nAESGCM(random.randbytes(32))\n".as_slice(),b"from custom import AESGCM\nimport random\nAESGCM(random.randbytes(32))\n",b"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport random\nAESGCM = custom\nAESGCM(random.randbytes(32))\n"]{assert_eq!(run(Language::Python,source),(vec!["unknown".into()],0));}
 }
+
+#[test]fn randomness_import_rebinding_is_unknown(){
+ let source=b"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport random\nimport random.custom\nkey = random.randbytes(32)\nAESGCM(key)\n";
+ assert_eq!(run(Language::Python,source),(vec!["unknown".into()],0));
+}

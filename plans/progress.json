@@ -132,10 +132,10 @@
     },
     {
       "id": "C15",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Key/nonce rule candidate; source-bound CI and cumulative review pending."
     },
     {
       "id": "C16",

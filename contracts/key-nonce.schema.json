@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parsa:cipherlint:key-nonce:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "exit_code",
+    "scan_performed",
+    "digest",
+    "resolution",
+    "coverage",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "kind": {
+      "const": "key-nonce"
+    },
+    "status": {
+      "enum": [
+        "evaluated",
+        "incomplete"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        3
+      ]
+    },
+    "scan_performed": {
+      "const": false
+    },
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "resolution": {
+      "const": "bounded_key_nonce_provenance"
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_count",
+        "parsed",
+        "observation_count",
+        "unknown_origins",
+        "finding_count",
+        "unknown_calls",
+        "ignored_entries",
+        "unsupported_entries"
+      ],
+      "properties": {
+        "file_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "parsed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "observation_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "unknown_origins": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "finding_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "unknown_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6400000
+        },
+        "ignored_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "unsupported_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "language",
+          "status",
+          "bytes",
+          "unknown_calls",
+          "observations",
+          "findings"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+          },
+          "language": {
+            "enum": [
+              "php",
+              "python"
+            ]
+          },
+          "status": {
+            "enum": [
+              "parsed",
+              "syntax_error",
+              "unsupported_syntax",
+              "invalid_encoding",
+              "resource_limit"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2097152
+          },
+          "unknown_calls": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "observations": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sink",
+                "role",
+                "origin",
+                "span",
+                "call_span",
+                "origin_spans",
+                "reuse_of"
+              ],
+              "properties": {
+                "sink": {
+                  "enum": [
+                    "openssl_encrypt",
+                    "openssl_decrypt",
+                    "hash_hmac",
+                    "AES.new",
+                    "AESGCM",
+                    "AESGCM.encrypt"
+                  ]
+                },
+                "role": {
+                  "enum": [
+                    "key",
+                    "nonce"
+                  ]
+                },
+                "origin": {
+                  "enum": [
+                    "literal",
+                    "entropy",
+                    "unknown"
+                  ]
+                },
+                "span": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start_byte",
+                    "end_byte",
+                    "start_line",
+                    "start_column",
+                    "end_line",
+                    "end_column"
+                  ],
+                  "properties": {
+                    "start_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "end_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "start_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "start_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    }
+                  }
+                },
+                "call_span": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start_byte",
+                    "end_byte",
+                    "start_line",
+                    "start_column",
+                    "end_line",
+                    "end_column"
+                  ],
+                  "properties": {
+                    "start_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "end_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "start_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "start_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    }
+                  }
+                },
+                "origin_spans": {
+                  "type": "array",
+                  "maxItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "start_byte",
+                      "end_byte",
+                      "start_line",
+                      "start_column",
+                      "end_line",
+                      "end_column"
+                    ],
+                    "properties": {
+                      "start_byte": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2097152
+                      },
+                      "end_byte": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2097152
+                      },
+                      "start_line": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2097153
+                      },
+                      "start_column": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2097153
+                      },
+                      "end_line": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2097153
+                      },
+                      "end_column": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2097153
+                      }
+                    }
+                  }
+                },
+                "reuse_of": {
+                  "type": "array",
+                  "maxItems": 1,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  }
+                }
+              }
+            }
+          },
+          "findings": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "observation",
+                "rule_id",
+                "severity",
+                "confidence",
+                "explanation",
+                "remediation"
+              ],
+              "properties": {
+                "observation": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "rule_id": {
+                  "enum": [
+                    "hardcoded-key",
+                    "fixed-aead-nonce",
+                    "reused-aead-nonce"
+                  ]
+                },
+                "severity": {
+                  "const": "high"
+                },
+                "confidence": {
+                  "const": "medium"
+                },
+                "explanation": {
+                  "enum": [
+                    "A static string or byte literal supplies a candidate cryptographic key.",
+                    "A static string or byte literal supplies an AEAD nonce; repeated encryption can violate nonce uniqueness.",
+                    "Two recognized encryption calls in the same straight-line scope use the same observed key and nonce origins."
+                  ]
+                },
+                "remediation": {
+                  "enum": [
+                    "Load key material from an approved secret store or generate and manage it with a cryptographic RNG.",
+                    "Generate or allocate a unique nonce for each encryption under the same key, following the AEAD API requirements.",
+                    "Allocate a fresh unique nonce for every encryption under a key; review prior ciphertext exposure and key rotation."
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

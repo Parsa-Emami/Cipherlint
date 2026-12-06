@@ -242,6 +242,14 @@ impl<'a> Analysis<'a>{
   let n=&self.nodes[nonce];let value_kind=if literal(n.kind){ValueKind::Literal}else if variable(n.kind){ValueKind::Reference}else if is_call(n.kind){ValueKind::Call}else{ValueKind::Expression};
   Some(AeadUse{nonce:FlowFact{fact:Fact{api,role:Role::Nonce,value_kind,span:n.span,call_span:self.nodes[i].span},origin},key:self.known_material(key),family,reuse_of:None})
  }
+ fn invalidate_tag(&self,i:usize,env:&mut Env<'a>)->bool{
+  if self.source.language!=Language::Php||self.call_name(i).as_deref()!=Some("openssl_encrypt"){return true}
+  let Some(args)=self.call_args(i)else{env.clear();return false};
+  if let Some(&tag)=args.get(5){
+   if self.nodes[tag].kind=="variable_name"{env.remove(self.lex(tag));}else{env.clear();return false}
+  }
+  true
+ }
  fn aead_body(&self,body:usize,out:&mut Vec<AeadUse>)->Result<bool,Failure>{
   let mut env=Env::new();let mut objects:BTreeMap<&str,Origin>=BTreeMap::new();let mut prior:Vec<usize>=Vec::new();
   for i in self.named(body){check(self.deadline,self.cancel)?;
@@ -266,9 +274,10 @@ impl<'a> Analysis<'a>{
    }
    let mut origin=self.value(rhs,&env);
    let object=if self.source.language==Language::Python&&self.call_name(rhs).as_deref()==Some("AESGCM"){
-    self.exact_args(rhs).and_then(|(pos,kw)|if pos.len()<=1&&kw.keys().all(|k|*k=="key"){Self::arg(&pos,&kw,0,"key")}else{None}).map(|j|self.known_material(self.value(j,&env)))
+    self.exact_args(rhs).and_then(|(pos,kw)|if pos.len()<=1&&kw.keys().all(|k|*k=="key"){Self::arg(&pos,&kw,0,"key")}else{None}).map(|j|self.known_material(self.value(j,&env)).through())
    }else if variable(self.nodes[rhs].kind){objects.get(self.lex(rhs)).cloned()}else{None};
    if !recognized&&object.is_none()&&self.summary(rhs)==Summary::None&&!literal(self.nodes[rhs].kind)&&!variable(self.nodes[rhs].kind){env.clear();objects.clear();prior.clear();origin=Origin::unknown();}
+   if is_call(self.nodes[rhs].kind)&&!self.invalidate_tag(rhs,&mut env){objects.clear();prior.clear();}
    if let Some(left)=left{
     if env.len()>=MAX_BINDINGS&&!env.contains_key(left){return Ok(false)}
     env.insert(left,origin.through());objects.remove(left);
@@ -291,13 +300,13 @@ impl<'a> Analysis<'a>{
     let (Some(left),Some(right))=(self.field(e,"left"),self.field(e,"right"))else{env.clear();continue};
     if !variable(self.nodes[left].kind){env.clear();continue}
     let mut origin=self.value(right,&env);
-    if is_call(self.nodes[right].kind){self.mark(right,facts,&env);if self.summary(right)==Summary::None{env.clear();origin=Origin::unknown();}}
+    if is_call(self.nodes[right].kind){self.mark(right,facts,&env);if self.summary(right)==Summary::None{env.clear();origin=Origin::unknown();}else{self.invalidate_tag(right,&mut env);}}
     else if !literal(self.nodes[right].kind)&&!variable(self.nodes[right].kind){env.clear();origin=Origin::unknown();}
     if env.len()>=MAX_BINDINGS&&!env.contains_key(self.lex(left)){return Ok(false)}
     env.insert(self.lex(left),origin.through());
    }else if is_call(self.nodes[e].kind){
     self.mark(e,facts,&env);
-    if self.summary(e)==Summary::None{env.clear()}
+    if self.summary(e)==Summary::None{env.clear()}else{self.invalidate_tag(e,&mut env);}
    }else{env.clear();}
    if k=="return_statement"{break}
   }
