@@ -70,3 +70,16 @@ test('C06 exported real CLI report validates in browser with no upload',async({p
   expect(uploads).toEqual([]);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('C07 actual CLI policy outcome is locally validated and shown without claiming a scan',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile}=await import('node:fs/promises');
+ const bytes=await readFile('tests/fixtures/cipherlint/C07/violation.json');
+ const p=spawnSync('target/debug/cipherlint',['policy','--report','-'],{input:bytes,timeout:5000});expect(p.status).toBe(1);expect(p.stderr.length).toBe(0);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url());});
+ await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'policy.json',mimeType:'application/json',buffer:p.stdout});
+ await expect(page.getByTestId('policy-outcome')).toContainText('violation · exit 1');
+ await expect(page.getByRole('status')).toContainText('no scan was performed');
+ const invalid=JSON.parse(p.stdout.toString());invalid.exit_code=0;
+ await page.getByLabel('Choose JSON file').setInputFiles({name:'invalid-policy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid))});
+ await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+});

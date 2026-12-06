@@ -122,7 +122,7 @@ fn result_semantics(r:&ScanResult,b:&Budget)->Result<(),Error>{
  for d in &c.diagnostics{b.check()?;require(path_ok(&d.path))?;}
  Ok(())
 }
-pub fn validate(kind:&str,bytes:&[u8],b:&Budget)->Result<(),Error>{
+pub fn validate_value(kind:&str,bytes:&[u8],b:&Budget)->Result<Value,Error>{
  b.check()?;if bytes.len()>MAX_BYTES{return Err(Error::SizeLimit);}
  let Strict(v)=serde_json::from_slice::<Strict>(bytes).map_err(|e|{let message=e.to_string();if message.starts_with("too complex")||message.starts_with("recursion limit exceeded"){Error::SizeLimit}else{Error::InvalidJson}})?;
  bound(&v,0,&mut 0,b)?;
@@ -131,9 +131,10 @@ pub fn validate(kind:&str,bytes:&[u8],b:&Budget)->Result<(),Error>{
  let raw=match kind{"input"=>include_str!("../../../contracts/input.schema.json"),"result"=>include_str!("../../../contracts/result.schema.json"),_=>return Err(Error::InvalidContract)};
  let s:Value=serde_json::from_str(raw).map_err(|_|Error::InvalidContract)?;
  schema(&v,&s,b,&mut HashMap::new())?;
- match kind{"input"=>input_semantics(&serde_json::from_value(v).map_err(|_|Error::InvalidContract)?)?,"result"=>result_semantics(&serde_json::from_value(v).map_err(|_|Error::InvalidContract)?,b)?,_=>unreachable!()}
- b.check()
+ match kind{"input"=>input_semantics(&serde_json::from_value(v.clone()).map_err(|_|Error::InvalidContract)?)?,"result"=>result_semantics(&serde_json::from_value(v.clone()).map_err(|_|Error::InvalidContract)?,b)?,_=>unreachable!()}
+ b.check()?;Ok(v)
 }
+pub fn validate(kind:&str,bytes:&[u8],b:&Budget)->Result<(),Error>{validate_value(kind,bytes,b).map(|_|())}
 pub fn read_bounded(b:&Budget)->Result<Vec<u8>,Error>{
  b.check()?;let (tx,rx)=mpsc::sync_channel(1);
  std::thread::spawn(move||{let mut bytes=Vec::new();let r=io::stdin().take(MAX_BYTES as u64+1).read_to_end(&mut bytes).map(|_|bytes).map_err(|_|Error::Io);let _=tx.send(r);});

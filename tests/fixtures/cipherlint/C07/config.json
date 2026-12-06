@@ -1,0 +1,17 @@
+{
+  "schema_version": "1",
+  "request_id": "request-01",
+  "targets": [
+    "src/demo.py"
+  ],
+  "languages": [
+    "python"
+  ],
+  "rule_pack_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "limits": {
+    "max_file_bytes": 2097152,
+    "max_total_bytes": 104857600,
+    "max_files": 10000,
+    "deadline_ms": 120000
+  }
+}

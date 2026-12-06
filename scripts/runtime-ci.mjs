@@ -49,13 +49,13 @@ await suite('setup',()=>npmRun('ci','--ignore-scripts','--no-audit','--no-fund')
 await suite('setup-offline',()=>npmRun('run','setup','--','--skip-install','--offline'));
 await suite('rust-discovery',()=>{
  const log=run('cargo',['test','--workspace','--locked','--offline','--','--list']);
- for(const name of ['actual_grammars','cancellation_and_deadline','actual_interruption_recovery','actual_disk_full_recovery','missing_manifest_preserves_accepted_bytes'])assert(log.includes(name+': test'),'Missing Rust test: '+name);
+ for(const name of ['actual_grammars','cancellation_and_deadline','actual_interruption_recovery','actual_disk_full_recovery','missing_manifest_preserves_accepted_bytes','policy_pass_and_violation_distinct','scan_valid_config_never_claims_success','cancel_and_stalled_input_are_bounded','invalid_utf8_args_and_symlink_root_fail_closed','explicit_writer_unlock_with_retained_descriptor'])assert(log.includes(name+': test'),'Missing Rust test: '+name);
  return log;
 });
 await suite('rust',()=>{
  const log=run('cargo',['test','--workspace','--locked','--offline']);
  const counts=[...log.matchAll(/test result: ok\. (\d+) passed; 0 failed; 0 ignored/g)].map(m=>+m[1]);
- assert(counts.reduce((a,b)=>a+b,0)>=14&&counts.filter(n=>n>0).length>=3,'Missing Rust suites');
+ assert(counts.reduce((a,b)=>a+b,0)>=23&&counts.filter(n=>n>0).length>=4,'Missing Rust suites');
  return log;
 });
 await suite('runtime-lifecycle',()=>tap(['tests/web/local-launch.test.mjs'],9));
@@ -65,7 +65,7 @@ await suite('contracts',async()=>{
 });
 await suite('storage',()=>tap(['tests/contracts/storage.test.mjs'],2));
 await suite('runtime-integration',async()=>{
- const files=await collect('tests/runtime');assert(files.includes('tests/runtime/runtime-ci.test.mjs'),'Required runtime integration absent');return tap(files,7);
+ const files=await collect('tests/runtime');assert(files.includes('tests/runtime/runtime-ci.test.mjs')&&files.includes('tests/runtime/cli-contract.test.mjs'),'Required runtime integration absent');return tap(files,9);
 });
 await suite('enospc',()=>{
  const log=run('cargo',['test','-p','cipherlint-core','--locked','--offline','--test','portable','actual_disk_full_recovery','--','--exact','--nocapture']);
@@ -73,10 +73,10 @@ await suite('enospc',()=>{
 });
 await suite('browser',()=>{
  const log=npmRun('run','test:browser');
- assert(/(?:^|\n)\s*[5-9]\d* passed \(/.test(log)||/(?:^|\n)\s*\d{2,} passed \(/.test(log),'Missing browser domain tests');return log;
+ assert(/(?:^|\n)\s*[6-9]\d* passed \(/.test(log)||/(?:^|\n)\s*\d{2,} passed \(/.test(log),'Missing browser domain tests');return log;
 });
 const fixtures=new Map();
-for(const phase of ['C01','C02','C03','C04','C05','C06']){
+for(const phase of ['C01','C02','C03','C04','C05','C06','C07']){
  const dir='tests/fixtures/cipherlint/'+phase;
  for(const name of (await readdir(resolve(root,dir))).sort())fixtures.set(dir+'/'+name,await readFile(resolve(root,dir,name)));
 }

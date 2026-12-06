@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "34caf97067cd63215459599e0e0d3121c9f7e963",
+  "reviewed_commit": "767203568b85a36fe31d4a5ca93e67c4221b10ed",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -20,10 +20,13 @@
     "mandatory cumulative review gates",
     "independent pinned clean-checkout engine CI",
     "mandatory actual engine test collection and source-bound evidence",
-    "real provider/storage/browser integration and ephemeral signed evidence validation"
+    "real provider/storage/browser integration and ephemeral signed evidence validation",
+    "versioned scan configuration CLI preflight",
+    "typed policy evaluation and explicit exit codes 0–4",
+    "bounded process input and local browser policy outcome validation"
   ],
-  "engine": "local Rust runtime, typed contracts, recoverable storage and independent runtime-engine CI verified; scanner pending",
-  "next_task": "C07",
+  "engine": "local Rust runtime, typed contracts, recoverable storage, independent CI and scan CLI config/policy evaluation verified; scanner pending",
+  "next_task": "C08",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

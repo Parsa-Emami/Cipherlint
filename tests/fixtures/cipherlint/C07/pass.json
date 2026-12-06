@@ -1,0 +1,17 @@
+{
+  "schema_version": "1",
+  "scan_id": "scan-01",
+  "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "rule_pack_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "engine_version": "0.1.0",
+  "status": "complete",
+  "findings": [],
+  "coverage": {
+    "complete": true,
+    "files_discovered": 1,
+    "files_analyzed": 1,
+    "files_skipped": 0,
+    "files_failed": 0,
+    "diagnostics": []
+  }
+}

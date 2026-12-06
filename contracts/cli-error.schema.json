@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parsa:cipherlint:cli-error:1",
+  "title": "CipherLint cli-error v1 (pre-release)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "code",
+    "exit_code",
+    "scan_performed"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "kind": {
+      "const": "cli-error"
+    },
+    "status": {
+      "const": "error"
+    },
+    "code": {
+      "enum": [
+        "invalid_arguments",
+        "invalid_json",
+        "invalid_contract",
+        "unsupported_version",
+        "size_limit",
+        "deadline_exceeded",
+        "cancelled",
+        "io_error",
+        "missing_prerequisite",
+        "provider_unavailable",
+        "scanner_unavailable"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        2,
+        3,
+        4
+      ]
+    },
+    "scan_performed": {
+      "const": false
+    }
+  }
+}
