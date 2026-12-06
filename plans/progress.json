@@ -69,10 +69,10 @@
     },
     {
       "id": "C08",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Descriptor-relative deterministic read-only source inventory candidate; CI pending."
     },
     {
       "id": "C09",

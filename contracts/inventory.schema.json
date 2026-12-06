@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parsa:cipherlint:inventory:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "exit_code",
+    "scan_performed",
+    "files",
+    "file_count",
+    "total_bytes",
+    "ignored_entries",
+    "unsupported_entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "kind": {
+      "const": "source-inventory"
+    },
+    "status": {
+      "const": "discovered"
+    },
+    "exit_code": {
+      "const": 0
+    },
+    "scan_performed": {
+      "const": false
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 10000,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+      }
+    },
+    "file_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "total_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 104857600
+    },
+    "ignored_entries": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "unsupported_entries": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    }
+  }
+}

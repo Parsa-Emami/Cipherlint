@@ -34,7 +34,13 @@
         "io_error",
         "missing_prerequisite",
         "provider_unavailable",
-        "scanner_unavailable"
+        "scanner_unavailable",
+        "unsafe_source_path",
+        "permission_denied",
+        "source_changed",
+        "file_limit",
+        "file_size_limit",
+        "total_size_limit"
       ]
     },
     "exit_code": {

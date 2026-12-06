@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import input from '../../../../contracts/input.schema.json' with {type:'json'};
 import result from '../../../../contracts/result.schema.json' with {type:'json'};
+import inventory from '../../../../contracts/inventory.schema.json' with {type:'json'};
 import cliError from '../../../../contracts/cli-error.schema.json' with {type:'json'};
 import policy from '../../../../contracts/policy.schema.json' with {type:'json'};
 const patterns=new Map();
@@ -51,7 +52,8 @@ export function validateDomainContract(kind,text){
  const ids=new Set();for(const f of v.findings){req(!ids.has(f.finding_id)&&pathOk(f.path)&&(f.start.line<f.end.line||f.start.line===f.end.line&&f.start.column<=f.end.column));ids.add(f.finding_id);}
  req(c.diagnostics.every(d=>pathOk(d.path)));
  }else if(kind==='policy'){shape(v,policy);req(v.matched_findings<=v.finding_count);if(v.report_status!=='complete')req(v.status==='incomplete'&&v.exit_code===3);else if(v.matched_findings>0)req(v.status==='violation'&&v.exit_code===1);else req(v.status==='pass'&&v.exit_code===0);if(v.report_status==='failed'||v.report_status==='unverified')req(v.finding_count===0);}
- else if(kind==='cli-error'){shape(v,cliError);const expected=['cancelled','deadline_exceeded'].includes(v.code)?4:['io_error','missing_prerequisite','provider_unavailable','scanner_unavailable'].includes(v.code)?3:2;req(v.exit_code===expected);}
+ else if(kind==='inventory'){shape(v,inventory);req(v.files.length===v.file_count&&v.files.every((p,i)=>pathOk(p)&&p.split('/').length<=32&&/\.(py|php)$/.test(p)&&(i===0||v.files[i-1]<p))&&(v.file_count!==0||v.total_bytes===0));}
+ else if(kind==='cli-error'){shape(v,cliError);const expected=['cancelled','deadline_exceeded'].includes(v.code)?4:['io_error','missing_prerequisite','provider_unavailable','scanner_unavailable','unsafe_source_path','permission_denied','source_changed','file_limit','file_size_limit','total_size_limit'].includes(v.code)?3:2;req(v.exit_code===expected);}
  else fail('invalid_contract');
  return {schema_version:'1',status:'valid',kind};
 }
