@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: Apache-2.0
+//! C03 runtime only. No source input, scan admission or security result exists.
+use std::io::{self, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
+use std::thread;
+use std::time::{Duration, Instant};
+use tree_sitter::{Language, Parser};
+
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+fn health() -> String {
+    format!(r#"{{"protocolVersion":1,"status":"ready","engineVersion":"{}","runtimeReady":true,"scannerReady":false,"grammars":["php","python"]}}"#, VERSION)
+}
+fn parser_check(language: Language, source: &str) -> Result<(), String> {
+    let mut parser = Parser::new();
+    parser.set_language(&language).map_err(|_| "grammar ABI unavailable".to_string())?;
+    let tree = parser.parse(source, None).ok_or("grammar probe failed")?;
+    if tree.root_node().has_error() { return Err("grammar probe invalid".into()); }
+    Ok(())
+}
+fn verify_providers() -> Result<(), String> {
+    parser_check(tree_sitter_php::LANGUAGE_PHP.into(), "<?php function f() { return 1; }")?;
+    parser_check(tree_sitter_python::LANGUAGE.into(), "def f():\n    return 1\n")?;
+    Ok(())
+}
+fn token_valid(token: &str) -> bool {
+    token.len() == 64 && token.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+fn authorized(line: &[u8], token: &str) -> bool {
+    let expected = format!("HEALTH {token}\n");
+    if line.len() != expected.len() { return false; }
+    line.iter().zip(expected.bytes()).fold(0u8, |acc, (a,b)| acc | (*a ^ b)) == 0
+}
+fn handle(mut stream: TcpStream, token: &str) -> io::Result<()> {
+    stream.set_read_timeout(Some(Duration::from_millis(100)))?;
+    stream.set_write_timeout(Some(Duration::from_millis(300)))?;
+    let deadline = Instant::now() + Duration::from_millis(500);
+    let mut input = Vec::with_capacity(72);
+    while input.len() < 80 && Instant::now() < deadline {
+        let mut byte = [0];
+        match stream.read(&mut byte) {
+            Ok(0) => return Ok(()),
+            Ok(_) => { input.push(byte[0]); if byte[0] == b'\n' { break; } }
+            Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut | io::ErrorKind::Interrupted) => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    if authorized(&input, token) { writeln!(stream, "{}", health())?; }
+    Ok(())
+}
+fn serve() -> Result<(), String> {
+    let token = std::env::var("CIPHERLINT_RUNTIME_TOKEN").map_err(|_| "missing runtime credential")?;
+    if !token_valid(&token) { return Err("invalid runtime credential".into()); }
+    verify_providers()?;
+    let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(|e| format!("engine bind failed: {e}"))?;
+    listener.set_nonblocking(true).map_err(|e| e.to_string())?;
+    let stop = Arc::new(AtomicBool::new(false));
+    let signal = Arc::clone(&stop);
+    // The supervisor owns stdin. EOF also ends the engine if its parent dies.
+    thread::spawn(move || { let mut input = [0]; let _ = io::stdin().read(&mut input); signal.store(true, Ordering::Release); });
+    println!("ENGINE_PORT={}", listener.local_addr().map_err(|e| e.to_string())?.port());
+    io::stdout().flush().map_err(|e| e.to_string())?;
+    while !stop.load(Ordering::Acquire) {
+        match listener.accept() {
+            Ok((stream, _)) => { let _ = handle(stream, &token); }
+            Err(e) if e.kind() == io::ErrorKind::WouldBlock => thread::sleep(Duration::from_millis(10)),
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(format!("engine accept failed: {e}")),
+        }
+    }
+    Ok(())
+}
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let result = match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
+        ["--version"] => { println!("cipherlint {VERSION}"); Ok(()) }
+        ["--help"] => { println!("CipherLint {VERSION}\nUsage: cipherlint --version | --help | serve\nserve is supervised local health only; scan is not available."); Ok(()) }
+        ["serve"] => serve(),
+        _ => Err("unsupported command; use --help (scanner not implemented)".into()),
+    };
+    if let Err(error) = result { eprintln!("CipherLint: {error}"); std::process::exit(2); }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test] fn actual_grammars() { verify_providers().unwrap(); }
+    #[test] fn credential_boundary() {
+        let token = "a".repeat(64);
+        assert!(token_valid(&token));
+        assert!(!token_valid("bad"));
+        assert!(authorized(format!("HEALTH {token}\n").as_bytes(), &token));
+        assert!(!authorized(format!("SCAN {token}\n").as_bytes(), &token));
+        assert!(!authorized(format!("HEALTH {}\n", "b".repeat(64)).as_bytes(), &token));
+    }
+    #[test] fn readiness_is_not_scanner_readiness() {
+        assert!(health().contains(r#""scannerReady":false"#));
+        assert!(health().contains(r#""runtimeReady":true"#));
+    }
+}

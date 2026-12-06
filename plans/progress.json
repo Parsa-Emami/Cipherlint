@@ -27,7 +27,7 @@
       "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": "Web foundation implemented in W01-W05. Remaining domain/runtime acceptance and earlier prerequisite evidence still pending."
+      "notes": "C03 candidate includes real Rust runtime and supervisor; acceptance CI pending."
     },
     {
       "id": "C04",

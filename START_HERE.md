@@ -1,6 +1,6 @@
 # Continue CipherLint
 
-Current: web foundation; full domain workflow pending.
+Current: local runtime foundation candidate; full scanner workflow pending.
 
 ```sh
 npm run setup

@@ -23,7 +23,10 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run validate:plan
-      - run: npm run build
+      - run: rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
+      - run: npm run setup -- --skip-install
+      - run: cargo test --workspace --locked
+      - run: npm run doctor
       - run: npm test
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:browser

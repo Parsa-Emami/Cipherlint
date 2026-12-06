@@ -1,0 +1,9 @@
+# C03 local runtime
+
+Supported host: Linux x86_64, Node 24.19+ within 24, Git, Rustup with Rust 1.99.1 and a C compiler/linker. Install prerequisites explicitly. Run `npm run setup` then `npm start` (optional `-- --port 4306`). Use `npm run setup -- --offline` only after locked dependencies are cached. The setup marker is removed before work and published only after the Rust build, web build and version probe succeed. `npm run doctor` verifies preparation; `npm run start:web` retains standalone web-only mode.
+
+Supervisor starts the actual Rust executable using an ephemeral 127.0.0.1 port and a random per-process credential. The private protocol accepts only authenticated HEALTH requests, with bounded bytes/time; no source input or scan route. Rust checks both linked grammar ABIs before announcing readiness. The web process exposes only validated same-origin runtime health and preserves Host, CSP, method and file containment checks. Public config cannot enable scan admission. Runtime health is not scanner readiness. Browser polls health and explicitly reports unavailable or ready runtime without security results.
+
+SIGINT/SIGTERM closes web sockets and ends child stdin; Rust closes its listener and exits. Parent death closes the pipe. An unexpected child exit or web bind failure stops the supervisor nonzero; a bounded forced-kill fallback is explicit. Restart with the same command after fixing the cause; no durable scan state exists yet. C04 defines typed domain contracts; C05 implements durable recovery.
+
+Checks: `cargo test --workspace --locked`, `npm run test:engine`, `npm run test:browser`, `npm run test:clone`, `npm run validate:plan`. Fixtures in tests/fixtures/cipherlint/C03 are repository-authored Apache-2.0, never executable user source. The existing C02 probe and its locks remain unchanged. Root Cargo.lock uses exactly the same resolved external packages; only the local package identity differs.

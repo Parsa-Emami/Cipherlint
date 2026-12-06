@@ -27,3 +27,15 @@ test('configuration failure blocks workspace startup', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Workspace unavailable' })).toBeVisible();
   await expect(page.getByLabel('Choose JSON file')).toHaveCount(0);
 });
+
+test('C03 browser observes real local runtime without claiming scanner readiness', async ({page}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('engine-health')).toContainText('Local Rust runtime ready.');
+  await expect(page.getByTestId('engine-health')).toContainText('Scanner not available');
+  const response = await page.request.get('/api/v1/engine/health');
+  expect(response.ok()).toBe(true);
+  expect(await response.json()).toMatchObject({protocolVersion:1,runtimeReady:true,scannerReady:false,grammars:['php','python']});
+  await page.route('**/api/v1/engine/health', route => route.fulfill({status:503,contentType:'application/json',body:'{"error":"engine_unavailable"}'}));
+  await page.reload();
+  await expect(page.getByTestId('engine-health')).toContainText('Local runtime unavailable');
+});

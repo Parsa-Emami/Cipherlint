@@ -8,7 +8,7 @@
     "roadmap browser",
     "local bounded JSON structure preview"
   ],
-  "engine": "not implemented",
+  "engine": "local runtime candidate; scanner not implemented",
   "next_task": "C03",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "provenance": "repository-authored synthetic metadata; never executed",
+  "positive": {
+    "status": "unverified",
+    "reason": "C03 provides runtime health only; no scan admission",
+    "findings": null
+  },
+  "negative": {
+    "route": "/api/v1/scan",
+    "expected_http_status": 503,
+    "expected_error": "engine_not_integrated",
+    "source_executed": false
+  },
+  "note": "Typed scan contracts are C04. No security results or completeness claims."
+}

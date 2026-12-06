@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,35 +43,30 @@ try {
   if (!process.env.npm_execpath) throw new Error('Invoke through npm run test:clone.');
   run(process.execPath, [process.env.npm_execpath, 'run', 'setup'], checkout);
 
-  const launch = `
-    import { createWebServer } from './scripts/serve-web.mjs';
-    import fs from 'node:fs';
-    const config = JSON.parse(fs.readFileSync('ops/web/runtime-config.json'));
-    const instance = createWebServer({ root: 'dist/web', config, projectId: config.projectId });
-    instance.listen(0, '127.0.0.1', () => console.log(instance.address().port));
-  `;
-  server = spawn(process.execPath, ['--input-type=module', '-e', launch], {
-    cwd: checkout, stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  const port = await new Promise((accept, reject) => {
-    const timer = setTimeout(() => reject(new Error('Startup deadline')), 10000);
-    server.once('error', error => { clearTimeout(timer); reject(error); });
-    server.once('exit', () => { clearTimeout(timer); reject(new Error('Server exited')); });
-    server.stdout.once('data', data => { clearTimeout(timer); accept(Number(data.toString().trim())); });
+  const reservation=createServer(); await new Promise((ok,reject)=>{reservation.once('error',reject);reservation.listen(0,'127.0.0.1',ok);});
+  const port=reservation.address().port;await new Promise(ok=>reservation.close(ok));
+  server=spawn(process.execPath,['scripts/start-local.mjs','--port',String(port)],{cwd:checkout,stdio:['ignore','pipe','pipe']});
+  server.stderr.on('data',chunk=>process.stderr.write(chunk));
+  await new Promise((ok,reject)=>{
+    const timer=setTimeout(()=>reject(Error('Startup deadline')),15000);
+    let data='';
+    server.once('error',e=>{clearTimeout(timer);reject(e);});
+    server.once('exit',()=>{clearTimeout(timer);reject(Error('Server exited'));});
+    server.stdout.on('data',chunk=>{data+=chunk.toString();if(data.includes('\n')){clearTimeout(timer);try{const state=JSON.parse(data.trim());if(state.port!==port||state.runtimeReady!==true)throw Error('Invalid launch');ok();}catch(e){reject(e);}}});
   });
   const base = 'http://127.0.0.1:' + port;
   const health = await fetch(base + '/readyz');
   const state = await health.json();
-  if (!health.ok || state.engineReady !== false || (await fetch(base + '/api/v1/unimplemented')).status !== 503) {
+  if (!health.ok || state.runtimeReady !== true || state.engineReady !== false || (await (await fetch(base + '/api/v1/engine/health')).json()).scannerReady !== false || (await fetch(base + '/api/v1/unimplemented')).status !== 503) {
     throw new Error('Incorrect readiness boundary');
   }
   if (!(await fetch(base)).ok) throw new Error('Workspace unavailable');
   console.log(JSON.stringify({
     passed: true, stagedTree: tree,
-    proof: 'real git clone -> npm run setup -> web startup', coreReady: false,
+    proof: 'real git clone -> npm run setup -> supervised runtime and web startup', coreReady: false,
   }));
 } finally {
-  if (server && server.exitCode === null && server.pid) {
+  if (server && server.exitCode === null && server.signalCode === null && server.pid) {
     server.kill('SIGTERM');
     await new Promise(accept => server.once('exit', accept));
   }

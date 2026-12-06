@@ -1,87 +1,16 @@
 {
   "project": "CipherLint",
   "date": "2026-12-06",
-  "base_commit": "3704af6c29334646a3cfb746f723b3f810218c49",
+  "base_commit": "38b098b19d3d70f6a53c7caf50ad2b1be64773ca",
   "core_tasks_verified": [
     "C01",
     "C02"
   ],
   "current_core_ready": false,
   "next_task": "C03",
-  "blockers": [],
-  "protected_paths_changed": [],
-  "tested_source_identity": "sha256:ec8aebf69f1e81c9e60dc0f0da3038a2ec2eb55d5c072f8b4825b6cda3020afa",
-  "commands": [
-    {
-      "command": "node scripts/verify-resources.mjs",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
-    },
-    {
-      "command": "python3 scripts/resolve-resources.py",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
-    },
-    {
-      "command": "node --test tests/resources/resource-contract.test.mjs",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
-    },
-    {
-      "command": "node \"$C02_NPM_CLI\" ci --ignore-scripts --no-audit --no-fund",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
-    },
-    {
-      "command": "npm run validate:plan",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
-    },
-    {
-      "command": "node scripts/verify-reference.mjs",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649393"
-    },
-    {
-      "command": "npm run build",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649351"
-    },
-    {
-      "command": "npm test",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649351"
-    },
-    {
-      "command": "npm run test:browser",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649351"
-    },
-    {
-      "command": "npm run test:clone",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649351"
-    },
-    {
-      "command": "npm run package:web",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649351"
-    },
-    {
-      "command": "python3 scripts/verify_ci_source.py",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649338"
-    },
-    {
-      "command": "python3 scripts/validate_repo.py",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649338"
-    },
-    {
-      "command": "python3 scripts/plan.py validate",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47621649358"
-    }
+  "blockers": [
+    "Observe full C03 candidate CI and record exact evidence"
   ],
-  "continuation": "C03 may implement actual local Rust engine runtime and smoke tests using C02 exact resource locks. No scanner behavior is yet certified."
+  "protected_paths_changed": [],
+  "continuation": "Verify real Rust runtime, lifecycle, browser and clean clone; C04 depends on verified C03."
 }

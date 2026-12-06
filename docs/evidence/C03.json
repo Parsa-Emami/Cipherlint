@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C03",
+  "passed": false,
+  "planning_template": false,
+  "scope": "Local runtime candidate; CI pending; scanner not implemented",
+  "source_identity": null,
+  "commands": [],
+  "results": {
+    "status": "pending",
+    "scannerReady": false
+  }
+}
