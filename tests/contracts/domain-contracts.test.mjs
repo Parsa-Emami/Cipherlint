@@ -60,5 +60,5 @@ test('C04 non-integral numbers, escaped duplicate keys and terminal line breaks 
 test('C04 large valid bounded metadata and structural complexity limits',()=>{
  const v=structuredClone(input);v.targets=Array.from({length:10000},(_,i)=>'src/f'+i+'.py');both('input',JSON.stringify(v));
  const deeply='{"schema_version":"1","extra":'+ '['.repeat(40)+'0'+']'.repeat(40)+'}';both('input',deeply,'size_limit');
- const tooMany='{"schema_version":"1","extra":['+Array(20001).fill('0').join(',')+']}';const r=actual('input',tooMany);assert.equal(r.exit,2);assert.throws(()=>validateDomainContract('input',tooMany),e=>e.code==='size_limit');
+ const tooMany='{"schema_version":"1","extra":['+Array(20001).fill('0').join(',')+']}';both('input',tooMany,'size_limit');
 });

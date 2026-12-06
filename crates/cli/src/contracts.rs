@@ -68,7 +68,7 @@ impl<'de> Deserialize<'de> for Strict {
    fn visit_string<E:de::Error>(self,v:String)->Result<Strict,E>{Ok(Strict(Value::String(v)))}
    fn visit_unit<E:de::Error>(self)->Result<Strict,E>{Ok(Strict(Value::Null))}
    fn visit_seq<A:SeqAccess<'de>>(self,mut a:A)->Result<Strict,A::Error>{let mut v=Vec::new();while let Some(Strict(x))=a.next_element()?{if v.len()>=MAX_NODES{return Err(de::Error::custom("too complex"));}v.push(x);}Ok(Strict(Value::Array(v)))}
-   fn visit_map<A:MapAccess<'de>>(self,mut a:A)->Result<Strict,A::Error>{let mut m=Map::new();while let Some((k,Strict(v)))=a.next_entry::<String,Strict>()?{if m.len()>=MAX_NODES||m.contains_key(&k){return Err(de::Error::custom("duplicate key or too complex"));}m.insert(k,v);}Ok(Strict(Value::Object(m)))}
+   fn visit_map<A:MapAccess<'de>>(self,mut a:A)->Result<Strict,A::Error>{let mut m=Map::new();while let Some((k,Strict(v)))=a.next_entry::<String,Strict>()?{if m.len()>=MAX_NODES{return Err(de::Error::custom("too complex"));}if m.contains_key(&k){return Err(de::Error::custom("duplicate key"));}m.insert(k,v);}Ok(Strict(Value::Object(m)))}
   }
   d.deserialize_any(V)
  }
@@ -124,7 +124,7 @@ fn result_semantics(r:&ScanResult,b:&Budget)->Result<(),Error>{
 }
 pub fn validate(kind:&str,bytes:&[u8],b:&Budget)->Result<(),Error>{
  b.check()?;if bytes.len()>MAX_BYTES{return Err(Error::SizeLimit);}
- let Strict(v)=serde_json::from_slice::<Strict>(bytes).map_err(|_|Error::InvalidJson)?;
+ let Strict(v)=serde_json::from_slice::<Strict>(bytes).map_err(|e|{let message=e.to_string();if message.starts_with("too complex")||message.starts_with("recursion limit exceeded"){Error::SizeLimit}else{Error::InvalidJson}})?;
  bound(&v,0,&mut 0,b)?;
  if v.get("schema_version").is_none(){return Err(Error::InvalidContract);}
  if v["schema_version"]!="1"{return Err(Error::UnsupportedVersion);}
