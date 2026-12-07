@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "735e38391121f5e4029b1a2d3bd11846f03d492a",
-  "tested_commit": "45e48ea7538415fdd958331c75e5bcea36e8393c",
-  "tested_tree": "cc29bf64eacb8a591d6360b87bb049e903537551",
-  "tested_source_identity": "sha256:2d63fcb9d6c120e1894911ecd77c8d817fbe4cb113fe66deb5710d5506b16033",
+  "base_commit": "ddb76e4c80b37fc11df379b5386efc0aba05213d",
+  "tested_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
+  "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
+  "tested_source_identity": "sha256:a9863655feece54f1cf1917ff3c1829a38d30571404b8a489b415e12e92321aa",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -37,43 +37,90 @@
     "C30",
     "C31",
     "C32",
-    "C33"
+    "C33",
+    "C34"
   ],
   "current_core_ready": true,
-  "next_task": "C34",
+  "next_task": "C35",
   "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
       "command": "npm run validate:plan",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495875"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47789047196"
     },
     {
-      "command": "cargo test --workspace --locked --offline; runtime lifecycle and integration; isolated provider failure browser; evidence replacement",
+      "command": "cargo test --workspace --locked --offline; real runtime, provider and storage integration; actual ENOSPC; browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495853"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47789047268"
     },
     {
-      "command": "npm run test:browser (32 tests, actual 360 and 1440 viewport keyboard/table and N-1 compatibility)",
+      "command": "npm test; npm run test:browser (33 passed); npm run test:clone; npm run package:web",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495849"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47789047102"
     },
     {
-      "command": "npm run test:clone; npm run package:web",
+      "command": "Full reproducible package and installed scanner/viewer",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495849"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47789047250"
     },
     {
-      "command": "full package reproducibility and relocated viewer acceptance",
+      "command": "Native package acceptance",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495691"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47789047197"
     },
     {
-      "command": "native package clean install and constrained performance",
+      "command": "Pinned binary CI",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495814"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47789047127"
+    },
+    {
+      "command": "Contract validation",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47789047263"
+    },
+    {
+      "command": "Pinned resource verification",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47789047118"
     }
   ],
-  "continuation": "C34 documentation and supported release/operator guidance; preserve actual C33 scoped viewport/keyboard and N-1 evidence. C35 mandatory cumulative review and signed release recovery; C40 publication remains pending."
+  "continuation": "C34 acceptance evidence recorded; final CI required before merge. C35 must use verified C34 and complete signed release and cumulative review. C34 private reporting enabled confirmed by owner screenshot; independent reporter account exercise remains untested.",
+  "c34_observed_ci": {
+    "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
+    "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
+    "pr_head": "fd1e8806bfbb4fe0c58d5930ed916fdf430abe6e",
+    "workflow_runs": [
+      47789047268,
+      47789047196,
+      47789047263,
+      47789047118,
+      47789047127,
+      47789047250,
+      47789047102,
+      47789047197
+    ],
+    "web_job": 146526417619,
+    "browser_tests_passed": 33,
+    "guide_sha256": "fb8fee3e30473b8f960ac1497d8fb18d46947ede65c1f6c7469e5b040d00aeeb",
+    "report_sha256": "9b35b6437d1309e3cc6b31458b399f9e08ef191e7e0c722cb6c7825ab3b914e0",
+    "scan_exits": {
+      "unsafe": 1,
+      "safe": 0,
+      "invalid": 3,
+      "cancel": 4
+    },
+    "restored": true,
+    "no_source_execution": true,
+    "private_reporting_confirmed": true,
+    "private_reporting_evidence": {
+      "enabled": true,
+      "source": "Repository owner supplied screenshot, 2026-12-07, Parsa-Emami/Cipherlint > Settings > Advanced Security > Private vulnerability reporting; Disable button shown.",
+      "route": "https://github.com/Parsa-Emami/Cipherlint/security/advisories/new",
+      "reporter_account_tested": false,
+      "api_verified": false,
+      "test_report_submitted": false
+    }
+  }
 }

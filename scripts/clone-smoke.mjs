@@ -43,6 +43,9 @@ try {
   if (!process.env.npm_execpath) throw new Error('Invoke through npm run test:clone.');
   run(process.execPath, [process.env.npm_execpath, 'run', 'setup'], checkout);
 
+  const guideLog=run(process.execPath,['tests/release/guide-walkthrough.mjs'],checkout);
+  if(!guideLog.includes('C34_GUIDE_WALKTHROUGH_PASS '))throw Error('Missing actual documented walkthrough');
+  console.log(guideLog);
   let port=0;
   server=spawn(process.execPath,['scripts/start-local.mjs','--port',String(port)],{cwd:checkout,stdio:['ignore','pipe','pipe']});
   server.stderr.on('data',chunk=>process.stderr.write(chunk));
