@@ -330,10 +330,12 @@
     },
     {
       "id": "C37",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Observed C36 warm npm drift corrected in CI; bounded startup parser and targeted regressions; repeat actual C30/C33/C35/C36 acceptance. C36 final merge and C37 CI/evidence pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C37.json"
+      ],
+      "source_identity": "sha256:9be2d488f4f4deb919682fe57afd7e53aa44b55af2b4b4d7418791f1d669e097",
+      "notes": "Contract-specific affected regressions passed, pinned both clones, actual startup and provider/storage/rollback acceptance. 8/9 workflows successful at evidence capture; final nine-workflow merge gate pending."
     },
     {
       "id": "C38",
