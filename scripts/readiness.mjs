@@ -7,13 +7,13 @@ import {binary as defaultBinary,validateEngineHealth} from './engine-runtime.mjs
 const exec=promisify(execFile);
 const env={PATH:'/usr/bin:/bin',LANG:'C.UTF-8',LC_ALL:'C.UTF-8'};
 const run=async(binary,args)=>{
- try{return {code:0,stdout:(await exec(binary,args,{env,timeout:1800,maxBuffer:4096,encoding:'utf8'})).stdout}}
+ try{return {code:0,stdout:(await exec(binary,args,{env,timeout:1800,killSignal:'SIGKILL',maxBuffer:4096,encoding:'utf8'})).stdout}}
  catch(e){return {code:Number.isInteger(e.code)?e.code:null,stdout:typeof e.stdout==='string'?e.stdout:''}}
 };
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===keys.split(',').sort().join(',');
 const item=(id,status,code)=>({id,status,code});
 const errorCodes=new Set(['unauthorized','writer_busy','corrupt_store','storage_limit','disk_full','io_error','provider_unavailable','commit_uncertain']);
-async function webCheck(root){
+export async function webCheck(root){
  try{const index=await realpath(resolve(root,'index.html')),r=relative(resolve(root),index);if(r==='..'||r.startsWith('../')||isAbsolute(r)||!(await stat(index)).isFile())throw Error();return item('web','ready','ok')}
  catch{return item('web','not_ready','web_missing')}
 }
@@ -44,5 +44,5 @@ export async function diagnostics({root,engineHealth,storeRoot,binary=defaultBin
 // No operator paths, tokens, report bytes or subprocess stderr leave this module.
 export function createDiagnostics(options){
  let active=null,last=null,at=0;
- return async()=>{if(last&&Date.now()-at<1000)return last;if(!active)active=diagnostics(options).then(v=>{last=v;at=Date.now();return v}).finally(()=>{active=null});return active};
+ return async()=>{if(last&&performance.now()-at<1000)return last;if(!active)active=diagnostics(options).then(v=>{last=v;at=performance.now();return v}).finally(()=>{active=null});return active};
 }

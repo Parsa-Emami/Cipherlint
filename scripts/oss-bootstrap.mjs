@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFile, access, mkdir, rm, writeFile, rename } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
-import { binary, marker, requireSetup, binaryDigest } from './engine-runtime.mjs';
+import { binary, marker, requireSetup, binaryDigest, launchEngine } from './engine-runtime.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 export const supportedNode=version=>{const [major,minor]=version.replace(/^v/,'').split('.').map(Number);return major===24&&minor>=19;};
 export function setup(args=[],run=spawnSync,version=process.version){
@@ -22,9 +22,16 @@ export function setup(args=[],run=spawnSync,version=process.version){
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   try{
     if(process.argv[2]==='doctor'){
-      let prepared=false;try{await requireSetup();prepared=spawnSync(binary,['--version'],{cwd:root,encoding:'utf8'}).stdout?.trim()==='cipherlint 0.1.0';}catch{}
-      console.log(JSON.stringify({nodeSupported:supportedNode(process.version),runtimePrepared:prepared,scannerReady:false,start:'npm start',next:'npm run plan -- next'},null,2));
-      if(!prepared||!supportedNode(process.version))process.exitCode=1;
+      const args=process.argv.slice(3);
+      if(args.length!==0&&(args.length!==2||args[0]!=='--store'||!args[1].startsWith('/')||resolve(args[1])!==args[1]))throw Error('Usage: npm run doctor -- [--store ABSOLUTE_ROOT]');
+      let prepared=false;try{await requireSetup();prepared=spawnSync(binary,['--version'],{cwd:root,encoding:'utf8',timeout:1800,maxBuffer:4096,env:{PATH:'/usr/bin:/bin'}}).stdout?.trim()==='cipherlint 0.1.0';}catch{}
+      let diagnostic=null,engine=null;
+      try{
+        if(prepared&&supportedNode(process.version)){const {diagnostics}=await import('./readiness.mjs');engine=launchEngine();diagnostic=await diagnostics({root:resolve(root,'dist/web'),engineHealth:()=>engine.health(),storeRoot:args[1]});}
+      }catch{}finally{if(engine)await engine.stop();}
+      const ready=diagnostic?.checks.every(c=>c.status==='ready'||(c.id==='storage'&&!args[1]&&c.status==='not_configured'))===true;
+      console.log(JSON.stringify({nodeSupported:supportedNode(process.version),runtimePrepared:prepared,scannerReady:false,status:ready?'ready':'not_ready',code:!prepared?'setup_incomplete':!supportedNode(process.version)?'unsupported_node':ready?'ok':'diagnostics_failed',diagnostics:diagnostic,start:'npm start',next:'npm run plan -- next'},null,2));
+      if(!ready)process.exitCode=1;
     }else{
       const args=process.argv.slice(3);
       if(!args.includes('--check'))await rm(marker,{force:true});

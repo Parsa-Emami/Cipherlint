@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "checks": [
+    "web",
+    "engine",
+    "providers",
+    "storage",
+    "resources"
+  ],
+  "unconfigured": "storage_not_configured",
+  "provider_failure": "provider_unavailable",
+  "corrupt": "corrupt_store",
+  "staged": "commit_uncertain",
+  "scanner_ready": false
+}

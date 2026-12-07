@@ -1,0 +1,1 @@
+Apache-2.0 synthetic diagnostics fixtures. Sentinel values are not real credentials; never emit them through diagnostics. Reuse C05 report fixture for authoritative storage tests. Readiness is not a scanner result or authorization.

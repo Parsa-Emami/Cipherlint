@@ -10,6 +10,7 @@ import Quality, {type QualityReport} from './pages/Quality';
 import {validateQualityReport} from './lib/quality-report.mjs';
 import Performance, {type PerformanceReport} from './pages/Performance';
 import {validatePerformanceReport} from './lib/performance-report.mjs';
+import Readiness from './pages/Readiness';
 import './styles.css';
 
 type Runtime = { projectId: string; apiBasePath: string; engineEnabled: false; maxPreviewBytes: number };
@@ -90,6 +91,7 @@ function App({ config }: { config: Runtime }) {
       <p className="intro">{page === 'workspace' ? project.description : 'Track the product plan separately from the web foundation. Each task includes an acceptance target.'}</p>
       {page === 'workspace' ? <>
         <section className="notice" aria-label="Availability"><span className="dot"/><span aria-live="polite" data-testid="engine-health">{runtime === 'ready' ? 'Local Rust runtime ready.' : runtime === 'checking' ? 'Checking local runtime…' : 'Local runtime unavailable; web-only mode.'} Scanner not available; no security results are produced.</span></section>
+        <Readiness/>
         <div className={(preview?.report || preview?.quality || preview?.performance) ? 'grid report-grid' : 'grid'}><section className="panel"><div className="eyebrow">Local file preview</div><h2>Inspect a document</h2><p>Choose a JSON report to browse findings, coverage and remediation, or inspect other supported metadata. The file stays in memory in this tab and is not uploaded or saved. Reports exported by the local storage CLI can be validated here.</p><label className="file-button">Choose JSON file<input aria-label="Choose JSON file" type="file" accept=".json,application/json" onChange={event => { void importFile(event.target.files?.[0]); event.target.value = ''; }}/></label><p className="muted">Maximum {Math.round(config.maxPreviewBytes / 1024)} KiB · local JSON and versioned contract validation</p>
           {importing && <p aria-live="polite">Validating local file… <button type="button" onClick={()=>{generation.current++;setImporting(false);setError('Import cancelled.');}}>Cancel import</button></p>}
           {error && <p role="alert" className="error">{error}{preview ? " Previous preview retained; it is not the result of this failed operation." : ""}</p>}

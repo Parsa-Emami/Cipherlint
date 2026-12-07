@@ -2,7 +2,7 @@ import http from 'node:http';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { resolve, relative, extname, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createDiagnostics } from './readiness.mjs';
+import { createDiagnostics, webCheck } from './readiness.mjs';
 import { validateRuntimeConfig } from '../apps/web/src/lib/runtime-config.mjs';
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -51,7 +51,7 @@ export function createWebServer({ root, config, projectId, engineHealth, storeRo
       return;
     }
     if (path === '/readyz') {
-      try { await stat(resolve(publicRoot, 'index.html')); if (engineHealth) { const d=await diagnose(); const runtimeReady=d.checks.find(c=>c.id==='engine').status==='ready'; const providersReady=d.checks.find(c=>c.id==='providers').status==='ready'; const storageReady=d.checks.find(c=>c.id==='storage').status==='ready'; const resourcesReady=d.checks.find(c=>c.id==='resources').status==='ready'; const ready=runtimeReady&&providersReady&&resourcesReady&&(!storeRoot||storageReady); send(ready?200:503, JSON.stringify({status:ready?'ready':'not_ready',scope:'local-runtime',runtimeReady,providersReady,storageReady,resourcesReady,engineReady:false,scannerReady:false})); } else send(200, '{"status":"ready","scope":"web-shell","engineReady":false}'); }
+      try { if((await webCheck(publicRoot)).status!=='ready')throw Error(); if (engineHealth) { const d=await diagnose(); const runtimeReady=d.checks.find(c=>c.id==='engine').status==='ready'; const providersReady=d.checks.find(c=>c.id==='providers').status==='ready'; const storageReady=d.checks.find(c=>c.id==='storage').status==='ready'; const resourcesReady=d.checks.find(c=>c.id==='resources').status==='ready'; const ready=runtimeReady&&providersReady&&resourcesReady&&(!storeRoot||storageReady); send(ready?200:503, JSON.stringify({status:ready?'ready':'not_ready',scope:'local-runtime',runtimeReady,providersReady,storageReady,resourcesReady,engineReady:false,scannerReady:false})); } else send(200, '{"status":"ready","scope":"web-shell","engineReady":false}'); }
       catch { send(503, '{"status":"not_ready","scope":"web-shell"}'); }
       return;
     }
@@ -75,6 +75,7 @@ export function createWebServer({ root, config, projectId, engineHealth, storeRo
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  try {
   const args = process.argv.slice(2);
   const options = { host: '127.0.0.1', port: '4173', root: 'dist/web', config: 'ops/web/runtime-config.json' };
   for (let i = 0; i < args.length; i += 2) {
@@ -95,4 +96,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     server.close(() => process.exit(0));
     setTimeout(() => { server.closeAllConnections(); process.exit(1); }, 10000).unref();
   });
+  } catch { console.error('Web startup failed; verify local configuration and built assets.'); process.exitCode=1; }
 }
