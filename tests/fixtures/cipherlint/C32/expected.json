@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "profile": "direct-loopback",
+  "cache": "no-store",
+  "allowed": {
+    "read": 200,
+    "head": 200,
+    "web_alive": 200,
+    "engine_health": 200,
+    "no_scan": 503
+  },
+  "denied": {
+    "foreign_host": 403,
+    "foreign_port": 403,
+    "foreign_origin": 403,
+    "proxy_header": 403,
+    "cross_site": 403,
+    "duplicate_header": 400,
+    "body": 400,
+    "ambiguous_target": 400,
+    "mutation": 405,
+    "expect": 417,
+    "missing_asset": 404,
+    "missing_web": 503
+  },
+  "source_execution": false
+}

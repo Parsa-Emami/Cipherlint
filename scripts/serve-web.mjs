@@ -41,17 +41,17 @@ export function createWebServer({ root, config, projectId, engineHealth, storeRo
     }
     if(req.httpVersion!=='1.1'||!seen.has('host')){deny(400,'invalid_protocol');return}
     const localAuthority = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::([0-9]{1,5}))?$/i.exec(req.headers.host ?? '');
-    if (!localAuthority || (localAuthority[1] && (Number(localAuthority[1]) < 1 || Number(localAuthority[1]) > 65535))) { send(403, '{"error":"invalid_host"}'); return; }
+    if (!localAuthority || (localAuthority[1] && (Number(localAuthority[1]) < 1 || Number(localAuthority[1]) > 65535))) { deny(403,'invalid_host'); return; }
     // Local-only authority. Never delegate authorization to proxy-supplied headers.
     const actualPort = req.socket.localPort;
     if (!loopback(req.socket.localAddress) || !loopback(req.socket.remoteAddress)
         || Number(localAuthority[1] ?? 80) !== actualPort) {
-      send(403, '{"error":"invalid_authority"}'); return;
+      deny(403,'invalid_authority'); return;
     }
     const origin = req.headers.origin;
     if ((origin !== undefined && origin !== 'http://' + req.headers.host)
         || (req.headers['sec-fetch-site'] !== undefined && !['same-origin','none'].includes(req.headers['sec-fetch-site']))) {
-      send(403, '{"error":"invalid_origin"}'); return;
+      deny(403,'invalid_origin'); return;
     }
     if (!['GET', 'HEAD'].includes(req.method ?? '')) { res.setHeader('Allow','GET, HEAD');deny(405,'method_not_allowed');return; }
     if(seen.has('transfer-encoding')||seen.has('expect')||seen.has('upgrade')||(seen.has('content-length')&&req.headers['content-length']!=='0')){deny(400,'unexpected_body');return}

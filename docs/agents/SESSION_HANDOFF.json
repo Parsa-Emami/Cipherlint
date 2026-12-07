@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "52632d68cdbc7b4bcba5a5a845d44f10540b692e",
+  "base_commit": "42e815479ef97d5e62a89143c88cd0e3403d01f7",
   "tested_commit": "5d092fef15a573017aae7e02a8c18ab8361f9029",
   "tested_tree": "b65dc7937d44965d3df79674af29c6ccb5639e5a",
   "tested_source_identity": "sha256:0fea80b854bf8c0235fd51fdc0af0a6ad226945b610cee5d323b778a8ed525e5",
@@ -40,7 +40,7 @@
   "current_core_ready": true,
   "next_task": "C32",
   "blockers": [
-    "C31 final merge and C32 exact CI/evidence pending"
+    "C32 exact CI and source-bound evidence pending"
   ],
   "protected_paths_changed": [],
   "commands": [
