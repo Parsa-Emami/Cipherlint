@@ -1,0 +1,18 @@
+{
+  "schema_version": "1",
+  "request_id": "c26-native",
+  "targets": [
+    "src"
+  ],
+  "languages": [
+    "python",
+    "php"
+  ],
+  "rule_pack_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "limits": {
+    "max_file_bytes": 2097152,
+    "max_total_bytes": 104857600,
+    "max_files": 100,
+    "deadline_ms": 10000
+  }
+}

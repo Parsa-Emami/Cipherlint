@@ -231,10 +231,10 @@
     },
     {
       "id": "C26",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Native candidate packaging and relocated binary regression implemented; exact clean consumer CI and evidence required."
     },
     {
       "id": "C27",

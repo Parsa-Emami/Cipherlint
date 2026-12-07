@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "unsafe": {
+    "exit": 0,
+    "status": "evaluated",
+    "rules": [
+      "tls-verification-disabled"
+    ]
+  },
+  "safe": {
+    "exit": 0,
+    "status": "evaluated",
+    "rules": []
+  },
+  "invalid": {
+    "exit": 3,
+    "status": "incomplete",
+    "rules": []
+  },
+  "scanner_ready": false
+}

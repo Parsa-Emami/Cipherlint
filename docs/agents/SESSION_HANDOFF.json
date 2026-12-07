@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "bda7c6bf82c7070ec01bc8620ea7d48e183914eb",
+  "base_commit": "0e7adb2677f71efdd765c1b714680b4e083efb57",
   "tested_commit": "1ae1315c652e898829d82285321726fba3dd2571",
   "tested_tree": "fd732dd79df2fd64c64b60a35b2a023f4877df4d",
   "tested_source_identity": "sha256:eb724fe29873059ad352f84f3797296bf7022104305338fddaddcbd312f4979b",
@@ -33,7 +33,9 @@
   ],
   "current_core_ready": false,
   "next_task": "C26",
-  "blockers": [],
+  "blockers": [
+    "C26 release-mode package build and clean consumer acceptance pending"
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -97,5 +99,5 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712856"
     }
   ],
-  "continuation": "C26 native packaging. C25 review and actual mutation campaigns passed; preserve current TLS alias remediation and all CI. Historical C23 producer remains C21; pin actual new artifacts for packaging/signing. C30 next mandatory cumulative review. No independent audit or full scanner claim."
+  "continuation": "Complete C26 separate runner artifact installation, interruption/replay/disk-full tests and typed report validation. Preserve C25 evidence and C30/C35/C40 review gates."
 }

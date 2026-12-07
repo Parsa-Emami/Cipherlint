@@ -20,6 +20,10 @@ npm start
 
 Open http://127.0.0.1:4173. Current features are a roadmap browser and local bounded JSON structure preview. The supervised Rust runtime reports real grammar/health readiness; scanning and security results remain unavailable. No database, paid/cloud account, domain or sibling clone is required. [Clone guide](docs/engineering/CLONE_TO_RUN.md).
 
+## Native candidate packaging
+
+See [C26 native package build and install](docs/engineering/NATIVE_PACKAGE.md) for the Linux x86_64 candidate CLI, checksum verification and offline rule bundle. This is not a published or signed release; full scanner acceptance remains C30.
+
 ## Full product endpoint
 
 Install CLI -> scan positive/negative crypto fixtures -> check stable IDs -> produce SARIF -> load report locally in viewer -> confirm no source network transmission.
