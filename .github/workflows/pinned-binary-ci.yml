@@ -1,0 +1,73 @@
+name: pinned-binary-ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pinned-binary-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      binary_sha256: ${{ steps.pin.outputs.binary_sha256 }}
+      config_sha256: ${{ steps.pin.outputs.config_sha256 }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 7f77391b89e1e100404f86f1ab7fbce2d5193494
+          persist-credentials: false
+      - name: Build exact trusted engine source
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 7f77391b89e1e100404f86f1ab7fbce2d5193494
+          rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
+          cargo +1.99.1 build --locked -p cipherlint-cli
+          mkdir "$RUNNER_TEMP/c23-engine"
+          cp target/debug/cipherlint "$RUNNER_TEMP/c23-engine/cipherlint"
+          digest=$(target/debug/cipherlint findings-digest)
+          /usr/bin/python3 -I -c 'import json,sys; p=json.load(open("tests/fixtures/cipherlint/C18/config.json")); p["rule_pack_digest"]=sys.argv[1]; print(json.dumps(p))' "$digest" > "$RUNNER_TEMP/c23-engine/config.json"
+      - name: Bind artifact bytes
+        id: pin
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/c23-engine"
+          echo "binary_sha256=$(sha256sum cipherlint | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "config_sha256=$(sha256sum config.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c23-trusted-engine
+          path: ${{ runner.temp }}/c23-engine/
+          if-no-files-found: error
+          retention-days: 1
+  verify:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: c23-trusted-engine
+          path: ${{ runner.temp }}/c23-engine
+      - name: Validate independent official schema and run pinned binary acceptance
+        env:
+          C23_SHA256: ${{ needs.build.outputs.binary_sha256 }}
+          C23_CONFIG_SHA256: ${{ needs.build.outputs.config_sha256 }}
+        run: |
+          set -eu
+          export C23_BINARY="$RUNNER_TEMP/c23-engine/cipherlint"
+          export C23_CONFIG="$RUNNER_TEMP/c23-engine/config.json"
+          export C19_SARIF_SCHEMA="$RUNNER_TEMP/c23-schema.json"
+          test "$(sha256sum "$C23_CONFIG" | cut -d' ' -f1)" = "$C23_CONFIG_SHA256"
+          /usr/bin/python3 -I -B scripts/validate-sarif.py --fetch "$C19_SARIF_SCHEMA"
+          node --test --test-reporter=tap tests/runtime/pinned-ci.test.mjs

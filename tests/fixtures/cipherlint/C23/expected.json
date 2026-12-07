@@ -1,0 +1,9 @@
+{
+  "candidate_pass": 0,
+  "policy_violation": 1,
+  "invalid": 2,
+  "incomplete": 3,
+  "cancelled": 4,
+  "version": "0.1.0",
+  "source_commit": "7f77391b89e1e100404f86f1ab7fbce2d5193494"
+}
