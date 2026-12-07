@@ -2,7 +2,7 @@
 
 ## Runnable today
 
-Install Linux x86_64, Git, Node 24.19+ within Node 24, Rustup with the pinned Rust 1.99.1 toolchain, and a C compiler/linker, then:
+Install Linux x86_64, Git, Node 24.19.0, npm 11.9.0, Rustup with the pinned Rust 1.99.1 toolchain, a C compiler/linker, Python 3 and GNU coreutils (tested Ubuntu 24.04/glibc), then:
 
 ```sh
 git clone https://github.com/Parsa-Emami/Cipherlint.git
@@ -11,15 +11,15 @@ npm run setup
 npm start
 ```
 
-Open http://127.0.0.1:4173. Setup installs the locked web dependencies, builds the pinned Rust workspace and builds the web UI; the completion marker is written only on success. No Python/PHP runtime, database, cloud account or domain is needed. C30 provides a bounded local PHP/Python CLI scanner and typed report viewer. HTTP scan admission remains disabled; use the CLI for analysis.
+Open http://127.0.0.1:4173 (or run npm start -- --port 0 and open the printed URL). Setup installs the locked web dependencies, builds the pinned Rust workspace and builds the web UI; the completion marker is written only on success. No Python/PHP runtime, database, cloud account or domain is needed. C30 provides a bounded local PHP/Python CLI scanner and typed report viewer. HTTP scan admission remains disabled; use the CLI for analysis.
 
 `npm run setup -- --check` shows preparation without changes. `--skip-install` builds using already installed dependencies. `npm run doctor` reports actual web/core state. `npm run release:check` deliberately exits 2 until full evidence is ready. Ctrl+C stops both the web server and Rust engine. An unexpected engine exit stops the supervisor with a nonzero exit; restart explicitly after diagnosis. Ports can be selected with `npm start -- --port 4301` or `npm start -- --port 0` for an OS-assigned port. Use the emitted loopback URL. See [C32 deployment boundary](../../infra/deployment.md); do not proxy or expose the runtime.
 
-## Full-product contract to implement
+## Supported local product
 
-The same clone/setup/start sequence must prepare and supervise the actual Rust engine and required self-hosted open-source resources by C30. No second undocumented terminal, paid account, sibling clone or owned public domain. C03 implements local lifecycle/health and C31 supplies verified convenience artifacts plus a documented source-build alternative. Downloads may be needed to prepare resources; user payloads are not sent to a compulsory proprietary service. No global runtime install, system trust change or user data deletion occurs implicitly.
+The same clone/setup/start sequence prepares and supervises the actual Rust engine and local resources; C30 verifies the reference workflow. Follow the [user guide](../release/USER_GUIDE.md) for a tested first scan and report recovery. No second undocumented terminal, paid account, sibling clone or owned public domain. C03 implements local lifecycle/health and C31 supplies verified convenience artifacts plus a documented source-build alternative. Downloads may be needed to prepare resources; user payloads are not sent to a compulsory proprietary service. No global runtime install, system trust change or user data deletion occurs implicitly.
 
-Local resources: bundled Tree-sitter grammars and offline rules. Hardware target: 2 vCPU / 2048 MiB RAM / 4096 MiB free disk plus real dataset/provider/backup space. These are unmeasured targets until C28. Full engine support initially targets Linux x86_64; other hosts require their own actual C30/C33 evidence. Rootless workloads need Linux or a tested Linux/WSL2 host.
+Local resources: bundled Tree-sitter grammars and offline rules. Hardware target: 2 vCPU / 2048 MiB RAM / 4096 MiB free disk plus real dataset/provider/backup space. C28 measured the constrained reference workload; see [evidence](../evidence/C28.json) for the observed scope. Full engine support initially targets Linux x86_64; other hosts require their own actual C30/C33 evidence. Rootless workloads need Linux or a tested Linux/WSL2 host.
 
 `local-demo` uses synthetic fixtures and isolated development providers; `local-private` requires real identity/permission, provider durability, revocation and restore evidence before sensitive use. A development provider mode never becomes a production vault/gateway by relabeling it.
 
@@ -33,4 +33,6 @@ npm run test:clone
 npm run doctor
 ```
 
-The current test:clone performs a real local Git clone of the staged/committed source, runs setup and verifies supervised runtime readiness, real health and disabled scan admission. C30 extends it to the actual tests/scenarios/clone-to-value.json workflow and real engine readiness. Current shell checks cannot certify domain functionality. See each C task for future engine commands and prerequisites. Optional hosting/package operations remain in WEB_RUNBOOK.md.
+The current test:clone performs a real local Git clone of the staged/committed source, runs setup and verifies supervised runtime readiness, real health and disabled scan admission. C30 extends it to the actual tests/scenarios/clone-to-value.json workflow and real engine readiness. C34 additionally executes the exact user-guide walkthrough inside the clean clone; the C30 workflow and C33 browser regressions remain required. Optional hosting/package operations remain in WEB_RUNBOOK.md.
+
+For offline setup, first populate the locked npm and Cargo caches using a trusted networked setup. Then use `npm run setup -- --offline` with the pinned toolchain already installed. For the complete prebuilt candidate see [C31 packaging](../release/ARTIFACTS.md). Runtime does not require a network account. No physical mobile or unsupported OS certification is implied.

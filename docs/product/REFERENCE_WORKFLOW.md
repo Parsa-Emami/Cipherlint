@@ -1,6 +1,6 @@
 # CipherLint: reference workflow (C01)
 
-Status: C01 reference acceptance specification, not a completed scan. C03–C13 implement local runtime, metadata validation, report storage, source discovery, syntax frontends, CryptoIR, bounded flow and declarative rules. C14 adds a dedicated weak RNG check; full scan workflow and C30 acceptance remain pending. The machine contract is [clone-to-value.json](../../tests/scenarios/clone-to-value.json).
+Status: C01 reference acceptance specification, not a completed scan. C03–C13 implement local runtime, metadata validation, report storage, source discovery, syntax frontends, CryptoIR, bounded flow and declarative rules. C14 adds a dedicated weak RNG check; C30 subsequently accepted the bounded local reference workflow; see [actual evidence](../evidence/C30.json) and [user guide](../release/USER_GUIDE.md). The machine contract is [clone-to-value.json](../../tests/scenarios/clone-to-value.json).
 
 ## Scope and fixtures
 
@@ -14,7 +14,7 @@ Rust CLI, bounded PHP/Python syntax and offline rules. Source remains local; vie
 | PHP-SAFE-RNG | Complete; zero findings for this rule |
 | PY-INVALID-SYNTAX | Partial; syntax diagnostic and incomplete coverage; never clean |
 
-## C30 acceptance contract (candidate; proof recorded separately)
+## C30 acceptance contract (actual proof recorded separately)
 
 1. **install** — Install local CLI from a clean source clone. Expected: Version and help succeed; no external account or sibling clone. Failure: Missing required tool reports explicit installation error.
 2. **scan** — Scan safe, unsafe and malformed inputs separately without executing them. Expected: Match each fixture expectation; incomplete coverage is explicit. Failure: Malformed input reports partial scan with syntax diagnostic; never silently clean.
@@ -25,7 +25,7 @@ Rust CLI, bounded PHP/Python syntax and offline rules. Source remains local; vie
 7. **restart** — Restart local process and reopen saved report. Expected: Previously saved report remains readable; finding IDs unchanged. Failure: Missing or corrupt report is explicit; never fabricate recovery.
 8. **restore** — Restore an exported report and baseline from known-good local copies. Expected: Verified bytes are restored and same findings and coverage are available. Failure: Corrupt or incompatible copy is rejected without overwriting valid state.
 
-Required invariants: no source execution; deterministic finding IDs; unsupported syntax and incomplete scan are explicit. Domain results carry scan_id, source_digest, rule_pack_digest, engine_version, findings and coverage. Findings carry stable identity, relative location and explanation/remediation; SARIF 2.1.0 is the planned interchange format. No absolute source paths or raw source snippets are required in exported reports. Scan limits remain those of product/project.json. Restart/restore were not demonstrated in C01; C30 implements the actual clean-clone acceptance test. Do not infer success from the scenario specification.
+Required invariants: no source execution; deterministic finding IDs; unsupported syntax and incomplete scan are explicit. Domain results carry scan_id, source_digest, rule_pack_digest, engine_version, findings and coverage. Findings carry stable identity, relative location and explanation/remediation; SARIF 2.1.0 is the supported detailed interchange format. No absolute source paths or raw source snippets are required in exported reports. Scan limits remain those of product/project.json. Restart/restore were not demonstrated in C01; C30 implements the actual clean-clone acceptance test. Do not infer success from the scenario specification.
 
 ## Verify specification
 

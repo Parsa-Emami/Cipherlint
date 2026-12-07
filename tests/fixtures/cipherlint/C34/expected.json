@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "guide": "docs/release/USER_GUIDE.md",
+  "unsafe_exit": 1,
+  "safe_exit": 0,
+  "invalid_exit": 3,
+  "cancel_exit": 4,
+  "rule_id": "weak-rng-key-generation",
+  "sentinel": "<img src=\"/source/private.py\" onerror=\"window.__c34Executed=true\"><script>window.__c34Executed=true</script>",
+  "viewport": 360
+}
