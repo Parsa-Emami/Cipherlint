@@ -23,8 +23,8 @@ def decode(b):
             need(k not in d,"duplicate_json_key");d[k]=v
         return d
     return json.loads(b,object_pairs_hook=unique)
-def run(args,env=None,timeout=600):
-    return subprocess.check_output(args,cwd=ROOT,env=env,timeout=timeout,stderr=None)
+def run(args,env=None,timeout=600,cwd=ROOT):
+    return subprocess.check_output(args,cwd=cwd,env=env,timeout=timeout,stderr=None)
 def git(*args):return run(["git",*args],timeout=30).decode().strip()
 def clean():need(not git("status","--porcelain","--untracked-files=normal"),"dirty_source")
 def read(p,cap=LIMIT):
@@ -126,15 +126,21 @@ def package_bytes():
         minimal={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8"}
         need(run([str(exe),"--version"],minimal).strip()==b"cipherlint 0.1.0","invalid_engine_version")
         rule=run([str(exe),"findings-digest"],minimal).decode().strip();need(re.fullmatch("[a-f0-9]{64}",rule),"invalid_rule_digest")
-        run([*npm,"run","build"],env)
         src=Path(tmp)/SOURCE;run(["node","scripts/package-source.mjs",str(src)])
+        # Generated web roadmap JSON is tracked historically. Build in an
+        # independent exported tree, never rewrite the committed checkout.
+        with tarfile.open(src,"r:gz") as source_tar:
+            source_tar.extractall(Path(tmp)/"web-build",filter="data")
+        web_root=Path(tmp)/"web-build/CipherLint"
+        run([*npm,"ci","--ignore-scripts","--offline","--no-audit","--no-fund"],env,cwd=web_root)
+        run([*npm,"run","build"],env,cwd=web_root)
         data={SOURCE:read(src),"target/debug/cipherlint":binary,"dist/local-runtime.json":wire({"schemaVersion":1,"engine":"cipherlint","version":"0.1.0","binarySha256":sha(binary)})}
         for path in ["LICENSE","NOTICE","THIRD_PARTY_NOTICES.md","Cargo.lock","package-lock.json","docs/engineering/toolchain-lock.json","docs/release/ARTIFACTS.md","scripts/start-local.mjs","scripts/serve-web.mjs","scripts/engine-runtime.mjs","scripts/readiness.mjs","apps/web/src/lib/runtime-config.mjs","ops/web/runtime-config.json","ops/web/brand.json"]:
             data[path]=read(ROOT/path)
-        for directory in ["dist/web","rules"]:
-            for p in sorted((ROOT/directory).rglob("*")):
+        for directory,origin in [("dist/web",web_root),("rules",ROOT)]:
+            for p in sorted((origin/directory).rglob("*")):
                 need(not p.is_symlink(),"unsafe_payload")
-                if p.is_file():data[p.relative_to(ROOT).as_posix()]=read(p)
+                if p.is_file():data[p.relative_to(origin).as_posix()]=read(p)
         for name in ["config.json","safe.py","unsafe.py","invalid.py","expected.json"]:
             data["examples/"+name]=read(ROOT/"tests/fixtures/cipherlint/C26"/name)
         cfg=decode(data["examples/config.json"]);cfg["rule_pack_digest"]=rule;data["examples/config.json"]=wire(cfg)
