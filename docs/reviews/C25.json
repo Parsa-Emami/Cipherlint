@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C25",
+  "passed": true,
+  "coverage_from": "C01",
+  "coverage_through": "C25",
+  "reviewer_type": "implementation-agent cumulative layer-level self-review (not independent approval)",
+  "source_identity": "sha256:eb724fe29873059ad352f84f3797296bf7022104305338fddaddcbd312f4979b",
+  "tested_commit": "1ae1315c652e898829d82285321726fba3dd2571",
+  "tested_tree": "fd732dd79df2fd64c64b60a35b2a023f4877df4d",
+  "scope": [
+    "C01–C02 reference workflow and locked resources: actual documents and resource validation; prior verified evidence",
+    "C03–C07 local runtime, token/health, strict contracts, private store, proof and policy: active source and cumulative regression",
+    "C08–C13 descriptor inventory, Tree-sitter frontends, CryptoIR, bounded flow and rule compiler: actual active source",
+    "C14–C17 candidate rules and observed TLS alias remediation: inspected domain and tests",
+    "C18–C20 finding identity, SARIF and local keyed baseline: actual active source plus prior C20 review",
+    "C21–C24 isolated resource supervisor, transactional viewer, pinned CI and measured corpus: active source and new regressions",
+    "C25 fixed-seed parser/IR/flow and CLI/contract mutations, browser tests and source-bound evidence; eight mandatory dimensions"
+  ],
+  "checks": [
+    {
+      "id": "architecture-boundaries",
+      "status": "passed",
+      "evidence": "Revisited C01 reference, ADR-0003, current Cargo workspace, CLI discovery/contract/storage/analysis adapters, core parser/IR/flow/rule/baseline and output layers, runtime supervisor and web local import, C23 CI adapter and C24 benchmark evaluator. C25 harness is test-only, no runtime dependency or new endpoint. Prior C20 review retained; no legacy runtime import identified in inspected entrypoints."
+    },
+    {
+      "id": "domain-correctness",
+      "status": "passed",
+      "evidence": "Reviewed actual C08–C17 files.rs, frontend.rs, ir.rs, flow.rs, compiler.rs, randomness/key_nonce/hash_kdf/tls implementations, C18 findings identity, C19 SARIF policy high/medium across all seven rule sources, C20 baseline semantics and C24 measurement. Fixed C25-R01; actual same-data regression improved held-out 13→14 TP with 0 FP; four incomplete cases preserved: https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "id": "security-privacy",
+      "status": "documented_limitation",
+      "evidence": "Reviewed loopback/token health in main.rs and engine-runtime.mjs, strict C04 schema admission, descriptor nofollow/mount boundary, private storage, HMAC baseline, local viewer validation/generation cancellation, pinned-ci.py no shell/token and benchmark static-only path. Real mutation source no-execution, traversal/symlink and browser no-upload regressions: https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949; wider C27 trust boundary remains."
+    },
+    {
+      "id": "data-integrity-recovery",
+      "status": "passed",
+      "evidence": "Reviewed portable.rs staging, immutable digest, manifest sync/idempotency, storage.rs validation before authoritative put; C23 no-clobber report publication and C22 import generation guard. C25 64 contract mutation comparisons and invalid storage attempts, interrupted put and repeated accepted bytes; actual ENOSPC replay: https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "id": "concurrency-resource-bounds",
+      "status": "documented_limitation",
+      "evidence": "Reviewed frontend AST depth/node/source caps, flow/finding bounds, worker RLIMIT_AS/CPU and supervisor wall deadline, bounded input/output, C24 evaluator time/cancel. C25 seeded parser/IR fuzz 768 cases and CLI source mutations 32; no observed panic/signal, explicit cancellation/depth/source errors. Aggregate hardware target/hostile same-user limits remain C27/C28: https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "id": "dependencies-licenses",
+      "status": "documented_limitation",
+      "evidence": "C02 inventory and active-lock checks passed; C20 historical review retained, C21–C25 introduce no new registry dependency. Inspected compiler/parser Cargo dependencies and resource/lock validation, pinned action workflow; Apache-2.0 synthetic corpus and fuzz seeds. Official external SARIF schema independently validated; complete shipped SBOM/notices later C31: https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712871; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712856"
+    },
+    {
+      "id": "tests-ci-regressions",
+      "status": "passed",
+      "evidence": "Inspected runtime-ci named suites and signed ephemeral proof, dedicated C25 --nocapture rerun, actual contract/storage/browser cases and C23 separate artifact jobs. Six candidate workflows pass, 102 workspace Rust tests, 35 runtime integration, 25 browser, 1 ENOSPC rerun and 2 dedicated Rust fuzz/resource re-executions: https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "id": "documentation-release-claims",
+      "status": "documented_limitation",
+      "evidence": "Reviewed execution contract, reference workflow, project-state, C20 review, C23 integration docs, C24 original measurement and C25 review notes/README. Explicit no independent review, coverage-guided fuzz/sanitizer certification, full scanner, signed release or hardware benchmark claim. C26–C40 release work remains planned."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C25-R01",
+      "severity": "high",
+      "path": "crates/core/src/tls.rs; crates/rules/tests/tls.rs; tests/fixtures/cipherlint/C25/tls-alias.py",
+      "issue": "C24 held-out direct alias of requests was missed, with evaluated status and no finding. Unsupported imports or escaped bindings could also look complete.",
+      "status": "resolved",
+      "remediation": "Admit one exact direct top-level module import with optional alias, use canonical requests.get/post identifiers, mark ambiguous/shadowed/escaped/unsupported imports incomplete. Actual positive, safe, shadowed and from-import tests. C24 data and labels preserved.",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949 — TLS alias regression and same-corpus replay, 14/14 held-out positives versus 13/14; no new false positives."
+    },
+    {
+      "id": "C25-R02",
+      "severity": "medium",
+      "path": "benchmarks/evaluate.py",
+      "issue": "Benchmark binary digest was computed only after execution, so a changed executable could be attributed incorrectly.",
+      "status": "resolved",
+      "remediation": "Hash trusted executable before execution and compare after all cases; fail if bytes differ. Preserve trusted immutable binary prerequisite, not hostile same-account replacement protection.",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949 — actual repeated deterministic benchmark, source and binary identity."
+    },
+    {
+      "id": "C25-R03",
+      "severity": "medium",
+      "path": "crates/cli/src/findings_frontend.rs; crates/core/src/flow.rs; crates/rules/src/randomness.rs",
+      "issue": "Four hardcoded-key cases have unknown RNG provenance despite correct hardcoded-key detection. Bounded candidate profile is not complete static analysis.",
+      "status": "documented limitation",
+      "remediation": "Retain incomplete status rather than suppress unknown coverage to improve benchmark numbers. Expand independently reviewed real-world corpus and analysis scope separately; scannerReady remains false.",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949 — four incomplete cases remain visible, no false-clean metric manipulation."
+    },
+    {
+      "id": "C25-R04",
+      "severity": "medium",
+      "path": "crates/core/src/budget.rs; crates/core/src/files.rs; crates/core/src/portable.rs; scripts/serve-web.mjs",
+      "issue": "Per-process address-space/CPU limits and trusted local root do not establish aggregate memory quota, hostile same-account filesystem safety or guaranteed descendant cleanup on abrupt parent death.",
+      "status": "documented limitation",
+      "remediation": "Retain actual C21 resource and recovery tests, explicit fail-closed CLI and descriptor confinement. Require trusted operator-owned workspace. Wider security boundaries and hardware measurements remain C27/C28.",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949 — C21 actual resource, cancellation, recovery and C25 mutation regressions."
+    },
+    {
+      "id": "C25-R05",
+      "severity": "medium",
+      "path": "scripts/pinned-ci.py; .github/workflows/pinned-binary-ci.yml; scripts/runtime-proof.mjs; docs/integrations/github-actions.md",
+      "issue": "Historical C21 pinned CI producer is not the current C25 engine, or an independent signed release trust anchor. Pack digest binds policy, not all analyzer implementation code.",
+      "status": "documented limitation",
+      "remediation": "Current engine is exercised by cumulative runtime CI and binary-hash-bound benchmark. Keep old pinned producer explicitly historical, distinguish policy digest from executable identity. C26/C35/C39/C40 must establish and pin actual release artifacts; no live SARIF upload asserted.",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712856; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "id": "C25-R06",
+      "severity": "medium",
+      "path": "benchmarks/corpus-manifest.json; benchmarks/evaluate.py; fuzz/fuzz_targets/parser.rs",
+      "issue": "Public synthetic labels are self-reviewed and held-out is now observed; deterministic mutation campaign is not coverage-guided, sanitizer-backed, exhaustive or independent security certification.",
+      "status": "documented limitation",
+      "remediation": "Keep original C24 evidence, compare post-fix regression without relabeling. Record bounded seed/cases and minimized reproducer policy; a broader independently labeled dataset and coverage-guided/sanitizer work remain future quality improvements.",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "id": "C25-R07",
+      "severity": "medium",
+      "path": "Cargo.lock; docs/engineering/toolchain-lock.json; THIRD_PARTY_NOTICES.md; scripts/verify-active-lock.py; scripts/validate-sarif.py",
+      "issue": "Development lock/license inventory is not a complete proof of redistribution notices/SBOM or independent signed installation.",
+      "status": "documented limitation",
+      "remediation": "No registry dependency added; pinned provider/resource checks retained. C31 packaging notices, C35 signing, C36 independent install, C39 evidence gate and C40 publication remain mandatory.",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712871; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    }
+  ],
+  "commands": [
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712878"
+    },
+    {
+      "command": "npm run validate:plan; npm test; cargo test --workspace --locked (web-foundation)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712889"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs; python3 scripts/verify-active-lock.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712871"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712846"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline -- --list",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "command": "cargo test -p cipherlint-core --locked --offline --test regressions -- --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "command": "node --test --test-reporter=tap (runtime suite including fuzz.test.mjs and quality.test.mjs)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "command": "cargo test -p cipherlint-core --locked --offline --test portable actual_disk_full_recovery -- --exact --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/runtime/pinned-ci.test.mjs (downloaded pinned artifact)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712856"
+    }
+  ],
+  "summary": {
+    "findings": 7,
+    "resolved": 2,
+    "documented_limitations": 5,
+    "unresolved_critical_high": 0
+  },
+  "limitations": [
+    "Layer-level cumulative inspection of active implementation and prior source-bound evidence, not exhaustive line-by-line inspection or independent security certification. Undiscovered defects may remain.",
+    "No coverage-guided fuzzer, sanitizer or production-scale quality guarantee; measured only supported Linux CI profile. Four incomplete corpus cases are retained."
+  ]
+}
