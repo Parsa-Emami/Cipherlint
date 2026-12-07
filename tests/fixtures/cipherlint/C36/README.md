@@ -1,3 +1,3 @@
-# C36 measurement candidate
+# C36 independent onboarding fixtures
 
-SPDX-License-Identifier: Apache-2.0. Repository-owned synthetic expected outcomes; existing C01 fixtures remain the actual scanner inputs. Timing is observed, not a performance SLA. No C36 verified evidence before C35 and an independent clean environment.
+SPDX-License-Identifier: Apache-2.0. Synthetic expected outcomes for the existing Apache-2.0 C01 sources and actual C30 workflow. No customer or private data. Missing Rustup and real OS provider failure are exercised in the fresh runner, not mocked. Timing is observational, not a performance SLA.

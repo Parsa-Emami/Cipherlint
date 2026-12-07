@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C35",
+  "passed": true,
+  "coverage_from": "C01",
+  "coverage_through": "C35",
+  "reviewer_type": "Implementation-agent cumulative layer-level self-review of active source, prior C05/C10/C15/C20/C25/C30 evidence chain and C31-C35 changed layers; not independent approval",
+  "source_identity": "sha256:b9f20b23140f21358007f036670b1718cd3a1605019c807283746ddd9c21f7ea",
+  "tested_commit": "11c19163acdb2b6a451d11bd9e3424cfff29f5c4",
+  "tested_tree": "56ca804f21acbedfd3f73ee209bbad3ee718d90e",
+  "scope": [
+    "C01–C07 reference workflow, toolchain, runtime boundaries, typed contracts, storage and signed runtime proof",
+    "C08–C13 descriptor-relative inventory, bounded PHP/Python frontend, IR/flow and rule compiler",
+    "C14–C20 weak RNG, hardcoded key, AEAD nonce, hash/KDF, TLS rules, stable findings, SARIF and baseline",
+    "C21–C25 worker limits, browser import, pinned CI, quality and mutation regression",
+    "C26–C30 native package, local UAT, performance/readiness, CLI/browser reference workflow and actual restore",
+    "C31–C34 reproducible full package, loopback HTTP, UX compatibility and public support; inspected C30-to-C35 change list and historical accepted evidence",
+    "C35 offline signing, pinned authority, persistent revision, private installer, full artifact provenance, actual upgrade/rollback, crash/disk recovery and all eight dimensions"
+  ],
+  "checks": [
+    {
+      "id": "architecture-boundaries",
+      "status": "passed",
+      "evidence": "Revisited AGENTS, execution contract, ADR-0003, Cargo workspace, main.rs, scan_cli.rs, storage.rs, local supervisor and serve-web.mjs. Active workspace only the five named crates; package.json uses local scripts, pinned lock checks the five workspace packages and 27 registry crates, no legacy runtime entrypoint. Release authority separate from user storage and browser remains import-only. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746266; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746254"
+    },
+    {
+      "id": "domain-correctness",
+      "status": "documented_limitation",
+      "evidence": "Inspected files.rs, parser frontend/php/python, ir.rs, flow.rs, rule compiler and randomness/key_nonce/hash_kdf/tls rules, findings.rs, findings_frontend.rs, SARIF and baseline. Conservative syntactic candidates, unresolved coverage explicit, no source execution. Actual five clean-clone reference fixture outcomes and stable/SARIF/baseline regressions; previous engine generates unsafe report, current generates different safe report, both restored after rollback. No generalized detection coverage or arbitrary-format compatibility. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746266; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746254; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "security-privacy",
+      "status": "documented_limitation",
+      "evidence": "Reviewed contract validation, descriptor boundaries, browser local import/preview and HTTP loopback admission, pinned signer, canonical signed evidence, private installer and no-follow file access. Actual invalid authority/modified byte, missing evidence, expiry, replay, tampered payload, unknown directory and no source execution. Trusted OS/local owner; no production signing identity or independent penetration test. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746254; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "data-integrity-recovery",
+      "status": "passed",
+      "evidence": "Reviewed portable.rs manifest/lock/grants, package-full.py, install-release.py and signed-install.mjs. Separate actual prior and current package hashes; old and new report bytes preserved; persistent revision 4, fresh higher revision rollback, actual SIGKILL at three boundaries, real ENOSPC, orphan revalidation, private nested directories and installed payload verification. Engine binaries identical; no destructive migration. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "concurrency-resource-bounds",
+      "status": "documented_limitation",
+      "evidence": "Reviewed files.rs caps, budget.rs process limits, flow/AST/rule caps, serve-web socket limits, readiness cache, archive caps (256MiB/96MiB member, 4096 entries), private flock and writer_busy negative. Actual constrained runtime and writer contention recovery. Per-process bounds not global quota; retain prior measured C28 scope, no new low-resource host certification. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746266; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "dependencies-licenses",
+      "status": "passed",
+      "evidence": "Reviewed Cargo/package manifests, verify-active-lock.py, verify-resources.mjs, toolchain lock, full archive SBOM/notice generation. Actual 27 active registry crates, 98 SBOM components and 58 license files. No new registry dependency in C35; Apache-2.0 synthetic fixtures and pinned resources. No independent legal opinion. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746208; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "tests-ci-regressions",
+      "status": "passed",
+      "evidence": "All eight workflows on exact merge candidate, runtime signed ephemeral proof covers 13 suites and 186 fixture hashes; C35 preflight in 43 passing web tests, 33 Chromium tests, real clone, guide, actual installed scanner and relocated packaged browser. Prior full-package failure fixed and rerun successfully. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746266; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746254; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "documentation-release-claims",
+      "status": "documented_limitation",
+      "evidence": "Reviewed public guide, reference workflow, signed candidate docs, support/security, prior C31–C34 evidence and release gates. Explicit offline key enrollment and fingerprint, monotonic rollback and compatibility attestation, no old-data restore; no public release or independent security certification. C36 independent host and C39/C40 publication remain. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746254; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C35-R01",
+      "severity": "high",
+      "path": "scripts/verify-release.mjs; scripts/sign-release.mjs",
+      "issue": "Checksum alone cannot establish publisher identity.",
+      "remediation": "Real Ed25519 signature over canonical release evidence and separately trusted SPKI fingerprint; offline signer and negative cases.",
+      "status": "resolved",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746254"
+    },
+    {
+      "id": "C35-R02",
+      "severity": "high",
+      "path": "scripts/install-release.py",
+      "issue": "Caller-supplied floor alone can reset across processes.",
+      "remediation": "Persist active generation and monotonic floor in one fsync/rename transaction; reject stale and replayed revisions.",
+      "status": "resolved",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "C35-R03",
+      "severity": "high",
+      "path": "scripts/install-release.py; tests/release/installer-recovery.py",
+      "issue": "Crash after generation rename could strand complete orphan.",
+      "remediation": "Resume only exact authenticated captured bytes and verified payload; SIGKILL at staged, generation and authority boundaries, actual disk full.",
+      "status": "resolved",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "C35-R04",
+      "severity": "high",
+      "path": "scripts/install-release.py",
+      "issue": "Accepted payload was not checked on status.",
+      "remediation": "Reinspect archived digest, source identity and exact files/directories, ownership and modes; reject tampered payload.",
+      "status": "resolved",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "C35-R05",
+      "severity": "high",
+      "path": "tests/release/signed-install.mjs; tests/release/full-package.py",
+      "issue": "Earlier acceptance used one artifact and the same report across revisions.",
+      "remediation": "Build actual distinct C33/current source packages; old/current engine scan separate unsafe/safe reports; verify both after freshly authorized rollback. Identical binary is explicitly reported.",
+      "status": "resolved",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "C35-R06",
+      "severity": "medium",
+      "path": "docs/release/SIGNED_CANDIDATE.md; scripts/install-release.py",
+      "issue": "Root/volume rollback and arbitrary schema changes outside local trust model.",
+      "remediation": "Explicit trusted owner and compatibility attestation; no rollback of authority or report data.",
+      "status": "documented limitation",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "C35-R07",
+      "severity": "medium",
+      "path": "scripts/sign-release.mjs; docs/release/SIGNED_CANDIDATE.md",
+      "issue": "Production signer not provisioned.",
+      "remediation": "Offline maintainer utility and out-of-band fingerprint; CI ephemeral keys, production provisioning/publication remain later release actions.",
+      "status": "documented limitation",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "C35-R08",
+      "severity": "high",
+      "path": "scripts/install-release.py; tests/release/installer-recovery.py",
+      "issue": "Prior CI failed unsafe_output_path because pathlib parents=True created intermediate directories with default mode.",
+      "remediation": "Explicit private component mkdir, verify exact directory inventory, private state file and exclusive lock. Full-package rerun succeeded with 0700 nested directory regression.",
+      "status": "resolved",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    },
+    {
+      "id": "C35-R09",
+      "severity": "medium",
+      "path": "crates/core/src/flow.rs; crates/cli/src/findings_frontend.rs; scripts/benchmark-local.mjs; scripts/clone-smoke.mjs",
+      "issue": "Historical C30 constraints remain: limited rule coverage, unkeyed local source digest, per-worker bounds and clean transport clone rather than independent consumer host.",
+      "remediation": "Retain explicit limitations, real regressions and C36 independent host requirement.",
+      "status": "documented limitation",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746266"
+    }
+  ],
+  "commands": [
+    {
+      "command": "Pinned binary CI clean checkout and source proof",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746270"
+    },
+    {
+      "command": "Repository contract validation",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746222"
+    },
+    {
+      "command": "npm run validate:plan; Python plan validation",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746309"
+    },
+    {
+      "command": "Pinned resource and lock validation",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746208"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline; real runtime/storage/provider/ENOSPC/browser integration",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746266"
+    },
+    {
+      "command": "npm test (43 passed); contracts, storage, 33 Chromium tests, clean transport clone and guide walkthrough",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746254"
+    },
+    {
+      "command": "Native package real installed engine acceptance",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746197"
+    },
+    {
+      "command": "Two independent clean full builds; actual signed old/current install, rollback and recovery, packaged browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+    }
+  ],
+  "limitations": [
+    "Linux x86_64, Ubuntu 24.04.5 local owner-private filesystem only. No hostile same-UID/root, whole-volume rollback, remote filesystem or power-loss hardware guarantee.",
+    "Two different source commits and ZIP digests were independently built; engine binaries were byte-identical, as engine code did not change. Actual distinct unsafe/safe report bytes persisted across the signed upgrade and rollback. No arbitrary future engine/schema compatibility claimed; operator explicitly verifies compatibility before rollback.",
+    "Signing and verification use real ephemeral Ed25519 test keys and an independently supplied fingerprint in CI. Production trust root enrollment, release signing with that identity and publication are not performed; maintainer provisions it independently for release.",
+    "The installer reports typed local CLI outcomes; actual installed engine/storage and separately extracted identical package's browser viewer exercised. No browser-mediated update endpoint or automatic process restart; source-build path remains supported.",
+    "Cumulative layer-level implementation-agent self-review builds on prior source-bound reviews and inspected active layer entrypoints and changed paths, not independent approval, exhaustive line-by-line audit or proof of absence of vulnerabilities.",
+    "The exact successful tested merge tree is historical evidence. This evidence/documentation-only closing commit is separately subject to final CI; its tree is not the historical tested tree."
+  ]
+}

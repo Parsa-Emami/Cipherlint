@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "ddb76e4c80b37fc11df379b5386efc0aba05213d",
-  "tested_commit": "45e48ea7538415fdd958331c75e5bcea36e8393c",
-  "tested_tree": "cc29bf64eacb8a591d6360b87bb049e903537551",
-  "tested_source_identity": "sha256:2d63fcb9d6c120e1894911ecd77c8d817fbe4cb113fe66deb5710d5506b16033",
+  "base_commit": "fc6640e43495aa34a3fd25ca4f59cefc0a532104",
+  "tested_commit": "11c19163acdb2b6a451d11bd9e3424cfff29f5c4",
+  "tested_tree": "56ca804f21acbedfd3f73ee209bbad3ee718d90e",
+  "tested_source_identity": "sha256:b9f20b23140f21358007f036670b1718cd3a1605019c807283746ddd9c21f7ea",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -37,62 +37,74 @@
     "C30",
     "C31",
     "C32",
-    "C33"
+    "C33",
+    "C34",
+    "C35"
   ],
   "current_core_ready": true,
-  "next_task": "C34",
+  "next_task": "C36",
   "blockers": [
-    "Private vulnerability reporting setting not readable or writable through connected GitHub API; maintainer must verify reporter-facing private route."
+    "C36 dedicated independent clean environment has not yet completed actual CI; canonical evidence pending."
   ],
   "protected_paths_changed": [],
   "commands": [
     {
-      "command": "npm run validate:plan",
+      "command": "Pinned binary CI clean checkout and source proof",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495875"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746270"
     },
     {
-      "command": "cargo test --workspace --locked --offline; runtime lifecycle and integration; isolated provider failure browser; evidence replacement",
+      "command": "Repository contract validation",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495853"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746222"
     },
     {
-      "command": "npm run test:browser (32 tests, actual 360 and 1440 viewport keyboard/table and N-1 compatibility)",
+      "command": "npm run validate:plan; Python plan validation",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495849"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746309"
     },
     {
-      "command": "npm run test:clone; npm run package:web",
+      "command": "Pinned resource and lock validation",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495849"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746208"
     },
     {
-      "command": "full package reproducibility and relocated viewer acceptance",
+      "command": "cargo test --workspace --locked --offline; real runtime/storage/provider/ENOSPC/browser integration",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495691"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746266"
     },
     {
-      "command": "native package clean install and constrained performance",
+      "command": "npm test (43 passed); contracts, storage, 33 Chromium tests, clean transport clone and guide walkthrough",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495814"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746254"
+    },
+    {
+      "command": "Native package real installed engine acceptance",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746197"
+    },
+    {
+      "command": "Two independent clean full builds; actual signed old/current install, rollback and recovery, packaged browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
     }
   ],
-  "continuation": "C34 technical CI passed on recorded merge tree; do not mark verified until confidential reporting is actually confirmed and canonical evidence is complete.",
+  "continuation": "C35 verified and merged. C36 preparation branch integrated onto current main; inspect independent-onboarding marker, exact source identity, observed durations/failures and all regressions before marking C36 verified.",
   "c34_observed_ci": {
-    "tested_merge_commit": "5057ec8dcf4208b70a94297b345801ac17d763ad",
-    "tested_tree": "97d3c33da60bc7a77526ef0543b3d09c52405e1c",
-    "pr_head": "dd498cae424a746336fcbcb8ce5b85d5f0ab257e",
+    "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
+    "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
+    "pr_head": "fd1e8806bfbb4fe0c58d5930ed916fdf430abe6e",
     "workflow_runs": [
-      47786937919,
-      47786938055,
-      47786938037,
-      47786938101,
-      47786938148,
-      47786937962,
-      47786937990,
-      47786937983
+      47789047268,
+      47789047196,
+      47789047263,
+      47789047118,
+      47789047127,
+      47789047250,
+      47789047102,
+      47789047197
     ],
-    "web_job": 146519364181,
+    "web_job": 146526417619,
     "browser_tests_passed": 33,
     "guide_sha256": "fb8fee3e30473b8f960ac1497d8fb18d46947ede65c1f6c7469e5b040d00aeeb",
     "report_sha256": "9b35b6437d1309e3cc6b31458b399f9e08ef191e7e0c722cb6c7825ab3b914e0",
@@ -104,6 +116,65 @@
     },
     "restored": true,
     "no_source_execution": true,
-    "private_reporting_confirmed": false
+    "private_reporting_confirmed": true,
+    "private_reporting_evidence": {
+      "enabled": true,
+      "source": "Repository owner supplied screenshot, 2026-12-07, Parsa-Emami/Cipherlint > Settings > Advanced Security > Private vulnerability reporting; Disable button shown.",
+      "route": "https://github.com/Parsa-Emami/Cipherlint/security/advisories/new",
+      "reporter_account_tested": false,
+      "api_verified": false,
+      "test_report_submitted": false
+    }
+  },
+  "c35_prior_ci": {
+    "head": "ad6b505be91af8b66c5704ad57f9010ab116454c",
+    "tested_commit": "9172ccd392e25e4591f756f1fc5d2c3bbd5256ad",
+    "source_identity": "sha256:c27c28ea0e0dcfcd07e2f40856055c0aa0801d31140548b8c1ebffbbcf3ece61",
+    "workflow_runs": [
+      47789269374,
+      47789269452,
+      47789269396,
+      47789269445,
+      47789269449,
+      47789269655,
+      47789269410,
+      47789269434
+    ],
+    "all_passed": true,
+    "scope": "same binary two signed revisions; actual report storage; not rollback certification"
+  },
+  "c35_observed_ci": {
+    "head": "54fd4b6e830889ca24aa98543afc5f6c6e71134d",
+    "tested_commit": "11c19163acdb2b6a451d11bd9e3424cfff29f5c4",
+    "tested_tree": "56ca804f21acbedfd3f73ee209bbad3ee718d90e",
+    "source_identity": "sha256:b9f20b23140f21358007f036670b1718cd3a1605019c807283746ddd9c21f7ea",
+    "workflow_runs": [
+      47793746270,
+      47793746222,
+      47793746309,
+      47793746208,
+      47793746266,
+      47793746254,
+      47793746197,
+      47793746274
+    ],
+    "full_package_job": 146542200858,
+    "signed_upgrade_rollback": {
+      "archive_sha256": "eb8f280785a989dcd0d5e738968e8090b4ccfa892bd832fd24e91288b8ae2f5b",
+      "prior_archive_sha256": "54931b9d49f72391f80c89319e7a31e81e3031ac0be9723a79574128e84dbbd5",
+      "revision_floor": 4,
+      "source_commit": "11c19163acdb2b6a451d11bd9e3424cfff29f5c4",
+      "source_tree": "56ca804f21acbedfd3f73ee209bbad3ee718d90e",
+      "prior_commit": "ddb76e4c80b37fc11df379b5386efc0aba05213d",
+      "prior_tree": "9ff74fa8e77785ec5574355c0fcb6b17925012e6",
+      "report_sha256": "91094fd1b61b661bd3c9afbc96c2abe3ea01c19226cae54353719dbd77c2d61f",
+      "distinct_source_packages": true,
+      "distinct_engine_binaries": false,
+      "newer_report_preserved": true,
+      "newer_report_sha256": "975ffe958a27a30ed560f91514aecff79788494ef273b930b2533c844bb345cc",
+      "production_key": false
+    },
+    "installer_recovery_marker": "C35_INSTALLER_RECOVERY_PASS actual_SIGKILL_staged_generation_authority actual_ENOSPC replay_rejected payload_tamper_rejected private_nested_dirs writer_lock unknown_directory_rejected",
+    "production_key": false
   }
 }

@@ -191,16 +191,16 @@
     "restore": "new private store from digest-verified report; baseline input re-evaluated with original private key",
     "scope": "bounded local PHP/Python reference workflow; no network scan admission"
   },
-  "c36_candidate": {
+  "c36_acceptance": {
     "version": 1,
     "fixture": "tests/fixtures/cipherlint/C36/expected.json",
-    "scope": "Instrument existing clean transport clone; separate clean-host acceptance remains required after C35",
+    "scope": "Dedicated fresh hosted Linux runner, no application dependency cache restore, actual transport clone and public guide, real provider failure, repeat/restart/restore",
     "required": [
-      "exact public guide",
+      "public clone setup/start",
       "actual scanner and browser",
       "restart and restore",
-      "explicit negative results",
-      "record observed setup and workflow durations"
+      "missing rustup, malformed input and real provider outage",
+      "observed durations and failures"
     ],
     "customer_demand_required": false
   }

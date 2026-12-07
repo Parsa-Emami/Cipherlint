@@ -303,24 +303,28 @@
     },
     {
       "id": "C34",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Eight CI workflows passed on recorded candidate, including exact guide, 33 browser tests and real clone/recovery. Private reporting remains unconfirmed; see session handoff. Not verified."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C34.json"
+      ],
+      "source_identity": "sha256:a9863655feece54f1cf1917ff3c1829a38d30571404b8a489b415e12e92321aa",
+      "notes": "Actual clean-clone public guide, 33 browser tests, provider outage, inert HTML, keyboard/table, restart/restore and eight successful CI workflows. Private reporting enabled per repository-owner screenshot; no separate reporter account test or advisory submission claimed."
     },
     {
       "id": "C35",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C35.json"
+      ],
+      "source_identity": "sha256:b9f20b23140f21358007f036670b1718cd3a1605019c807283746ddd9c21f7ea",
+      "notes": "All eight workflows passed on exact candidate; actual signed distinct-source packages (same binary), old/new report preservation, forward rollback, SIGKILL/ENOSPC, replay and private payload; cumulative self-review recorded. Production signing identity/publication not claimed."
     },
     {
       "id": "C36",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Integrated verified C35; dedicated fresh-runner workflow, cold dependency caches, public guide measurement, real missing prerequisite and provider failure, actual repeat/restart/restore; acceptance pending CI."
     },
     {
       "id": "C37",

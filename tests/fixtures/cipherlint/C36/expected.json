@@ -1,19 +1,57 @@
 {
   "schema_version": 1,
-  "expected": {
-    "guide": "C34_GUIDE_WALKTHROUGH_PASS",
-    "workflow": "C30_PRIVATE_INSTALL_PASS",
-    "measurement": "C36_ONBOARDING_MEASUREMENT_CANDIDATE",
-    "no_source_execution": true,
-    "storage_restart_restore": true,
-    "negative_uat": true,
-    "no_browser_upload": true
+  "unsafe_exit": 1,
+  "safe_exit": 0,
+  "invalid_exit": 3,
+  "cancel_exit": 4,
+  "malformed_exit": 2,
+  "missing_exit": 3,
+  "missing_prerequisite": {
+    "exit": 1,
+    "diagnostic": "Setup failed at rustup run 1.99.1 cargo build"
   },
-  "required_durations": [
-    "setup_ms",
-    "guide_ms",
-    "browser_ms",
-    "total_ms"
+  "provider_markers": [
+    "C30_ACTUAL_SCAN_PROVIDER_FAILURE_PASS",
+    "C33_REAL_PROVIDER_OUTAGE_BROWSER_PASS",
+    "C27_REAL_UID_PROVIDER_BOUNDARY_PASS"
   ],
-  "acceptance_pending": "independent fresh host after verified C35"
+  "required_invariants": [
+    "baseline_revalidated",
+    "negative_uat",
+    "no_source_execution",
+    "no_browser_upload",
+    "storage_restart_restore"
+  ],
+  "fixtures": [
+    {
+      "id": "PY-UNSAFE-RNG",
+      "exit": 1,
+      "status": "complete",
+      "findings": 1
+    },
+    {
+      "id": "PY-SAFE-RNG",
+      "exit": 0,
+      "status": "complete",
+      "findings": 0
+    },
+    {
+      "id": "PHP-UNSAFE-RNG",
+      "exit": 1,
+      "status": "complete",
+      "findings": 1
+    },
+    {
+      "id": "PHP-SAFE-RNG",
+      "exit": 0,
+      "status": "complete",
+      "findings": 0
+    },
+    {
+      "id": "PY-INVALID-SYNTAX",
+      "exit": 3,
+      "status": "failed",
+      "findings": 0
+    }
+  ]
 }
