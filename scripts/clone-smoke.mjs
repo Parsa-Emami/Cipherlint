@@ -11,7 +11,7 @@ let server;
 
 function run(command, args, cwd, options = {}) {
   const result = spawnSync(command, args, {
-    cwd, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, ...options,
+    cwd, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: 480000, ...options,
   });
   if (result.status !== 0) {
     throw new Error(`${command} failed: ${result.stdout ?? ''}${result.stderr ?? result.error?.message ?? ''}`);
@@ -61,6 +61,11 @@ try {
     throw new Error('Incorrect readiness boundary');
   }
   if (!(await fetch(base)).ok) throw new Error('Workspace unavailable');
+  // Run actual domain and browser acceptance inside the cloned checkout, not the producer tree.
+  const logs=run(process.execPath,[process.env.npm_execpath,'run','test:browser','--','tests/browser/clone-to-value.spec.ts'],checkout);
+  const marker=logs.split('\n').find(l=>l.includes('C30_CLONE_TO_VALUE_PASS '));
+  if(!marker||!(/1 passed/.test(logs)))throw Error('Missing actual clean-clone domain workflow proof');
+  console.log('C30_PRIVATE_INSTALL_PASS '+JSON.stringify({source_tree:tree,source_commit:run('git',['rev-parse','HEAD'],root),cloned_commit:commit,workflow:JSON.parse(marker.slice(marker.indexOf('{'))),scope:'real clean transport clone, setup, local CLI/browser, restart and restore'}));
   console.log(JSON.stringify({
     passed: true, stagedTree: tree,
     proof: 'real git clone -> npm run setup -> supervised runtime and web startup', coreReady: false,

@@ -34,14 +34,14 @@ fn candidate(s:&SourceFile,rule:&str,digest:&str,api:&'static str,category:&'sta
  Candidate{path:s.path.clone(),language:language(s),rule_id:rule.into(),rule_version:findings::VERSION,pack_digest:digest.into(),api,category,span,matched_facts,explanation,remediation,limitation,disposition}
 }
 fn push(v:&mut Vec<Candidate>,x:Candidate)->Result<(),i32>{if v.len()>=findings::MAX_FINDINGS{return Err(error("size_limit",2))}v.push(x);Ok(())}
-fn file(s:&SourceFile,p:&Packs,v:&mut Vec<Candidate>,d:Instant,c:&AtomicBool)->Result<(bool,usize),i32>{
+fn file(s:&SourceFile,p:&Packs,v:&mut Vec<Candidate>,d:Instant,c:&AtomicBool)->Result<(bool,usize,Option<Status>),i32>{
  check(d,c)?;
  let rng=flow::analyze_keys(s,d,c).map_err(parser_fail)?;
  let key=flow::analyze_key_nonce(s,d,c).map_err(parser_fail)?;
  let hash=hash_context::analyze(s,d,c).map_err(parser_fail)?;
  let tls=tls_context::analyze(s,d,c).map_err(parser_fail)?;
  let parsed=[rng.status,key.status,hash.status,tls.status].iter().all(|x|*x==Status::Parsed);
- if !parsed{return Ok((false,0))}
+ if !parsed{return Ok((false,0,[rng.status,key.status,hash.status,tls.status].into_iter().find(|s|*s!=Status::Parsed)))}
  let observed=randomness::candidates(&rng.facts);
  let mut unresolved=observed.iter().filter(|x|randomness::quality(x)=="unknown").count()+key.unresolved_aead+hash.unresolved+tls.unresolved;
  for f in randomness::findings(&p.random,&rng.facts,s.language,0,256-v.len(),d,c).map_err(fail)?{
@@ -68,7 +68,7 @@ fn file(s:&SourceFile,p:&Packs,v:&mut Vec<Candidate>,d:Instant,c:&AtomicBool)->R
   let x=tls.observations.get(f.observation).ok_or_else(||fail(Error::Invalid))?;
   push(v,candidate(s,&f.rule_id,p.tls.digest(),x.api,x.option,x.span,&[],"Explicit candidate TLS verification disablement.",f.remediation,"Direct known TLS APIs only; test suppression is not authenticated authorization.",f.disposition))?;
  }
- Ok((true,unresolved))
+ Ok((true,unresolved,None))
 }
 pub struct BaselineInput{key:baseline::Key,entries:Vec<baseline::Entry>,now:u64}
 fn baseline_fail(e:baseline::Error)->i32{match e{baseline::Error::Invalid=>error("invalid_contract",2),baseline::Error::Limit=>error("size_limit",2),baseline::Error::Provider=>error("provider_unavailable",3),baseline::Error::Deadline=>error("deadline_exceeded",4),baseline::Error::Cancelled=>error("cancelled",4)}}
@@ -81,11 +81,12 @@ pub fn baseline_input(mut v:Value)->Result<(Value,Option<BaselineInput>),i32>{
 }
 pub fn run(inventory:Inventory,p:Packs,d:Instant,c:&AtomicBool,sarif:bool,baseline_input:Option<BaselineInput>,scan:Option<(&str,&str)>)->i32{
  if inventory.files.len()>128{return error("file_limit",3)}
- let mut source_hashes=Vec::new();let mut macs=BTreeMap::new();let mut candidates=Vec::new();let mut files=Vec::new();let(mut parsed,mut unresolved)=(0usize,0usize);
+ let mut scan_diagnostics=Vec::new();let mut source_hashes=Vec::new();let mut macs=BTreeMap::new();let mut candidates=Vec::new();let mut files=Vec::new();let(mut parsed,mut unresolved)=(0usize,0usize);
  for s in inventory.files{
   if scan.is_some(){let h=match portable::digest(&s.bytes){Ok(h)=>h,Err(_)=>return error("provider_unavailable",3)};source_hashes.push((s.path.clone(),h));}
-  let start=candidates.len();let (ok,u)=match file(&s,&p,&mut candidates,d,c){Ok(x)=>x,Err(e)=>return e};
+  let start=candidates.len();let (ok,u,parser_status)=match file(&s,&p,&mut candidates,d,c){Ok(x)=>x,Err(e)=>return e};
   if candidates.len()>start{if let Some(b)=&baseline_input{match baseline::fingerprint(&b.key,&s.path,&s.bytes,d,c){Ok(mac)=>{macs.insert(s.path.clone(),mac);},Err(e)=>return baseline_fail(e)}}}
+  if scan.is_some(){if let Some(status)=parser_status{let (code,message)=match status{Status::SyntaxError=>("syntax_error","Source syntax is invalid."),Status::ResourceLimit=>("size_limit","Parser resource bound reached."),Status::InvalidEncoding=>("unsupported_syntax","Source encoding is unsupported."),_=>("unsupported_syntax","Parser did not establish supported syntax coverage.")};scan_diagnostics.push(json!({"code":code,"path":s.path,"message":message}));}else if u>0{scan_diagnostics.push(json!({"code":"unsupported_syntax","path":s.path,"message":"Unresolved candidate context; no complete analysis claim."}));}}
   if ok{parsed+=1}unresolved+=u;files.push(json!({"path":s.path,"language":language(&s),"bytes":s.bytes.len(),"parsed":ok,"unresolved":u}));
  }
  let findings=match findings::assign(candidates,d,c){Ok(v)=>v,Err(e)=>return identity_fail(e)};
@@ -97,11 +98,7 @@ pub fn run(inventory:Inventory,p:Packs,d:Instant,c:&AtomicBool,sarif:bool,baseli
   // C04 result is a compatibility projection of the same bounded findings.
   // All candidates remain visible, including test-marked findings; no implicit suppression.
   let source_digest=match serde_json::to_vec(&("cipherlint-source-v1",source_hashes)).ok().and_then(|v|portable::digest(&v).ok()){Some(h)=>h,None=>return error("provider_unavailable",3)};
-  let mut diagnostics=Vec::new();
-  for file in &files{
-   if file["parsed"]==false{diagnostics.push(json!({"code":"unsupported_syntax","path":file["path"],"message":"Parser did not establish supported syntax coverage; inspect the detailed parser report."}));}
-   else if file["unresolved"].as_u64().unwrap_or(0)>0{diagnostics.push(json!({"code":"unsupported_syntax","path":file["path"],"message":"Unresolved candidate context; no complete analysis claim."}));}
-  }
+  let mut diagnostics=scan_diagnostics;
   if files.is_empty(){diagnostics.push(json!({"code":"unsupported_syntax","path":"workspace","message":"No supported source files discovered."}));}
   let rows:Vec<Value>=findings.iter().map(|f|{let x=&f.candidate;json!({"finding_id":f.id.strip_prefix("cl1-").expect("assigned identity"),"rule_id":x.rule_id,"severity":"high","confidence":"medium","language":x.language,"path":x.path,"start":{"line":x.span.start_line,"column":x.span.start_column},"end":{"line":x.span.end_line,"column":x.span.end_column},"explanation":format!("{} {}",x.explanation,x.limitation),"remediation":x.remediation})}).collect();
   let result=json!({"schema_version":"1","scan_id":request,"source_digest":source_digest,"rule_pack_digest":p.digest,"engine_version":env!("CARGO_PKG_VERSION"),"status":if complete{"complete"}else if parsed>0{"partial"}else{"failed"},"findings":rows,"coverage":{"complete":complete,"files_discovered":files.len(),"files_analyzed":parsed,"files_skipped":0,"files_failed":files.len()-parsed,"diagnostics":diagnostics}});

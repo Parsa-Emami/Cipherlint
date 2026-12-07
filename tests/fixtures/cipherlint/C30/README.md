@@ -1,0 +1,1 @@
+Apache-2.0 synthetic reference workflow. Original C01 source and labels are unchanged. Additional negative fixture is generated from a literal harmless source marker inside an isolated test directory. Expected exit codes are for the new C04 compatibility scan projection, not full language/security coverage.

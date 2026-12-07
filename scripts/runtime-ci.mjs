@@ -80,13 +80,14 @@ await suite('enospc',()=>{
 });
 await suite('browser',()=>{
  const log=npmRun('run','test:browser');
- assert(Number(log.match(/(?:^|\n)\s*(\d+) passed \(/)?.[1]) >=29,'Missing browser domain tests');assert(log.includes('C22 actual findings stay local')&&log.includes('C22 rejects invalid imports')&&log.includes('C22 cancelled and superseded'),'Missing C22 privacy tests');return log;
+ assert(Number(log.match(/(?:^|\n)\s*(\d+) passed \(/)?.[1]) >=30,'Missing browser domain tests');assert(log.includes('C30_CLONE_TO_VALUE_PASS'),'Missing C30 actual local workflow');assert(log.includes('C22 actual findings stay local')&&log.includes('C22 rejects invalid imports')&&log.includes('C22 cancelled and superseded'),'Missing C22 privacy tests');return log;
 });
 const fixtures=new Map();
-for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15','C16','C17','C18','C19','C20','C21','C22','C23','C24','C25','C26','C27','C28','C29']){
+for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15','C16','C17','C18','C19','C20','C21','C22','C23','C24','C25','C26','C27','C28','C29','C30']){
  const dir='tests/fixtures/cipherlint/'+phase;
  for(const name of (await readdir(resolve(root,dir))).sort())fixtures.set(dir+'/'+name,await readFile(resolve(root,dir,name)));
 }
+fixtures.set('tests/scenarios/clone-to-value.json',await readFile(resolve(root,'tests/scenarios/clone-to-value.json')));
 fixtures.set('tests/scenarios/target-workload.json',await readFile(resolve(root,'tests/scenarios/target-workload.json')));
 fixtures.set('fuzz/fuzz_targets/parser.rs',await readFile(resolve(root,'fuzz/fuzz_targets/parser.rs')));
 fixtures.set('benchmarks/corpus-manifest.json',await readFile(resolve(root,'benchmarks/corpus-manifest.json')));
