@@ -240,10 +240,10 @@
     },
     {
       "id": "C27",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Direct loopback authority, read admission, environment minimization, security matrix and real negative UAT committed. Exact CI and evidence pending."
     },
     {
       "id": "C28",

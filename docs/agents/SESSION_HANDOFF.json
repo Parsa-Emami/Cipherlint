@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "0e7adb2677f71efdd765c1b714680b4e083efb57",
+  "base_commit": "fa22f1eb209dee3509908f57a50e35891e3d6896",
   "tested_commit": "fcf8ff88363b8bae34bdb7550137fd66a72755ef",
   "tested_tree": "3091bcb888123d8cf4a786dd5861e34dfa3c4109",
   "tested_source_identity": "sha256:82e0fc9c233bc0f634716c0d4702a0e46cff6a05792f36ab56a55de0d5774ad2",
@@ -34,7 +34,9 @@
   ],
   "current_core_ready": false,
   "next_task": "C27",
-  "blockers": [],
+  "blockers": [
+    "C27 current source CI and negative UAT acceptance pending"
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -73,5 +75,5 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080278"
     }
   ],
-  "continuation": "C27 negative security UAT and enabled-surface authorization. C30 mandatory cumulative review."
+  "continuation": "Verify actual security UAT across enabled local surfaces and C26 native workflow, fix critical/high or block unsupported profile. C30 cumulative review mandatory."
 }
