@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "ba85bc348bd1e6debb8f712cefa23f993aa3fe40",
+  "reviewed_commit": "1ae1315c652e898829d82285321726fba3dd2571",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -63,10 +63,13 @@
     "bounded worker output, generated AST failure and local preview preservation",
     "dedicated local report viewer with filters, matched facts, coverage and transactional import",
     "pinned binary CI adapter with exact source build, separate artifact verification and local SARIF policy exits",
-    "versioned 56-case synthetic quality benchmark, actual per-rule/language/split metrics and local viewer"
+    "versioned 56-case synthetic quality benchmark, actual per-rule/language/split metrics and local viewer",
+    "deterministic bounded PHP/Python parser, IR, flow and contract mutation campaigns",
+    "TLS exact import alias provenance and fail-closed ambiguity coverage",
+    "C01-C25 cumulative review with real benchmark regression"
   ],
   "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, rule compiler, RNG, key/nonce, hash/KDF, TLS, stable finding IDs, JSON/SARIF and expiring baseline verified; full scanner pending; bounded Linux analysis worker verified",
-  "next_task": "C25",
+  "next_task": "C26",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

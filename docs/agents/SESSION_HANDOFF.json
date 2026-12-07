@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "9af765dea4f4c29766b03f4720fbfe06bcffec3b",
-  "tested_commit": "ba85bc348bd1e6debb8f712cefa23f993aa3fe40",
-  "tested_tree": "5317450d23979cfc06a74ba041f70d95a6acd6c2",
-  "tested_source_identity": "sha256:5e6d83e7680faac0e13b9a0d554d7197fe3e76dfdb1db4fcd0c0bea048d96fe0",
+  "base_commit": "bda7c6bf82c7070ec01bc8620ea7d48e183914eb",
+  "tested_commit": "1ae1315c652e898829d82285321726fba3dd2571",
+  "tested_tree": "fd732dd79df2fd64c64b60a35b2a023f4877df4d",
+  "tested_source_identity": "sha256:eb724fe29873059ad352f84f3797296bf7022104305338fddaddcbd312f4979b",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -28,33 +28,74 @@
     "C21",
     "C22",
     "C23",
-    "C24"
+    "C24",
+    "C25"
   ],
   "current_core_ready": false,
-  "next_task": "C25",
+  "next_task": "C26",
   "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
       "command": "python3 scripts/plan.py validate",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47763542280"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712878"
+    },
+    {
+      "command": "npm run validate:plan; npm test; cargo test --workspace --locked (web-foundation)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712889"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs; python3 scripts/verify-active-lock.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712871"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712846"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline -- --list",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
     },
     {
       "command": "cargo test --workspace --locked --offline",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47763542306"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
     },
     {
-      "command": "node --test --test-reporter=tap (runtime suite including quality.test.mjs)",
+      "command": "cargo test -p cipherlint-core --locked --offline --test regressions -- --nocapture",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47763542306"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "command": "node --test --test-reporter=tap (runtime suite including fuzz.test.mjs and quality.test.mjs)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "command": "cargo test -p cipherlint-core --locked --offline --test portable actual_disk_full_recovery -- --exact --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
     },
     {
       "command": "node $C06_NPM_CLI run test:browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47763542306"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712949"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/runtime/pinned-ci.test.mjs (downloaded pinned artifact)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47764712856"
     }
   ],
-  "continuation": "C25 mandatory cumulative review and fuzzing. Investigate held-out TLS alias false-clean; preserve original C24 measurements and labels, rerun as regression. Four incomplete hardcoded-key cases remain explicit."
+  "continuation": "C26 native packaging. C25 review and actual mutation campaigns passed; preserve current TLS alias remediation and all CI. Historical C23 producer remains C21; pin actual new artifacts for packaging/signing. C30 next mandatory cumulative review. No independent audit or full scanner claim."
 }

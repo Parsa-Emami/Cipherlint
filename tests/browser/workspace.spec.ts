@@ -247,3 +247,16 @@ test('C24 actual quality report recomputes metrics and keeps imports local',asyn
  const total=r.groups.find((g:{split:string;language:string;rule:string})=>g.split==='development'&&g.language==='python'&&g.rule==='all');await expect(panel.getByRole('row',{name:/Micro total/})).toContainText((total.f1_bp/100).toFixed(2)+'%');
  r.groups[0].tp++;await page.getByLabel('Choose JSON file').setInputFiles({name:'bad-quality.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(r))});await expect(page.getByRole('alert')).toContainText('invalid_contract');await expect(page.getByRole('alert')).toContainText('Previous preview retained');expect(requests).toEqual([]);
 });
+
+test('C25 actual alias finding and ambiguous import retain explicit coverage and safe preview',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c25-browser-'));try{
+ await mkdir(join(root,'src'));const config=JSON.parse(await readFile('tests/fixtures/cipherlint/C18/config.json','utf8'));const pack=spawnSync('target/debug/cipherlint',['findings-digest']);expect(pack.status).toBe(0);config.rule_pack_digest=pack.stdout.toString().trim();const args=['check-findings','--config','-','--root',root];
+ const run=async(name:string)=>{await writeFile(join(root,'src','case.py'),await readFile('tests/fixtures/cipherlint/C25/'+name));return spawnSync('target/debug/cipherlint',args,{input:JSON.stringify(config),timeout:10000})};
+ await page.goto('/');await expect(page.getByTestId('engine-health')).toContainText('Local Rust runtime ready.');const requests:string[]=[];page.on('request',r=>{if(r.method()!=='GET'||new URL(r.url()).pathname!=='/api/v1/engine/health')requests.push(r.url())});
+ const choose=async(name:string,buffer:Buffer)=>page.getByLabel('Choose JSON file').setInputFiles({name,mimeType:'application/json',buffer});
+ const a=await run('tls-alias.py');expect(a.status).toBe(0);await choose('alias.json',a.stdout);const panel=page.getByTestId('stable-findings-outcome');await expect(panel).toContainText('tls-verification-disabled');
+ const b=await run('tls-alias-shadow.py');expect(b.status).toBe(3);await choose('ambiguous.json',b.stdout);await expect(panel).toContainText('Incomplete or unverified coverage');await expect(panel).toContainText('0 findings');
+ await choose('bad.json',Buffer.from('{"schema_version":"1","schema_version":"1"}'));await expect(page.getByRole('alert')).toContainText('Previous preview retained');await expect(page.getByRole('heading',{name:'ambiguous.json'})).toBeVisible();expect(requests).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});

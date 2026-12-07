@@ -29,3 +29,13 @@ fn run(lang:Language,path:&str,bytes:&[u8])->(core::Analysis,Vec<tls::Finding>){
  assert_eq!(tls::evaluate(&a,&p,0,d,&c),Err(Error::Limit));assert_eq!(tls::evaluate(&a,&p,256,d,&AtomicBool::new(true)),Err(Error::Cancelled));assert_eq!(tls::evaluate(&a,&p,256,Instant::now(),&c),Err(Error::Deadline));
  let(a,f)=run(Language::Php,"src/a.php",format!("<?php {}", "curl_setopt($ch,CURLOPT_SSL_VERIFYPEER,false);\n".repeat(257)).as_bytes());assert_eq!(format!("{:?}",a.status),"ResourceLimit");assert!(f.is_empty());
 }
+
+#[test]fn tls_alias_provenance_and_false_clean_regression(){
+ for src in [b"import requests as client\nclient.post(url, verify=False)\n".as_slice(),b"import requests as session_api\nsession_api.get(url, verify=False)\n"]{
+  let(a,f)=run(Language::Python,"src/a.py",src);assert_eq!(a.unresolved,0);assert_eq!(f.len(),1);assert_eq!(f[0].rule_id,"tls-verification-disabled");
+ }
+ let(a,f)=run(Language::Python,"src/a.py",b"import requests as client\nclient.get(url, verify=True)\n");assert_eq!(a.unresolved,0);assert!(f.is_empty());
+ for src in [b"import requests as client\nclient=other\nclient.get(url, verify=False)\n".as_slice(),b"import requests as client\nalias=client\nalias.post(url, verify=False)\n",b"from requests import get\nget(url, verify=False)\n",b"import requests as client\nclient.get(url, verify=flag)\n",b"import requests as client\nclient.post(url, verify=False)\nimport other as client\n",b"import requests\nrequests.Session()\n"]{
+  let(a,f)=run(Language::Python,"src/a.py",src);assert!(a.unresolved>0,"{src:?}");assert!(f.is_empty(),"{src:?}");
+ }
+}

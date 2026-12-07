@@ -222,10 +222,12 @@
     },
     {
       "id": "C25",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C25.json"
+      ],
+      "source_identity": "sha256:eb724fe29873059ad352f84f3797296bf7022104305338fddaddcbd312f4979b",
+      "notes": "Actual deterministic mutation fuzz, TLS alias false-clean correction, current-source benchmark regression, eight-dimension cumulative review and CI verified."
     },
     {
       "id": "C26",

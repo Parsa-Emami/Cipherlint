@@ -1,0 +1,1 @@
+Apache-2.0 synthetic fixtures. Fixed TLS alias false-clean reproducer from C24, shadowed alias and unsupported import. The mutation campaign uses prior licensed C01/C15/C16/C17 seeds plus static malformed and invalid-UTF8 bytes. No source execution. Native crashes must be reproduced and minimized before acceptance; no crash is presumed to exist.
