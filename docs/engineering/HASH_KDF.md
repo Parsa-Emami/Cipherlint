@@ -1,0 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# C16 initial context analysis (not verified)
+
+The first implementation slice distinguishes explicit module-level password-hash assignment and file checksum assignment in the existing bounded PHP/Python AST. Direct named inputs and targets are syntactic context hints, not proof of database persistence. It recognizes selected fast hashes, password_hash and PBKDF2, redacts source material, and flags PBKDF2 iteration literals at or below 1000 as a deliberately narrow low-work floor, not a recommended setting or an endorsement of larger values. Dynamic algorithms, aliases, non-top-level scopes, keyword bindings and broader data flow are not supported in this slice. No source execution. The existing CLI/browser remain unchanged. Full C16 requires typed CLI/browser integration, complete negative cases, source-bound test evidence and verification. No evidence or verified status is claimed.
