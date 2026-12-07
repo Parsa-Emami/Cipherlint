@@ -177,10 +177,12 @@
     },
     {
       "id": "C20",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C20.json"
+      ],
+      "source_identity": "sha256:33c23d368b97d826849131f5126f75c9c19ce33dbadac458c65c1cf23fd16b18",
+      "notes": "Actual expiry/content/rule-bound baseline with visible decisions and local browser validation; cumulative C01–C20 review and regressions passed."
     },
     {
       "id": "C21",

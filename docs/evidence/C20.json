@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C20",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Local expiring baseline with explicit rationale, keyed exact captured-file content binding and rule-pack identity, visible decisions, historical local browser validation, actual restart and negative regressions, and mandatory cumulative review",
+  "tested_commit": "488b98888138e9c6d3aaef10cf6e8f5a7bdebb4d",
+  "tested_tree": "1ba3229b7d5ed23f048e59ae27bceb3a88b65f02",
+  "pr_head": "87426724d157a068eb5a5225f23dbe31b6de481d",
+  "source_identity": "sha256:33c23d368b97d826849131f5126f75c9c19ce33dbadac458c65c1cf23fd16b18",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C20/README.md": "bc2b83d4e5f96fc3fc4df44780727fe2c754c9fbe13095efe4517a89c9726bf4",
+    "tests/fixtures/cipherlint/C20/config.json": "d8ccb1d8af36f5734d6921627b2aeccfd73951db0dde6f950ce98283a8cc2af7",
+    "tests/fixtures/cipherlint/C20/expected.json": "9b6ac38e19c50570e8c041193e3e4ed496a8f98eb12b7674fa7e81c906643cde",
+    "tests/fixtures/cipherlint/C20/invalid.py": "39cb122ed14c245d14faa43bfb74e207daf4076e8a660481abd0177285217513",
+    "tests/fixtures/cipherlint/C20/safe.py": "69a9018a9f428e150f8debf70bbad7d7a723544a489f40898adbea597fdfadaa",
+    "tests/fixtures/cipherlint/C20/suppressed.py": "6f5e0c3f0c06014b4f95721babbce54b4240d3ff86e4c70886c07665cf3aa87c",
+    "tests/fixtures/cipherlint/C20/unsafe.py": "3bb374ad272ffaf92749fb424b40ab107e9c798a594205ff2c550b22c8a67caf"
+  },
+  "commands": [
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709417"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709365"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709365"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709365"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709433"
+    },
+    {
+      "command": "python3 -m unittest discover -s tests/engineering -p 'test_*.py' -v",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709433"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709451"
+    },
+    {
+      "command": "python3 scripts/verify-active-lock.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709451"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709382"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline -- --list",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709382"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709382"
+    },
+    {
+      "command": "node --test --test-reporter=tap (collected runtime integration suite including tests/runtime/baseline.test.mjs)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709382"
+    },
+    {
+      "command": "cargo test -p cipherlint-core --locked --offline --test portable actual_disk_full_recovery -- --exact --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709382"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47757709382"
+    }
+  ],
+  "results": {
+    "rust_workspace_tests": 94,
+    "real_enospc_additional_rust_execution": 1,
+    "c20_rust_tests": 3,
+    "cumulative_review_rust_regressions": 1,
+    "runtime_integration_tests": 31,
+    "browser_tests": 19,
+    "official_sarif_schema_successful_validations": 4,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47757709382,
+    "ci_runs": [
+      47757709382,
+      47757709417,
+      47757709451,
+      47757709365,
+      47757709433
+    ],
+    "scanner_ready": false,
+    "review": {
+      "path": "docs/reviews/C20.json",
+      "dimensions": 8,
+      "findings": 7,
+      "resolved": 4,
+      "documented_limitations": 3,
+      "unresolved_critical_high": 0
+    },
+    "observed": [
+      "Known HMAC vector, exact expiry boundary, changed source/key/path/pack, duplicate/invalid entries and incomplete fail-closed passed.",
+      "Actual CLI snapshot and reviewed entries retained findings; expired and changed content reactivate with same stable ID; missing/invalid input rejected, accepted caller bytes unchanged across restart, no source execution.",
+      "Browser imports historical baseline and recomputes decision states and counters, rejects inconsistent suppression, no report POST.",
+      "C16 alias/loop/mutation regression and C01–C19 cumulative tests passed."
+    ]
+  },
+  "limitations": [
+    "Whole-file keyed MAC conservatively invalidates suppression after any edit; user must retain private per-workspace key and trusted local clock. No independent authorization or anti-clock-rollback guarantee.",
+    "Baseline is a separate local JSON overlay and does not export C20 suppression to SARIF; combination explicitly rejected. Prior C18/C19 outputs remain unchanged.",
+    "C20 review is self-review of active layers and prior evidence, not an independent exhaustive audit; full scanner and release readiness remain false."
+  ]
+}

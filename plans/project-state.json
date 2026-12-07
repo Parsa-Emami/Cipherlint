@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "8278a8a11e5e7d144d7a78fa419d20f7506c3dce",
+  "reviewed_commit": "488b98888138e9c6d3aaef10cf6e8f5a7bdebb4d",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -55,10 +55,13 @@
     "unified C14-C17 candidate findings with fact spans, rule pack links and local browser identity validation",
     "separate Rust output crate with deterministic JSON and SARIF 2.1.0 export",
     "stable fingerprints, workspace-relative locations, coverage and local browser download",
-    "independent official OASIS schema validation and mandatory cumulative review gates through C40"
+    "independent official OASIS schema validation and mandatory cumulative review gates through C40",
+    "explicit expiring baseline overlay with keyed whole-file fingerprints and stable rule-linked finding identities",
+    "historical typed local baseline viewer with decision consistency checks",
+    "cumulative C01–C20 review with hash provenance and shared deadline fixes"
   ],
-  "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, rule compiler, RNG, key/nonce, hash/KDF, TLS, stable finding identities and JSON/SARIF export verified; full scanner pending",
-  "next_task": "C20",
+  "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, rule compiler, RNG, key/nonce, hash/KDF, TLS, stable finding IDs, JSON/SARIF and expiring baseline verified; full scanner pending",
+  "next_task": "C21",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }
