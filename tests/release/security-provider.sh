@@ -21,7 +21,7 @@ if sudo -n unshare --mount --propagation private /bin/sh -c 'mount --bind /usr/b
 test ! -s "$root/provider.out"
 grep -q provider_unavailable "$root/provider.err"
 node_path=$(command -v node)
-sudo -n unshare --mount --propagation private /bin/sh -c 'mount --bind /usr/bin/false /usr/bin/sha256sum; exec /usr/bin/setpriv --reuid="$1" --regid="$2" --clear-groups "$3" tests/release/readiness-provider.mjs "$4"' sh "$uid" "$gid" "$node_path" "$root/store"
+sudo -n unshare --mount --propagation private /bin/sh -c 'mount --bind /usr/bin/false /usr/bin/sha256sum; exec /usr/bin/setpriv --reuid="$1" --regid="$2" --clear-groups /usr/bin/env HOME="$5" "$3" tests/release/readiness-provider.mjs "$4"' sh "$uid" "$gid" "$node_path" "$root/store" "$HOME"
 cmp "$root/before" "$root/store/manifest.json"
 "$exe" storage get "$root/store" accepted > "$root/after"
 cmp tests/fixtures/cipherlint/C05/report.json "$root/after"

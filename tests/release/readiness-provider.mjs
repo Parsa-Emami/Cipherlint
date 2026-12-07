@@ -6,6 +6,7 @@ import {readFile,mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {chromium} from 'playwright';
 import {launchEngine,root,binary} from '../../scripts/engine-runtime.mjs';
 import {createWebServer} from '../../scripts/serve-web.mjs';
 import {validateReadinessReport} from '../../apps/web/src/lib/readiness-report.mjs';
@@ -23,5 +24,17 @@ try{
  assert.ifError(p.error);assert.equal(p.status,3);const v=JSON.parse(p.stdout);assert.equal(v.kind,'cli-error');assert.equal(v.code,'provider_unavailable');assert.equal(v.scan_performed,false);assert.ok(!p.stdout.includes(dir));
  console.log('C30_ACTUAL_SCAN_PROVIDER_FAILURE_PASS');
  }finally{await rm(dir,{recursive:true,force:true})}
+ // Browser sees the real unavailable OS provider in this mount namespace.
+ const browser=await chromium.launch({headless:true});try{
+  const page=await browser.newPage({viewport:{width:360,height:900}});await page.goto(base);
+  await page.getByTestId('engine-health').filter({hasText:'Local Rust runtime ready.'}).waitFor();
+  await page.getByLabel('Choose JSON file').setInputFiles({name:'previous.json',mimeType:'application/json',buffer:await readFile(root+'tests/fixtures/cipherlint/C05/report.json')});
+  await page.getByTestId('report-findings-outcome').waitFor();
+  await page.getByRole('button',{name:'Check readiness'}).click();
+  const panel=page.getByTestId('readiness-outcome');await panel.waitFor();assert.match(await panel.innerText(),/providers: not ready/);assert.match(await panel.innerText(),/storage: not ready/);assert.match(await panel.innerText(),/Verify the bundled grammars/);
+  assert.match(await page.getByTestId('report-findings-outcome').innerText(),/weak-randomness-key-generation/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log('C33_REAL_PROVIDER_OUTAGE_BROWSER_PASS');
+ }finally{await browser.close()}
  console.log('C29_ACTUAL_PROVIDER_FAILURE_PASS');
 }finally{if(server){server.closeAllConnections();await new Promise(r=>server.close(r))}await engine.stop()}
