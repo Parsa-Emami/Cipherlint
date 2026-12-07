@@ -1,18 +1,16 @@
 {
   "schema_version": 1,
   "phase": "C35",
-  "status": "candidate_preflight_only",
+  "status": "candidate_installation_pending_ci",
   "passed": false,
-  "trust": "Independent operator-provisioned Ed25519 SPKI SHA-256 fingerprint; no production key enrolled",
-  "revision": "Caller-supplied trusted floor; durable acceptance is not implemented",
-  "verification": "Detached signature over canonical evidence binds archive hash and size, target, source commit/tree, revision and validity window",
+  "trust": "Operator-provisioned Ed25519 fingerprint; ephemeral CI keys only",
+  "revision": "Persistent atomic floor and selected generation; private local filesystem; no rollback of authority permitted",
   "pending": [
     "C34 verified dependency",
-    "actual CI results",
+    "actual CI results for candidate installer",
     "production trust provisioning",
-    "C31 full archive manifest binding and verified installation",
-    "durable revision state and data-safe upgrade/rollback",
-    "actual crash and disk-full recovery",
+    "distinct-version compatibility and rollback activation",
+    "actual installer SIGKILL and ENOSPC",
     "C01-C35 cumulative review",
     "source-bound C35 evidence"
   ]

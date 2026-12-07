@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Private Linux candidate installation; never executes package content."""
+import argparse, fcntl, importlib.util, json, os, re, shutil, stat, subprocess, sys, tempfile
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+spec=importlib.util.spec_from_file_location("package_full", ROOT/"scripts/package-full.py")
+pkg=importlib.util.module_from_spec(spec);spec.loader.exec_module(pkg)
+def need(ok,code):pkg.need(ok,code)
+def locked(root):
+    pkg.private(root)
+    fd=os.open(root/"writer.lock",os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW|os.O_NONBLOCK,0o600)
+    try:
+        st=os.fstat(fd)
+        need(stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid() and st.st_nlink==1 and not st.st_mode&0o077,"unsafe_lock")
+        fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        return fd
+    except BaseException:
+        os.close(fd);raise
+def publish_state(root,value):
+    fd,name=tempfile.mkstemp(prefix=".state-",dir=root)
+    try:
+        with os.fdopen(fd,"wb") as f:
+            f.write(pkg.wire(value));f.flush();os.fsync(f.fileno())
+        os.replace(name,root/"state.json");pkg.sync(root)
+    finally:
+        if os.path.exists(name):os.unlink(name)
+def initialize(root,fingerprint):
+    need(re.fullmatch("[a-f0-9]{64}",fingerprint),"invalid_fingerprint")
+    pkg.private(root.parent)
+    root.mkdir(mode=0o700) # explicit, never reset an existing authority
+    pkg.sync(root.parent)
+    fd=locked(root)
+    try:publish_state(root,{"schema_version":1,"signer":fingerprint,"floor":0,"active":None})
+    finally:os.close(fd)
+def load(root):
+    v=pkg.decode(pkg.read(root/"state.json",16384))
+    need(isinstance(v,dict) and set(v)=={"schema_version","signer","floor","active"} and v["schema_version"]==1 and isinstance(v["signer"],str) and re.fullmatch("[a-f0-9]{64}",v["signer"]) and type(v["floor"]) is int and 0<=v["floor"]<=9007199254740991,"invalid_authority")
+    a=v["active"]
+    if v["floor"]==0:need(a is None,"invalid_authority")
+    else:
+        need(isinstance(a,dict) and set(a)=={"revision","sha256","source_commit","source_tree"} and a["revision"]==v["floor"] and isinstance(a["sha256"],str) and re.fullmatch("[a-f0-9]{64}",a["sha256"]),"invalid_authority")
+        pkg.private(root/("release-"+str(a["revision"])))
+    return v
+def copy_private(src,dest,cap):
+    pkg.write(dest,pkg.read(src,cap),0o400)
+def install(root,archive,evidence,signature,key,checkpoint=lambda _:None):
+    fd=locked(root)
+    stage=None
+    try:
+        v=load(root)
+        stage=Path(tempfile.mkdtemp(prefix=".candidate-",dir=root))
+        for src,name,cap in [(archive,"archive.zip",pkg.CAP),(evidence,"evidence.json",16384),(signature,"signature",64),(key,"key.pem",16384)]:copy_private(src,stage/name,cap)
+        # Verify only the private captured bytes; never reopen the external archive.
+        cmd=["node",str(ROOT/"scripts/verify-release.mjs"),"--archive",str(stage/"archive.zip"),"--evidence",str(stage/"evidence.json"),"--signature",str(stage/"signature"),"--trusted-key",str(stage/"key.pem"),"--trusted-fingerprint",v["signer"],"--minimum-revision",str(v["floor"])]
+        res=subprocess.run(cmd,capture_output=True,timeout=60)
+        if res.returncode:
+            try:code=json.loads(res.stderr)["code"]
+            except (ValueError,KeyError,TypeError):code="signature_verifier_failed"
+            raise pkg.Failure(code)
+        result=pkg.decode(res.stdout)
+        need(result["status"]=="signature_verified","invalid_verifier_result")
+        blob=pkg.read(stage/"archive.zip",pkg.CAP)
+        m,data=pkg.inspect(blob,result["archive_sha256"])
+        need(m["source_commit"]==result["source_commit"] and m["source_tree"]==result["source_tree"],"source_identity_mismatch")
+        revision=result["revision"]
+        dest=root/("release-"+str(revision))
+        # A crash before state publication can leave a complete unaccepted
+        # generation. Never delete it automatically or treat it as authority.
+        need(not dest.exists() and not dest.is_symlink(),"unaccepted_generation_requires_inspection")
+        payload=stage/"payload";payload.mkdir(mode=0o700)
+        for name,b in data.items():
+            p=payload/name;p.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+            pkg.write(p,b,0o500 if name=="target/debug/cipherlint" else 0o400)
+        for directory,_,_ in os.walk(payload,topdown=False):pkg.sync(Path(directory))
+        pkg.sync(stage)
+        checkpoint("staged")
+        os.rename(stage,dest);stage=None;pkg.sync(root)
+        checkpoint("generation_published")
+        active={"revision":revision,"sha256":result["archive_sha256"],"source_commit":result["source_commit"],"source_tree":result["source_tree"]}
+        publish_state(root,{"schema_version":1,"signer":v["signer"],"floor":revision,"active":active})
+        checkpoint("authority_published")
+        return {"status":"installed_candidate","active":active,"payload":str(dest/"payload")}
+    finally:
+        if stage is not None:shutil.rmtree(stage)
+        os.close(fd)
+def main():
+    p=argparse.ArgumentParser(description=__doc__);s=p.add_subparsers(dest="command",required=True)
+    i=s.add_parser("init");i.add_argument("--root",required=True,type=Path);i.add_argument("--fingerprint",required=True)
+    a=s.add_parser("install")
+    for k in ["root","archive","evidence","signature","key"]:a.add_argument("--"+k,type=Path,required=True)
+    o=s.add_parser("status");o.add_argument("--root",type=Path,required=True)
+    v=p.parse_args()
+    try:
+        if v.command=="init":initialize(v.root,v.fingerprint);out={"status":"initialized"}
+        elif v.command=="install":out=install(v.root,v.archive,v.evidence,v.signature,v.key)
+        else:
+            fd=locked(v.root)
+            try:out=load(v.root)
+            finally:os.close(fd)
+        print(json.dumps(out,sort_keys=True));return 0
+    except (pkg.Failure,OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError) as e:
+        print(json.dumps({"status":"error","code":str(e) if isinstance(e,pkg.Failure) else "invalid_input_or_io"}),file=sys.stderr);return 2
+if __name__=="__main__":sys.exit(main())

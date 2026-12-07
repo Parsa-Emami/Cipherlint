@@ -63,6 +63,7 @@ def main(a):
         call(exe,["scan","--config","-","--root",temp],cfg);need(not marker.exists(),"source executed")
         store=work/"store";need(call(exe,["storage","put",str(store),"c31-op","c31-report"],report).returncode==0,"report put")
         need(call(exe,["storage","get",str(store),"c31-report"]).stdout==report,"report restore");a.report.write_bytes(report)
+    subprocess.run(["node",str(ROOT/"tests/release/signed-install.mjs"),str(a.archive),a.commit,a.tree,str(a.report)],cwd=ROOT,check=True,timeout=300)
     print("C31_PACKAGE_ACCEPTANCE_PASS "+json.dumps({"archive_sha256":digest,"source_commit":m["source_commit"],"source_tree":m["source_tree"],"source_identity":m["source_identity"],"binary_sha256":m["binary_sha256"],"sbom_components":m["sbom_components"],"license_files":sum(k.startswith("licenses/") for k in data),"identical_independent_builds":True,"staged_sigkill":True,"published_sigkill_lost_ack":True,"real_enospc":True,"replay":True,"source_not_executed":True,"actual_scan_storage":True},sort_keys=True))
 if __name__=="__main__":
     p=argparse.ArgumentParser()
