@@ -178,3 +178,15 @@ test('C17 actual TLS findings and explicit suppression import locally',async({pa
  const bad=JSON.parse(p.stdout.toString());bad.files.find((f:{path:string})=>f.path.endsWith('unsafe.php')).findings[0].disposition='suppressed_test';await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('C18 actual stable identities and explainable matched facts import locally',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c18-browser-'));try{
+ await mkdir(join(root,'src'));for(const n of ['unsafe.php','unsafe.py','weak.py'])await writeFile(join(root,'src',n),await readFile('tests/fixtures/cipherlint/C18/'+n));
+ const pack=spawnSync('target/debug/cipherlint',['findings-digest'],{timeout:10000});expect(pack.status).toBe(0);const cfg=JSON.parse(await readFile('tests/fixtures/cipherlint/C18/config.json','utf8'));cfg.rule_pack_digest=pack.stdout.toString().trim();
+ const p=spawnSync('target/debug/cipherlint',['check-findings','--config','-','--root',root],{input:JSON.stringify(cfg),timeout:20000});expect([0,3]).toContain(p.status);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'findings.json',mimeType:'application/json',buffer:p.stdout});
+ const panel=page.getByTestId('stable-findings-outcome');await expect(panel).toContainText('Stable findings:');await panel.locator('summary').first().click();await expect(panel).toContainText('Matched facts:');await expect(panel).toContainText('Limitation:');await expect(panel).toContainText('cl1-');await expect(panel).toContainText('imported evidence is not authenticated');
+ const bad=JSON.parse(p.stdout.toString());bad.findings[0].id='cl1-'+'0'.repeat(64);await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
