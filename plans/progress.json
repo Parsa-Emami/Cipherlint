@@ -276,10 +276,10 @@
     },
     {
       "id": "C31",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Full deterministic distribution candidate implementation; C30 final merge and C31 reproducibility, artifact and recovery CI pending."
     },
     {
       "id": "C32",

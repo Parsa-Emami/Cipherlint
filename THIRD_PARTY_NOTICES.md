@@ -1,6 +1,6 @@
 # Third-party inventory
 
-Updated 2026-10-16. These current web facts come from the committed npm lockfile. Complete distributed notices/license texts and SBOM are C31 work; this index is not compliance certification.
+Updated 2026-10-16. These current web facts come from the committed npm lockfile. C31 full candidate builds an exact locked component SBOM and collects verified upstream notice texts for redistributed runtime components and all locked Rust crates; this index is not compliance certification. See docs/release/ARTIFACTS.md.
 
 | Resource | Version | Declared license |
 |---|---|---|

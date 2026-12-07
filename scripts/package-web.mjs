@@ -16,7 +16,7 @@ await cp('docs/engineering/WEB_RUNBOOK.md', output + '/README.md');
 let source;
 try { source = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { throw new Error('Package from a git checkout so provenance is explicit.'); }
 const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=normal'], { encoding: 'utf8' }).trim() !== '';
-await writeFile(output + '/release.json', JSON.stringify({ sourceCommit: source, dirty, scope: 'web-foundation', engineReady: false }, null, 2) + '\n');
+await writeFile(output + '/release.json', JSON.stringify({ sourceCommit: source, dirty, scope: 'web-foundation', engineReady: false, fullProduct: false }, null, 2) + '\n');
 const files = [];
 async function walk(path, prefix = '') {
   for (const entry of (await readdir(path, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {

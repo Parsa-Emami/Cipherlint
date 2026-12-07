@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "archive": "cipherlint-0.1.0-linux-x86_64-full.zip",
+  "sbom_components": 98,
+  "unsafe_exit": 1,
+  "safe_exit": 0,
+  "invalid_exit": 3,
+  "required_checkpoints": [
+    "staged",
+    "published"
+  ],
+  "no_source_execution": true
+}
