@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "expected": {
+    "guide": "C34_GUIDE_WALKTHROUGH_PASS",
+    "workflow": "C30_PRIVATE_INSTALL_PASS",
+    "measurement": "C36_ONBOARDING_MEASUREMENT_CANDIDATE",
+    "no_source_execution": true,
+    "storage_restart_restore": true,
+    "negative_uat": true,
+    "no_browser_upload": true
+  },
+  "required_durations": [
+    "setup_ms",
+    "guide_ms",
+    "browser_ms",
+    "total_ms"
+  ],
+  "acceptance_pending": "independent fresh host after verified C35"
+}

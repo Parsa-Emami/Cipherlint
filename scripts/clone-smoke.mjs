@@ -6,6 +6,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const started=performance.now();
+const durations={};
 const temp = await mkdtemp(join(tmpdir(), 'oss-clone-'));
 let server;
 
@@ -41,11 +43,15 @@ try {
   run('git', ['clone', '--quiet', '--no-local', '--branch', 'snapshot', source, checkout], temp);
   if (run('git', ['rev-parse', 'HEAD^{tree}'], checkout) !== tree) throw new Error('Cloned tree differs from index');
   if (!process.env.npm_execpath) throw new Error('Invoke through npm run test:clone.');
+  const setupStarted=performance.now();
   run(process.execPath, [process.env.npm_execpath, 'run', 'setup'], checkout);
+  durations.setup_ms=Math.round(performance.now()-setupStarted);
 
+  const guideStarted=performance.now();
   const guideLog=run(process.execPath,['tests/release/guide-walkthrough.mjs'],checkout);
   if(!guideLog.includes('C34_GUIDE_WALKTHROUGH_PASS '))throw Error('Missing actual documented walkthrough');
   console.log(guideLog);
+  durations.guide_ms=Math.round(performance.now()-guideStarted);
   let port=0;
   server=spawn(process.execPath,['scripts/start-local.mjs','--port',String(port)],{cwd:checkout,stdio:['ignore','pipe','pipe']});
   server.stderr.on('data',chunk=>process.stderr.write(chunk));
@@ -64,10 +70,15 @@ try {
   }
   if (!(await fetch(base)).ok) throw new Error('Workspace unavailable');
   // Run actual domain and browser acceptance inside the cloned checkout, not the producer tree.
+  const browserStarted=performance.now();
   const logs=run(process.execPath,[process.env.npm_execpath,'run','test:browser','--','tests/browser/clone-to-value.spec.ts'],checkout);
   const marker=logs.split('\n').find(l=>l.includes('C30_CLONE_TO_VALUE_PASS '));
   if(!marker||!(/1 passed/.test(logs)))throw Error('Missing actual clean-clone domain workflow proof');
+  durations.browser_ms=Math.round(performance.now()-browserStarted);
   console.log('C30_PRIVATE_INSTALL_PASS '+JSON.stringify({source_tree:tree,source_commit:run('git',['rev-parse','HEAD'],root),cloned_commit:commit,workflow:JSON.parse(marker.slice(marker.indexOf('{'))),scope:'real clean transport clone, setup, local CLI/browser, restart and restore'}));
+  const proof=JSON.parse(marker.slice(marker.indexOf('{')));
+  if(proof.no_source_execution!==true||proof.storage_restart_restore!==true||proof.negative_uat!==true||proof.no_browser_upload!==true)throw Error('Incomplete onboarding workflow evidence');
+  console.log('C36_ONBOARDING_MEASUREMENT_CANDIDATE '+JSON.stringify({source_commit:run('git',['rev-parse','HEAD'],root),source_tree:tree,node:process.version,durations:{...durations,total_ms:Math.round(performance.now()-started)},workflow:proof,scope:'clean transport clone on existing host; not independent fresh host certification'}));
   console.log(JSON.stringify({
     passed: true, stagedTree: tree,
     proof: 'real git clone -> npm run setup -> supervised runtime and web startup', coreReady: false,

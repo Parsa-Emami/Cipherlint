@@ -190,5 +190,18 @@
     "storage": "storage put/get C04 result",
     "restore": "new private store from digest-verified report; baseline input re-evaluated with original private key",
     "scope": "bounded local PHP/Python reference workflow; no network scan admission"
+  },
+  "c36_candidate": {
+    "version": 1,
+    "fixture": "tests/fixtures/cipherlint/C36/expected.json",
+    "scope": "Instrument existing clean transport clone; separate clean-host acceptance remains required after C35",
+    "required": [
+      "exact public guide",
+      "actual scanner and browser",
+      "restart and restore",
+      "explicit negative results",
+      "record observed setup and workflow durations"
+    ],
+    "customer_demand_required": false
   }
 }

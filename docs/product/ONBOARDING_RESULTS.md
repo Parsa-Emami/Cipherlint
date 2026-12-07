@@ -1,0 +1,3 @@
+# C36 independent onboarding
+
+Status: preparation only; C35 not verified. The instrumented clone-to-value command records observed setup, exact public guide, browser and total elapsed milliseconds, source identity and real restart/restore/negative workflow results. It measures a clean transport clone on the existing runner, not a separate fresh host or independent contributor. A subsequent clean supported Linux host must follow the public clone and user guides, exercise missing prerequisites and provider failure, malformed fixtures, restart/restore and no source execution; record actual failures, effort, tool versions and exact source-bound results. No customer demand or pilot count is asserted. Do not mark C36 passed until those results and C35 evidence exist.
