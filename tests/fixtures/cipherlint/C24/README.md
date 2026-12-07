@@ -1,0 +1,1 @@
+Apache-2.0. The versioned source snippets and labels are in benchmarks/corpus-manifest.json. This directory records dataset structure and negative fixtures, not invented accuracy targets. All snippets are static-only. Held-out is a predefined public split, not secret or independently sampled.
