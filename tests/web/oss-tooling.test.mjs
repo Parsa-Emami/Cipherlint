@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { setup, supportedNode } from '../../scripts/oss-bootstrap.mjs';
-import { validate, validReview } from '../../scripts/roadmap.mjs';
+import { validate, validReview, REVIEW_GATES, REVIEW_DIMENSIONS } from '../../scripts/roadmap.mjs';
 test('setup validates toolchain/options and stops at the first failed install', () => {
   assert.equal(supportedNode('v24.19.0'), true); assert.equal(supportedNode('v25.1.0'), false);
   assert.throws(() => setup(['--unknown']), /options/);
@@ -39,4 +39,16 @@ test('mandatory review must bind the same tested commit and tree as phase eviden
  const review=JSON.parse(await readFile(new URL('../../docs/reviews/C05.json',import.meta.url),'utf8'));const proof=JSON.parse(await readFile(new URL('../../docs/evidence/C05.json',import.meta.url),'utf8'));
  const state={id:'C05',source_identity:review.source_identity};assert.equal(validReview(review,state,proof),true);
  assert.equal(validReview(review,state,{...proof,tested_tree:'0'.repeat(40)}),false);assert.equal(validReview(review,state,{...proof,tested_commit:'0'.repeat(40)}),false);assert.equal(validReview(review,state,{...proof,passed:false}),false);
+});
+
+test('future cumulative gates include C40 and reject missing dimensions or coverage',async()=>{
+ const base=JSON.parse(await readFile(new URL('../../docs/reviews/C05.json',import.meta.url),'utf8'));
+ for(const id of ['C20','C25','C30','C35','C40']){
+  assert.ok(REVIEW_GATES.includes(id));
+  const state={id,source_identity:base.source_identity},review={...base,commit_id:id,coverage_from:'C01',coverage_through:id,checks:REVIEW_DIMENSIONS.map(id=>({id,status:'passed',evidence:'synthetic validator fixture'}))};
+  assert.equal(validReview(review,state),true);
+  assert.equal(validReview({...review,checks:review.checks.slice(1)},state),false);
+  assert.equal(validReview({...review,coverage_through:'C19'},state),false);
+  assert.equal(validReview({...review,checks:review.checks.map((x,i)=>i===0?{...x,evidence:''}:x)},state),false);
+ }
 });

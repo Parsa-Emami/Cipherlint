@@ -168,10 +168,12 @@
     },
     {
       "id": "C19",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C19.json"
+      ],
+      "source_identity": "sha256:f06a8c3341e3fd077816c890c2aadbb84c3cdf94a7cbc972687d491d646fc85f",
+      "notes": "Actual typed JSON/SARIF output and browser export parity verified against checksum-pinned official OASIS schema; comprehensive C20–C40 review gates enforced."
     },
     {
       "id": "C20",

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.0",
+  "rule_ids": [
+    "password-fast-hash",
+    "tls-verification-disabled",
+    "hardcoded-key",
+    "fixed-aead-nonce",
+    "weak-rng-key-generation"
+  ],
+  "fingerprint_key": "cipherlintFindingId/v1",
+  "suppression_status": "underReview",
+  "incomplete_exit": 3
+}

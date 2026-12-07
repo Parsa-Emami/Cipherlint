@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "aafe8d106e9a69291becebf4d73e977be2000edc",
+  "reviewed_commit": "8278a8a11e5e7d144d7a78fa419d20f7506c3dce",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -52,10 +52,13 @@
     "bounded explicit TLS certificate and hostname verification disablement candidates",
     "visible explicit test suppression and typed TLS CLI/browser findings",
     "versioned stable categorical finding identities and collision/duplicate handling",
-    "unified C14-C17 candidate findings with fact spans, rule pack links and local browser identity validation"
+    "unified C14-C17 candidate findings with fact spans, rule pack links and local browser identity validation",
+    "separate Rust output crate with deterministic JSON and SARIF 2.1.0 export",
+    "stable fingerprints, workspace-relative locations, coverage and local browser download",
+    "independent official OASIS schema validation and mandatory cumulative review gates through C40"
   ],
-  "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, rule compiler, RNG, key/nonce, hash/KDF, TLS and stable finding identities verified; full scanner pending",
-  "next_task": "C19",
+  "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, rule compiler, RNG, key/nonce, hash/KDF, TLS, stable finding identities and JSON/SARIF export verified; full scanner pending",
+  "next_task": "C20",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

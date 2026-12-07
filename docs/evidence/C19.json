@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C19",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Deterministic JSON/SARIF output from C18 typed findings, safe relative paths, stable fingerprints, severity and fact linkage, partial coverage, browser export parity, independently validated official OASIS schema and cumulative review gate enforcement",
+  "tested_commit": "8278a8a11e5e7d144d7a78fa419d20f7506c3dce",
+  "tested_tree": "4abf49f631fe14d8ca04350de55c2e1832efb8e8",
+  "pr_head": "3d7504a160bd3d8e533860f0750422e84d91241c",
+  "source_identity": "sha256:f06a8c3341e3fd077816c890c2aadbb84c3cdf94a7cbc972687d491d646fc85f",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04"
+  },
+  "external_validation_resource": {
+    "source": "https://github.com/oasis-tcs/sarif-spec/blob/1742a253eb654bf8a4ed7c60eaef7412b2c23553/sarif-2.1/schema/sarif-schema-2.1.0.json",
+    "commit": "1742a253eb654bf8a4ed7c60eaef7412b2c23553",
+    "sha256": "c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e",
+    "license": "OASIS standard terms, externally fetched test-only, not shipped",
+    "validator_license": "MIT",
+    "scope": "CI independent development validation only"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C19/README.md": "db051c15d2466ce18bd91dc98369f8afa775465b5ed62bf88cf055155d33b7ac",
+    "tests/fixtures/cipherlint/C19/config.json": "d8ccb1d8af36f5734d6921627b2aeccfd73951db0dde6f950ce98283a8cc2af7",
+    "tests/fixtures/cipherlint/C19/expected.json": "a62c60faeb298664d8a5cb96aaf11fcdfc2783857af7ff6debfa56076dacba49",
+    "tests/fixtures/cipherlint/C19/invalid.py": "39cb122ed14c245d14faa43bfb74e207daf4076e8a660481abd0177285217513",
+    "tests/fixtures/cipherlint/C19/safe.py": "69a9018a9f428e150f8debf70bbad7d7a723544a489f40898adbea597fdfadaa",
+    "tests/fixtures/cipherlint/C19/suppressed.py": "6f5e0c3f0c06014b4f95721babbce54b4240d3ff86e4c70886c07665cf3aa87c",
+    "tests/fixtures/cipherlint/C19/unsafe.php": "14cdceac09a5bbfdec691f37e01a9c7d01e7651605277d45640c69e3db4a6f59",
+    "tests/fixtures/cipherlint/C19/unsafe.py": "65b006626ac4a147aa75ab9f4643609e40810bfc1ebd4718e75c8f524de1e658",
+    "tests/fixtures/cipherlint/C19/weak.py": "539cd76754eef3a09462d6c423c0ac5e0aab20ff2df2f3ffd662fb91465a4ee6"
+  },
+  "commands": [
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989241"
+    },
+    {
+      "command": "npm run build; npm test (web-foundation CI)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989243"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "python3 scripts/verify-active-lock.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline -- --list",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "/usr/bin/python3 scripts/validate-sarif.py --fetch <temporary-schema-path>",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "node --test --test-reporter=tap (collected runtime integration suite including tests/runtime/sarif.test.mjs)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "/usr/bin/python3 scripts/validate-sarif.py --schema <temporary-schema-path> (invoked on actual emitted SARIF in runtime integration)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "cargo test -p cipherlint-core --locked --offline --test portable actual_disk_full_recovery -- --exact --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    }
+  ],
+  "results": {
+    "rust_workspace_tests": 90,
+    "real_enospc_additional_rust_execution": 1,
+    "c19_rust_tests": 3,
+    "runtime_integration_tests": 30,
+    "browser_tests": 18,
+    "official_sarif_schema_successful_validations": 4,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47755989265,
+    "ci_runs": [
+      47755989265,
+      47755989241,
+      47755989238,
+      47755989243,
+      47755989266
+    ],
+    "scanner_ready": false,
+    "observed": [
+      "Actual JSON and SARIF CLI outputs preserve stable IDs, relative paths, fact ranges, severity, remediation, limitation and suppression. Browser-projected SARIF equals CLI projection except unbound engine version.",
+      "Four actual SARIF outputs validated against checksum-pinned official OASIS Draft-04 schema using python-jsonschema 4.10.3. Invalid severity, missing tool, missing/corrupt schema and malformed config rejected.",
+      "Runtime restart preserves byte-identical export; incomplete invocation marked unsuccessful, safe fixture empty, no source execution, caller-owned accepted file unchanged.",
+      "Browser downloads JSON and SARIF with no report POST. Review gate tests reject missing dimensions or incomplete scope. Node and Python validators include C40."
+    ]
+  },
+  "limitations": [
+    "SARIF emission uses a bounded typed profile; complete official schema validation is independent CI/developer acceptance, not a general runtime SARIF validator.",
+    "No live GitHub Code Scanning upload or GitHub alert deduplication proof. Custom fingerprint preserves CipherLint IDs; downstream fingerprint behavior may differ.",
+    "C18 scope and rule severity/confidence are preserved; current rules are high/medium. Unicode columns are not misrepresented; exact byte ranges and line coordinates retained. Browser imports do not authenticate reports or bind engine version.",
+    "External OASIS schema is pinned and fetched only in development CI, not redistributed or required in runtime. The installed independent validator version is observed and recorded; not bundled.",
+    "Future cumulative review gates are enforced for verified status and documented for pre-publication; actual C20/C25/C30/C35/C40 reviews and publication workflow remain future tasks. No independent audit or release readiness claim."
+  ]
+}
