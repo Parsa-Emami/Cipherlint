@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C17",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Bounded explicit TLS candidates, remediation, test-only suppression, typed CLI/browser and signed evidence negative regressions",
+  "tested_commit": "1a10164b0a61dbd2aadee37c9e9fd8a19702f7d2",
+  "tested_tree": "b38c76d5b5f8c1ec266cacc781a7f18c0b77223c",
+  "pr_head": "31abe6330f6f9c66b424237c183a6671e9dcb810",
+  "source_identity": "sha256:f48606c4a0048271a7d820a5b18c4a57e8087bc1895db9e962b27c24a5376394",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C17/README.md": "27d8b6ae8aa4c6220feb080b9c6d25beb60efe9fe697c51f5c7749b26db0cb44",
+    "tests/fixtures/cipherlint/C17/config.json": "d8ccb1d8af36f5734d6921627b2aeccfd73951db0dde6f950ce98283a8cc2af7",
+    "tests/fixtures/cipherlint/C17/expected.json": "0f800b0c197b66bc35889475a89a930277370b4490da073be727f22ec25b34b0",
+    "tests/fixtures/cipherlint/C17/safe.php": "3692fcf9be7745bc7075deffe5763cc3100b0a5d9e23aa94e5f7398c0cf8065f",
+    "tests/fixtures/cipherlint/C17/safe.py": "af4e01f7582ff1f0f927cf3f4173e0c18fc5aa1b180a73f295fa78ff2e743758",
+    "tests/fixtures/cipherlint/C17/suppressed.py": "6f5e0c3f0c06014b4f95721babbce54b4240d3ff86e4c70886c07665cf3aa87c",
+    "tests/fixtures/cipherlint/C17/unsafe.php": "3f0cb56f5a26c57b831f08cb75ee28469e43778d904b11f707c7964956958e93",
+    "tests/fixtures/cipherlint/C17/unsafe.py": "bc3a59bfb1d6031f88fad06e6f322b67293851cfe6e4dc8e52888a2986df7e01"
+  },
+  "commands": [
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025461"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline -- --list",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025461"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025461"
+    },
+    {
+      "command": "node --test --test-reporter=tap (collected runtime integration suite including tests/runtime/tls.test.mjs)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025461"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025461"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025525"
+    }
+  ],
+  "results": {
+    "rust_test_executions": 85,
+    "c17_rust_tests": 4,
+    "runtime_integration_tests": 28,
+    "browser_tests": 16,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47752025461,
+    "ci_runs": [
+      47752025461,
+      47752027731,
+      47752025525,
+      47752025500,
+      47752025491
+    ],
+    "scanner_ready": false
+  },
+  "limitations": [
+    "Direct PHP curl_setopt and Python requests.get/post only; dynamic or ambiguous supported candidates unresolved; other APIs not covered.",
+    "Explicit test suppression remains visible; annotation is not proof of authorization. Imported report consistency is not authentication.",
+    "Ephemeral CI proof is not release provenance or independent audit."
+  ]
+}

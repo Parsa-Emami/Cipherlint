@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "50309fdaf7bcb882539743ec1f5526a9d05a59e2",
+  "reviewed_commit": "1a10164b0a61dbd2aadee37c9e9fd8a19702f7d2",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -46,10 +46,14 @@
     "hardcoded key, fixed AEAD nonce and repeated same-key nonce candidate findings",
     "bounded AEAD provenance, unknown-mode coverage and secret redaction",
     "typed key-nonce CLI and local browser findings",
-    "cumulative C01-C15 review with active lock and evidence binding"
+    "cumulative C01-C15 review with active lock and evidence binding",
+    "bounded direct password-hash and PBKDF2 context candidates with checksum distinction",
+    "typed hash-KDF local CLI and browser report validation",
+    "bounded explicit TLS certificate and hostname verification disablement candidates",
+    "visible explicit test suppression and typed TLS CLI/browser findings"
   ],
-  "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, declarative compiler, weak RNG and key/nonce checks verified; remaining rules and full scanner pending",
-  "next_task": "C16",
+  "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, rule compiler, RNG, key/nonce, hash/KDF and TLS candidates verified; full scanner pending",
+  "next_task": "C18",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }
