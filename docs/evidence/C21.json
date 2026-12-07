@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C21",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Linux x86_64 isolated bounded analysis worker, resource ceilings, deadline/cancellation, generated AST and oversized source rejection, atomic worker output collection, local report preservation",
+  "tested_commit": "1adcd023547c0a87b42c00029f77900857c910cc",
+  "tested_tree": "16aaa2b5777425a69fdf93ac1a21d8a77140c8b5",
+  "pr_head": "462814490a287a547b10e6ad15525c75cb4297de",
+  "source_identity": "sha256:262d8bb40d025ffe3ba33be91787b5ab58fcaaa4ee9f4aca30ba7bb9fd49b92c",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C21/README.md": "59533fd260ebca1964e0622d96eed710f25b5a9f4a695176c8f3dae6bce7dd6f",
+    "tests/fixtures/cipherlint/C21/config.json": "e42445c5eff655dfe2bde71bfe2c3d3b12dcb812f10b218db54f1cd0c91bf48e",
+    "tests/fixtures/cipherlint/C21/expected.json": "b6a3dd2af8914a3ebf23b86ff23e8141baebf9bef208bf67e33d44cc6e5ff61a",
+    "tests/fixtures/cipherlint/C21/generated-line.py": "9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4",
+    "tests/fixtures/cipherlint/C21/safe.py": "9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4"
+  },
+  "commands": [
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660809"
+    },
+    {
+      "command": "npm run validate:plan; npm test; cargo test --workspace --locked (web-foundation workflow)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660810"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline -- --list",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660846"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660846"
+    },
+    {
+      "command": "node --test --test-reporter=tap (runtime suite including budget.test.mjs)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660846"
+    },
+    {
+      "command": "cargo test -p cipherlint-core --locked --offline --test portable actual_disk_full_recovery -- --exact --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660846"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660846"
+    }
+  ],
+  "results": {
+    "rust_workspace_tests": 98,
+    "real_enospc_additional_rust_execution": 1,
+    "c21_rust_tests": 4,
+    "runtime_integration_tests": 32,
+    "browser_tests": 20,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47759660846,
+    "ci_runs": [
+      47759660863,
+      47759660809,
+      47759660897,
+      47759660846,
+      47759660810
+    ],
+    "scanner_ready": false,
+    "observed": [
+      "Actual Linux RLIMIT_AS/CPU/core probe passed; 600 MiB allocation failed under 512 MiB cap.",
+      "Actual deadline and cancellation discard partial worker output, oversized output and worker signal rejected; repeated worker recovery passed.",
+      "Generated 25000-line source returned incomplete resource limit; oversized source, malformed/version/traversal/symlink and cancelled input rejected; prior stored report unchanged; no source execution.",
+      "Browser retains previous preview with explicit failed-analysis notice; cumulative tests passed."
+    ]
+  },
+  "limitations": [
+    "RLIMIT_AS is per-process virtual address-space limit, not aggregate RSS/cgroup quota. CPU cap per process; monotonic deadline supervises public analysis route after bounded input admission.",
+    "No instantaneous kill guarantee for uninterruptible kernel operations; direct worker parent-death handling does not establish full descendant containment on abrupt parent death. Trusted local executable/OS required. End-to-end hardware benchmark remains C28.",
+    "Full scanner readiness and independent audit not claimed."
+  ]
+}
