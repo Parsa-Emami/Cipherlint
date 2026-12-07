@@ -258,10 +258,10 @@
     },
     {
       "id": "C29",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Actual read-only diagnostics, typed browser, CLI doctor and native/negative integration implemented; exact CI and evidence pending."
     },
     {
       "id": "C30",

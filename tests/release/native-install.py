@@ -59,6 +59,9 @@ m.install(Path(sys.argv[2]),sys.argv[3],Path(sys.argv[4]),lambda p:os.kill(os.ge
         bad(run([*cmd[:6],tampered,"--sha256",sha(tampered),"--prefix",prefix],cwd=work),"payload_checksum_mismatch")
         link=root/"link";link.symlink_to(prefix,target_is_directory=True);bad(run([*cmd[:-1],link],cwd=work),"unsafe_install_path")
         exe=dest/"bin/cipherlint"
+        diagnostic=good(run([exe,"diagnose"],cwd=work));assert diagnostic["status"]=="ready" and diagnostic["grammars"] is True and diagnostic["hash_provider"] is True and diagnostic["resource_limits"] is True and diagnostic["scanner_ready"] is False
+        absent=run([exe,"diagnose","--store",work/"absent"],cwd=work);assert absent.returncode==3 and json.loads(absent.stdout)["status"]=="not_ready" and not (work/"absent").exists()
+        print("C29_NATIVE_DIAGNOSTICS_PASS")
         assert run([exe,"--version"],cwd=work).stdout==b"cipherlint 0.1.0\n"
         assert run([exe,"findings-digest"],cwd=work).stdout.decode().strip()==a.rule_digest
         cfg=(dest/"examples/config.json").read_bytes();expected=json.loads((dest/"examples/expected.json").read_bytes())
