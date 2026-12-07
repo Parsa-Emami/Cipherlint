@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C23",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Pinned trusted engine artifact, separate read-only CI jobs, no-token static analysis, independently validated SARIF, policy exits and no-clobber recovery",
+  "tested_commit": "8020e44a5598b916a0da4cddba9d713033564669",
+  "tested_tree": "dc6f69aa13cd5fe32d99929a61a0ecabc67fcde1",
+  "pr_head": "08e571812f1a1bca140f6b2bfb5afc138ebd3e45",
+  "source_identity": "sha256:b55258dafcff9ea1ecef9318ef7db45956f87cd16f91ea7ef8fa6a03e6b4f725",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C23/README.md": "de1e4928a534192c92cbc886482e42b5ee6d843669bca9a6eb99621f07205227",
+    "tests/fixtures/cipherlint/C23/config.json": "d8ccb1d8af36f5734d6921627b2aeccfd73951db0dde6f950ce98283a8cc2af7",
+    "tests/fixtures/cipherlint/C23/expected.json": "f50473248e5eced232b36fb5153e4c6c7c6ba76652d48459983b61216cfae689",
+    "tests/fixtures/cipherlint/C23/invalid.py": "39cb122ed14c245d14faa43bfb74e207daf4076e8a660481abd0177285217513",
+    "tests/fixtures/cipherlint/C23/safe.py": "69a9018a9f428e150f8debf70bbad7d7a723544a489f40898adbea597fdfadaa",
+    "tests/fixtures/cipherlint/C23/unsafe.py": "3bb374ad272ffaf92749fb424b40ab107e9c798a594205ff2c550b22c8a67caf"
+  },
+  "commands": [
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382602"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382727"
+    },
+    {
+      "command": "node --test --test-reporter=tap (runtime integration suite)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382727"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382727"
+    },
+    {
+      "command": "cargo +1.99.1 build --locked -p cipherlint-cli (immutable engine checkout)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382667"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/runtime/pinned-ci.test.mjs (downloaded pinned artifact)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382667"
+    }
+  ],
+  "results": {
+    "rust_workspace_tests": 99,
+    "runtime_integration_tests": 33,
+    "browser_tests": 23,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47762382727,
+    "ci_runs": [
+      47762382620,
+      47762382602,
+      47762382723,
+      47762382667,
+      47762382516,
+      47762382727
+    ],
+    "pinned_engine": {
+      "source_commit": "7f77391b89e1e100404f86f1ab7fbce2d5193494",
+      "version": "0.1.0",
+      "binary_sha256": "91fcf0a35d2ead4bf9de61e821bee095fae3a482205629c37f98cca6fdc1d52a",
+      "build_job": 146439629590,
+      "verify_job": 146439938371
+    },
+    "observed": [
+      "Separate build/verify jobs succeeded; actual binary bytes checked before execution; official SARIF schema validated locally.",
+      "Actual exits 0,1,2,3,4, missing binary/schema, wrong hash/version/pack, malformed configuration, symlink and deadline tests passed; repeated report identical and prior accepted bytes preserved.",
+      "Token-free subprocess environment and no source execution marker; cumulative regression passed."
+    ]
+  },
+  "limitations": [
+    "CI artifact is not a signed published release or proof of bit-identical independent builds. Source commit is trusted build metadata, not independently authenticated by digest alone.",
+    "No live GitHub Code Scanning upload. PR-editable workflow is not independent trust anchor; consumer must protect trusted adapter/config/pins. Full scanner readiness remains false."
+  ]
+}

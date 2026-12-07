@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "7f77391b89e1e100404f86f1ab7fbce2d5193494",
-  "tested_commit": "a3d19a0fc128cf7f7994349c968739e7e3c62cb1",
-  "tested_tree": "691097aa794f0e9e1a1cde1a62a4dea991226f6e",
-  "tested_source_identity": "sha256:cc2d10df07b9c565e0a031809c97d626d68944bd5c5e3c03f736a382c92fa519",
+  "base_commit": "86a9b44258713a362906453789896ebf91e6a206",
+  "tested_commit": "8020e44a5598b916a0da4cddba9d713033564669",
+  "tested_tree": "dc6f69aa13cd5fe32d99929a61a0ecabc67fcde1",
+  "tested_source_identity": "sha256:b55258dafcff9ea1ecef9318ef7db45956f87cd16f91ea7ef8fa6a03e6b4f725",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -26,37 +26,44 @@
     "C19",
     "C20",
     "C21",
-    "C22"
+    "C22",
+    "C23"
   ],
   "current_core_ready": false,
-  "next_task": "C23",
-  "blockers": [
-    "C22 final evidence-head CI/merge and C23 exact candidate acceptance pending"
-  ],
+  "next_task": "C24",
+  "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
       "command": "python3 scripts/plan.py validate",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706365"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382602"
     },
     {
       "command": "cargo test --workspace --locked --offline",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706297"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382727"
     },
     {
       "command": "node --test --test-reporter=tap (runtime integration suite)",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706297"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382727"
     },
     {
       "command": "node $C06_NPM_CLI run test:browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706297"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382727"
+    },
+    {
+      "command": "cargo +1.99.1 build --locked -p cipherlint-cli (immutable engine checkout)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382667"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/runtime/pinned-ci.test.mjs (downloaded pinned artifact)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382667"
     }
   ],
-  "continuation": "C23 uses verified C21 engine source (C22 UI-only), binary SHA256 from trusted producer, local official schema, separate workflow jobs and real no-token tests. Verify all six exact candidate workflows and dependency merge before evidence. No official release or Code Scanning upload.",
-  "candidate_commit": "5b48c90268134a33206eaee82e20ef1589b3c318",
-  "candidate_tree": "0f151425f759e57bc0cd24183d16bdef8cba528d"
+  "continuation": "C24 reviewed labeled corpus, rule versions and actual held-out evaluation. C25 mandatory cumulative review."
 }
