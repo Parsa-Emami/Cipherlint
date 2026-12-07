@@ -1,3 +1,4 @@
+# HISTORICAL TEMPLATE ONLY: C27/C31 support direct loopback; do not deploy or proxy the local runtime.
 # Replace every __PLACEHOLDER__, run nginx -t, then enable the site.
 # All external traffic is denied until reviewed trusted CIDRs are explicitly added.
 server {

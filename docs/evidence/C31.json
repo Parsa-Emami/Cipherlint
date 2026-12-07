@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C31",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Complete reproducible local distribution candidate, exact locked source/engine/web/rules, SBOM and upstream texts, checksums, provenance and atomic publication with real negative acceptance",
+  "tested_commit": "5d092fef15a573017aae7e02a8c18ab8361f9029",
+  "tested_tree": "b65dc7937d44965d3df79674af29c6ccb5639e5a",
+  "pr_head": "cfc5fb7fa20b7689f7c088aa7e7c69cc892e35d4",
+  "source_identity": "sha256:0fea80b854bf8c0235fd51fdc0af0a6ad226945b610cee5d323b778a8ed525e5",
+  "tools": {
+    "node": "v24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04",
+    "python": "3.12.3"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C26/README.md": "0d176bd706edb3691a5c21ce38fd46ea202c2472b3361deb8afaa213c8aa1d88",
+    "tests/fixtures/cipherlint/C26/config.json": "68eff51d5007811f07400302bb3bd8451c4da7caaad771d2c20dde558238a5ac",
+    "tests/fixtures/cipherlint/C26/expected.json": "10549c107be2a2e6314046b4e060c7f49bd1339cf4e507221dcbec8dd01db4f6",
+    "tests/fixtures/cipherlint/C26/invalid.py": "e5c39b5d9e483c96898f2970978fee4d8e5a3814e685d9ab37365a5aa333b5ad",
+    "tests/fixtures/cipherlint/C26/safe.py": "69a9018a9f428e150f8debf70bbad7d7a723544a489f40898adbea597fdfadaa",
+    "tests/fixtures/cipherlint/C26/unsafe.py": "7874813d228b5870bb4d516739ca23da81f6dbc05edf6f3e853475f7712a62d7",
+    "tests/fixtures/cipherlint/C31/README.md": "ff70b1ecd946a22e602a793b65e8db2fd334df350e71797f61c4e38609b2ae4c",
+    "tests/fixtures/cipherlint/C31/expected.json": "72a2b9d6de0b967ddd1b206ee64d5a1aab2a23dd246190442cb0239f7ae054ab"
+  },
+  "commands": [
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977487"
+    },
+    {
+      "command": "locked runtime-engine cumulative regression and ephemeral source proof",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977598"
+    },
+    {
+      "command": "sh scripts/package.sh build --output (two fresh target builds); cmp complete ZIP and SHA256SUMS.txt; sha256sum --strict -c",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977468"
+    },
+    {
+      "command": "sh scripts/package.sh verify; python3 -I -B tests/release/full-package.py (actual SIGKILL, lost ACK replay, ENOSPC, installed scan/storage)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977468"
+    },
+    {
+      "command": "node tests/release/full-package-browser.mjs (relocated package, no rebuild, actual Chromium viewer)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977468"
+    },
+    {
+      "command": "native package and constrained performance regressions",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977508"
+    }
+  ],
+  "results": {
+    "actual_scan_storage": true,
+    "archive_sha256": "0e392510ead810da044e910679c39028f5cb519e17bc3f9fcac2ffe9b8651f79",
+    "binary_sha256": "505e879de3c57c80cb9a1107852bdd099fb3e02358cae28ff0d3c79cf46b4584",
+    "identical_independent_builds": true,
+    "license_files": 58,
+    "published_sigkill_lost_ack": true,
+    "real_enospc": true,
+    "replay": true,
+    "sbom_components": 98,
+    "source_commit": "5d092fef15a573017aae7e02a8c18ab8361f9029",
+    "source_identity": "sha256:0fea80b854bf8c0235fd51fdc0af0a6ad226945b610cee5d323b778a8ed525e5",
+    "source_not_executed": true,
+    "source_tree": "b65dc7937d44965d3df79674af29c6ccb5639e5a",
+    "staged_sigkill": true,
+    "packaged_browser": true,
+    "builds": [
+      {
+        "archive_sha256": "0e392510ead810da044e910679c39028f5cb519e17bc3f9fcac2ffe9b8651f79",
+        "binary_sha256": "505e879de3c57c80cb9a1107852bdd099fb3e02358cae28ff0d3c79cf46b4584",
+        "marker": "C31_FULL_PACKAGE_BUILD",
+        "replayed": false,
+        "sbom_components": 98,
+        "source_commit": "5d092fef15a573017aae7e02a8c18ab8361f9029",
+        "source_identity": "sha256:0fea80b854bf8c0235fd51fdc0af0a6ad226945b610cee5d323b778a8ed525e5",
+        "source_tree": "b65dc7937d44965d3df79674af29c6ccb5639e5a"
+      },
+      {
+        "archive_sha256": "0e392510ead810da044e910679c39028f5cb519e17bc3f9fcac2ffe9b8651f79",
+        "binary_sha256": "505e879de3c57c80cb9a1107852bdd099fb3e02358cae28ff0d3c79cf46b4584",
+        "marker": "C31_FULL_PACKAGE_BUILD",
+        "replayed": false,
+        "sbom_components": 98,
+        "source_commit": "5d092fef15a573017aae7e02a8c18ab8361f9029",
+        "source_identity": "sha256:0fea80b854bf8c0235fd51fdc0af0a6ad226945b610cee5d323b778a8ed525e5",
+        "source_tree": "b65dc7937d44965d3df79674af29c6ccb5639e5a"
+      }
+    ],
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47779977598,
+    "ci_runs": [
+      47779977846,
+      47779977561,
+      47779977487,
+      47779977480,
+      47779977326,
+      47779977508,
+      47779977598,
+      47779977468
+    ],
+    "full_package_job": 146496302707,
+    "runtime_job": 146496303211,
+    "artifact": "c31-full-local-candidate",
+    "public_release": false
+  },
+  "hardware": "Ubuntu 24.04 Linux x86_64 same CI host/profile; C28 measured target separately",
+  "limitations": [
+    "Two fresh native target builds at stable path and independent isolated web build trees on same supported CI host, not cross-host independent reproducibility. Host Node/glibc/coreutils required. 98-component conservative locked inventory includes optional non-distributed build/platform components, 58 upstream notice files. No independent legal certification.",
+    "Checksum/manifest/provenance are not a signature or authenticity trust anchor; C35 signed release and C39/C40 remain mandatory. C31 test extracts under a trusted owner account; not public release. Publication atomicity tested on local filesystem, not arbitrary remote filesystem/power-loss hardware."
+  ]
+}

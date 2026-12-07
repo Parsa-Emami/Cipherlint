@@ -1,0 +1,1 @@
+Apache-2.0 synthetic acceptance expectations. Exercise real packaged C26 fixture inputs and existing C30 scanner/storage contracts. No source execution. C31 proof requires actual complete archive byte equality and crash/ENOSPC recovery.

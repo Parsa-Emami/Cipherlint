@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+import argparse, errno, importlib.util, json, os, signal, subprocess, tempfile, zipfile, io, tarfile
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+spec=importlib.util.spec_from_file_location("package_full",ROOT/"scripts/package-full.py")
+pkg=importlib.util.module_from_spec(spec);spec.loader.exec_module(pkg)
+def need(v,msg):
+    if not v:raise AssertionError(msg)
+def reject(fn,code):
+    try:fn()
+    except pkg.Failure as e:need(str(e)==code,str(e));return
+    raise AssertionError("unexpected success: "+code)
+def killed(dest,blob,at):
+    pid=os.fork()
+    if pid==0:
+        try:
+            pkg.publish(dest,blob,lambda s:os.kill(os.getpid(),signal.SIGKILL) if s==at else None)
+            os._exit(80)
+        except BaseException:os._exit(81)
+    _,status=os.waitpid(pid,0);need(os.WIFSIGNALED(status) and os.WTERMSIG(status)==signal.SIGKILL,"missing actual SIGKILL")
+def call(exe,args,wire=b""):
+    return subprocess.run([str(exe),*args],input=wire,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=20,env={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8"})
+def main(a):
+    blob=pkg.read(a.archive,pkg.CAP);digest=pkg.sha(blob);need(digest==a.sha256,"untrusted archive");need(blob==pkg.read(a.second,pkg.CAP),"nonreproducible_full_archive")
+    m,data=pkg.inspect(blob,digest);expected=json.loads((ROOT/"tests/fixtures/cipherlint/C31/expected.json").read_text())
+    need(m["source_commit"]==a.commit and m["source_tree"]==a.tree and m["sbom_components"]==expected["sbom_components"],"source_or_sbom_mismatch")
+    reject(lambda:pkg.inspect(blob+b"bad",digest),"checksum_mismatch")
+    with zipfile.ZipFile(io.BytesIO(blob)) as z:
+        altered=io.BytesIO()
+        with zipfile.ZipFile(altered,"w") as out:
+            for i in z.infolist():out.writestr(i,z.read(i))
+            out.writestr("../outside",b"bad")
+    bad=altered.getvalue();reject(lambda:pkg.inspect(bad,pkg.sha(bad)),"invalid_archive_member")
+    with tempfile.TemporaryDirectory(prefix="c31-recovery-") as temp:
+        t=Path(temp);prior=t/"prior";need(pkg.publish(prior,blob) is False,"prior publish");before=pkg.read(prior/pkg.ARCHIVE,pkg.CAP)
+        staged=t/"staged";killed(staged,blob,"staged");need(not staged.exists(),"partial authoritative output")
+        need(pkg.publish(staged,blob) is False,"staged recovery");need(pkg.publish(staged,blob) is True,"exact replay")
+        published=t/"published";killed(published,blob,"published");need(pkg.publish(published,blob) is True,"lost ACK replay")
+        need(pkg.read(prior/pkg.ARCHIVE,pkg.CAP)==before,"prior bytes changed")
+        unknown=t/".unexpected.stage";unknown.mkdir(mode=0o700);(unknown/"operator-data").write_text("preserve")
+        reject(lambda:pkg.publish(t/"unexpected",blob),"unexpected_stage_content");need((unknown/"operator-data").read_text()=="preserve","unknown data removed")
+        disk=a.disk/"candidate"
+        try:pkg.publish(disk,blob)
+        except OSError as e:need(e.errno in (errno.ENOSPC,errno.EDQUOT),"wrong disk failure")
+        else:raise AssertionError("actual disk failure required")
+        need(not disk.exists() and pkg.read(prior/pkg.ARCHIVE,pkg.CAP)==before,"disk failure changed authority")
+    a.extract.mkdir(mode=0o700)
+    for name,b in data.items():
+        p=a.extract/name;p.parent.mkdir(mode=0o700,parents=True,exist_ok=True);pkg.write(p,b,0o500 if name=="target/debug/cipherlint" else 0o400)
+    with tarfile.open(fileobj=io.BytesIO(data[pkg.SOURCE]),mode="r:gz") as t:
+        names=set(t.getnames());need(all("CipherLint/"+p in names for p in ["Cargo.lock","package-lock.json","scripts/package.sh","crates/cli/src/main.rs","apps/web/src/main.tsx"]),"source recipe missing")
+    exe=a.extract/"target/debug/cipherlint";need(call(exe,["--version"]).stdout==b"cipherlint 0.1.0\n","engine version")
+    need(call(exe,["findings-digest"]).stdout.decode().strip()==m["rule_pack_digest"],"rule digest")
+    with tempfile.TemporaryDirectory(prefix="c31-source-") as temp:
+        work=Path(temp);(work/"src").mkdir();f=work/"src/case.py";cfg=data["examples/config.json"];report=None
+        for name,key in [("unsafe.py","unsafe_exit"),("safe.py","safe_exit"),("invalid.py","invalid_exit")]:
+            f.write_bytes(data["examples/"+name]);r=call(exe,["scan","--config","-","--root",temp],cfg)
+            need(r.returncode==expected[key],r.stderr.decode());v=json.loads(r.stdout)
+            if name=="unsafe.py":need(len(v["findings"])==1,"unsafe finding missing");report=r.stdout
+            else:need(not v["findings"],"unexpected finding")
+        marker=work/"executed";f.write_text("open("+json.dumps(str(marker))+", 'w').write('unsafe')\n")
+        call(exe,["scan","--config","-","--root",temp],cfg);need(not marker.exists(),"source executed")
+        store=work/"store";need(call(exe,["storage","put",str(store),"c31-op","c31-report"],report).returncode==0,"report put")
+        need(call(exe,["storage","get",str(store),"c31-report"]).stdout==report,"report restore");a.report.write_bytes(report)
+    print("C31_PACKAGE_ACCEPTANCE_PASS "+json.dumps({"archive_sha256":digest,"source_commit":m["source_commit"],"source_tree":m["source_tree"],"source_identity":m["source_identity"],"binary_sha256":m["binary_sha256"],"sbom_components":m["sbom_components"],"license_files":sum(k.startswith("licenses/") for k in data),"identical_independent_builds":True,"staged_sigkill":True,"published_sigkill_lost_ack":True,"real_enospc":True,"replay":True,"source_not_executed":True,"actual_scan_storage":True},sort_keys=True))
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    for k in ["archive","second","disk","extract","report"]:p.add_argument("--"+k,type=Path,required=True)
+    for k in ["sha256","commit","tree"]:p.add_argument("--"+k,required=True)
+    main(p.parse_args())

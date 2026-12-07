@@ -33,6 +33,8 @@ The responsive React workspace, forty-step product roadmap, local bounded JSON s
 
 ## Build an artifact
 
+For the full C31 candidate (native engine + viewer + source + license inventory), use [full distribution packaging](../release/ARTIFACTS.md). The command below remains a distinct web-only artifact.
+
 ```sh
 npm run package:web
 cd dist/release
