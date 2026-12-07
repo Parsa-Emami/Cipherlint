@@ -40,7 +40,8 @@
         "source_changed",
         "file_limit",
         "file_size_limit",
-        "total_size_limit"
+        "total_size_limit",
+        "analysis_worker_failed"
       ]
     },
     "exit_code": {

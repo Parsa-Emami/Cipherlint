@@ -186,10 +186,12 @@
     },
     {
       "id": "C21",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C21.json"
+      ],
+      "source_identity": "sha256:262d8bb40d025ffe3ba33be91787b5ab58fcaaa4ee9f4aca30ba7bb9fd49b92c",
+      "notes": "Actual Linux worker resource and deadline enforcement, generated source fail-closed, report preservation and browser regression verified."
     },
     {
       "id": "C22",

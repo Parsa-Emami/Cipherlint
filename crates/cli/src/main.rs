@@ -4,6 +4,7 @@ mod contracts;
 mod storage;
 mod scan_cli;
 mod discovery;
+mod budget_frontend;
 mod syntax_frontend;
 mod ir_frontend;
 mod flow_frontend;
@@ -86,7 +87,13 @@ fn serve() -> Result<(), String> {
 fn main() {
     let os_args: Vec<_> = std::env::args_os().skip(1).collect();
     let args: Vec<String> = match os_args.into_iter().map(|a|a.into_string()).collect::<Result<_,_>>() {Ok(a)=>a,Err(_)=>std::process::exit(scan_cli::invalid_arguments())};
-    if matches!(args.first().map(String::as_str),Some("discover"|"parse-php"|"parse-python"|"crypto-ir"|"data-flow"|"evaluate-rules"|"check-randomness"|"check-key-nonce"|"check-hash-kdf"|"check-tls"|"check-findings")){std::process::exit(discovery::run(&args));}
+    if args.first().map(String::as_str)==Some("__analysis-worker"){
+        if cipherlint_core::budget::constrain_self().is_err(){std::process::exit(scan_cli::error("provider_unavailable",3))}
+        let args=&args[1..];
+        if !(matches!(args.first().map(String::as_str),Some("discover"|"parse-php"|"parse-python"|"crypto-ir"|"data-flow"|"evaluate-rules"|"check-randomness"|"check-key-nonce"|"check-hash-kdf"|"check-tls"|"check-findings"))){std::process::exit(scan_cli::invalid_arguments())}
+        std::process::exit(discovery::run(args,true));
+    }
+    if matches!(args.first().map(String::as_str),Some("discover"|"parse-php"|"parse-python"|"crypto-ir"|"data-flow"|"evaluate-rules"|"check-randomness"|"check-key-nonce"|"check-hash-kdf"|"check-tls"|"check-findings")){std::process::exit(discovery::run(&args,false));}
     if args.first().map(String::as_str)==Some("findings-digest"){std::process::exit(findings_frontend::digest_cli(&args));}
     if args.first().map(String::as_str)==Some("tls-digest"){std::process::exit(tls_frontend::digest_cli(&args));}
     if args.first().map(String::as_str)==Some("hash-kdf-digest"){std::process::exit(hash_kdf_frontend::digest_cli(&args));}

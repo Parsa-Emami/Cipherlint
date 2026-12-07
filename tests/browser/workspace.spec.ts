@@ -47,7 +47,8 @@ test('C04 validates actual versioned reports in tab, no uploads, rejects malform
  await expect(page.getByRole('status')).toContainText('CipherLint v1 result contract valid locally');
  await page.getByLabel('Choose JSON file').setInputFiles('tests/fixtures/cipherlint/C04/invalid.json');
  await expect(page.getByRole('alert')).toContainText('invalid_contract');
- await expect(page.getByRole('status')).toHaveCount(0);
+ await expect(page.getByRole('status')).toContainText('result.json');
+ await expect(page.getByRole('alert')).toContainText('Previous preview retained');
  await page.getByLabel('Choose JSON file').setInputFiles('tests/fixtures/cipherlint/C04/partial.json');
  await expect(page.getByRole('status')).toContainText('Findings are not independently verified');
  expect(uploads).toEqual([]);
@@ -217,5 +218,20 @@ test('C20 historical baseline shows rationale and rejects inconsistent suppressi
  const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'baseline.json',mimeType:'application/json',buffer:p.stdout});
  const panel=page.getByTestId('baseline-outcome');await expect(panel).toContainText('0 active · 1 suppressed');await panel.locator('summary').first().click();await expect(panel).toContainText('Reviewed temporary exception');await expect(panel).toContainText('Historical evaluation');
  const bad=JSON.parse(p.stdout.toString());bad.baseline.active_count=1;await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
+
+test('C21 actual generated budget outcome and failed import preserve previous preview',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c21-browser-'));try{
+ await mkdir(join(root,'src'));const file=join(root,'src','safe.py');const config=JSON.parse(await readFile('tests/fixtures/cipherlint/C21/config.json','utf8'));const args=['parse-python','--config','-','--root',root];
+ await writeFile(file,(await readFile('tests/fixtures/cipherlint/C21/generated-line.py','utf8')).repeat(25000));
+ const generated=spawnSync('target/debug/cipherlint',args,{input:JSON.stringify(config),timeout:20000});expect(generated.status).toBe(3);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'generated.json',mimeType:'application/json',buffer:generated.stdout});
+ const panel=page.getByTestId('python-syntax-outcome');await expect(panel).toContainText('incomplete');await expect(panel).toContainText('1 resource limits');
+ await writeFile(file,await readFile('tests/fixtures/cipherlint/C21/safe.py'));const good=spawnSync('target/debug/cipherlint',args,{input:JSON.stringify(config),timeout:20000});expect(good.status).toBe(0);
+ await page.getByLabel('Choose JSON file').setInputFiles({name:'accepted.json',mimeType:'application/json',buffer:good.stdout});await expect(panel).toContainText('parsed · 1/1 parsed');
+ await writeFile(file,Buffer.alloc(config.limits.max_file_bytes+1,32));const failed=spawnSync('target/debug/cipherlint',args,{input:JSON.stringify(config),timeout:20000});expect(failed.status).toBe(3);
+ await page.getByLabel('Choose JSON file').setInputFiles({name:'failed.json',mimeType:'application/json',buffer:failed.stdout});await expect(page.getByRole('alert')).toContainText('Analysis incomplete: file_size_limit');await expect(page.getByRole('alert')).toContainText('Previous preview retained');await expect(page.getByRole('heading',{name:'accepted.json'})).toBeVisible();expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });

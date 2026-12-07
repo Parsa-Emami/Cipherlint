@@ -3,7 +3,7 @@ use crate::{contracts::{self,Budget,ScanInput,Language as InputLanguage},scan_cl
 use cipherlint_core::files::{self,Language,Limits,Error};
 use serde_json::json;
 use std::{path::PathBuf,sync::{Arc,atomic::AtomicBool},time::{Duration,Instant}};
-pub fn run(args:&[String])->i32{
+pub fn run(args:&[String],worker:bool)->i32{
  let findings=args.first().map(String::as_str)==Some("check-findings");
  let tls=args.first().map(String::as_str)==Some("check-tls");
  let hash_kdf=args.first().map(String::as_str)==Some("check-hash-kdf");
@@ -28,6 +28,15 @@ pub fn run(args:&[String])->i32{
  let flag=Arc::new(AtomicBool::new(cancel));let b=Budget::new(Duration::from_secs(2),flag.clone());
  let wire=match contracts::read_bounded(&b){Ok(v)=>v,Err(e)=>return contract_error(e)};
  let value=match contracts::validate_value(if baseline{"baseline-input"}else{"input"},&wire,&b){Ok(v)=>v,Err(e)=>return contract_error(e)};
+ // The public entrypoint validates the bounded envelope before starting the
+ // isolated analysis worker. The worker validates again; only its complete
+ // output is published. Deadline covers worker startup, discovery, parsing,
+ // rule evaluation, hashing, serialization and output collection.
+ if !worker{
+  let cfg=if baseline{&value["config"]}else{&value};
+  let Some(ms)=cfg["limits"]["deadline_ms"].as_u64()else{return error("invalid_contract",2)};
+  return crate::budget_frontend::run(args,wire,Duration::from_millis(ms),&flag);
+ }
  let (value,baseline)=if baseline{match crate::findings_frontend::baseline_input(value){Ok(v)=>v,Err(code)=>return code}}else{(value,None)};
  let cfg:ScanInput=match serde_json::from_value(value){Ok(v)=>v,Err(_)=>return error("invalid_contract",2)};
  let langs:Vec<_>=cfg.languages.iter().map(|l|match l{InputLanguage::Php=>Language::Php,InputLanguage::Python=>Language::Python}).collect();

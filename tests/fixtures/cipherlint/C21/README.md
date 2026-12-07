@@ -1,0 +1,1 @@
+Apache-2.0 synthetic fixtures. Repeat generated-line.py exactly 25,000 times to exercise actual AST node bounds without committing a large file. Create oversized input locally in a temporary test workspace. Fixed test-only Python probe verifies Linux resource limits; no scanned source is executed.

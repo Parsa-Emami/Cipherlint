@@ -119,7 +119,7 @@ export function validateDomainContract(kind,text){
  const prior=v.findings[i-1],order=prior?cmp(group(prior),group(f)):-1;req(order<=0);if(order===0){req(f.occurrence===prior.occurrence+1&&(prior.span.start_byte<f.span.start_byte||prior.span.start_byte===f.span.start_byte&&prior.span.end_byte<f.span.end_byte));}else req(f.occurrence===0);}
  const c=v.coverage;req(c.file_count===v.files.length&&c.parsed===parsed&&c.unresolved===unresolved&&c.finding_count===v.findings.length&&c.suppressed_count===suppressed);
  const complete=parsed>0&&parsed===v.files.length&&unresolved===0;req(v.status===(complete?'evaluated':'incomplete')&&v.exit_code===(complete?0:3));}
- else if(kind==='cli-error'){shape(v,cliError);const expected=['cancelled','deadline_exceeded'].includes(v.code)?4:['io_error','missing_prerequisite','provider_unavailable','scanner_unavailable','unsafe_source_path','permission_denied','source_changed','file_limit','file_size_limit','total_size_limit'].includes(v.code)?3:2;req(v.exit_code===expected);}
+ else if(kind==='cli-error'){shape(v,cliError);const expected=['cancelled','deadline_exceeded'].includes(v.code)?4:['io_error','missing_prerequisite','provider_unavailable','scanner_unavailable','unsafe_source_path','permission_denied','source_changed','file_limit','file_size_limit','total_size_limit','analysis_worker_failed'].includes(v.code)?3:2;req(v.exit_code===expected);}
  else fail('invalid_contract');
  return {schema_version:'1',status:'valid',kind};
 }
