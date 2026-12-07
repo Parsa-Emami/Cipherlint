@@ -348,10 +348,12 @@
     },
     {
       "id": "C39",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Integrated C38 source-bound technical acceptance. Historical C01-C38 audit and current ten-workflow release candidate gate pending; C38 final merge prerequisite remains."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C39.json"
+      ],
+      "source_identity": "sha256:3360420a9faf88dacc16211d6efd152fa9d7f5c291567f651cc604fab9d75b5a",
+      "notes": "All ten candidate workflows passed; historical gate verified 38 source-bound evidence records, six negative gate tests, current independent clone, native/complete package, actual provider/security/recovery and 33 browser tests. Final evidence commit CI and merge pending; C40 publication separate."
     },
     {
       "id": "C40",

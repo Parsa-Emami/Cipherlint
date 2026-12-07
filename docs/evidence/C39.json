@@ -1,0 +1,744 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C39",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Actual historical C01-C38 source/tree/fixture/mandatory review and scoped capability audit plus all ten current candidate workflows: independent local clone-to-value, locked resources, native and complete reproducible package, real security/storage/provider/recovery, actual signed distinct-engine rollback. C40 publication and its cumulative review remain separate.",
+  "tested_commit": "76263ea890f4a9d4f031c930051f4cb10dff9426",
+  "tested_tree": "a7f2ec3cd1e212a31dfa180697d913f1019616ab",
+  "pr_head": "4f2c4fc7e19b28cc55e851663b314583c71f2ff4",
+  "source_identity": "sha256:3360420a9faf88dacc16211d6efd152fa9d7f5c291567f651cc604fab9d75b5a",
+  "tools": {
+    "node": "v24.19.0",
+    "npm": "11.9.0",
+    "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "providers": "Pinned Tree-sitter PHP/Python, offline rules and GNU sha256sum; actual outage regression"
+  },
+  "hardware": {
+    "job": "independent",
+    "run_id": "47816061360",
+    "kernel": "7.0.0-1020-azure",
+    "cpus": 4,
+    "memory_bytes": 16760320000,
+    "disk": "/dev/root        151263856 64738908  86508564      43% /"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C01/README.md": "8e7468a5e88747594992fbd8b57952771a31f8d0b390ff63d678054ddd28bfa1",
+    "tests/fixtures/cipherlint/C01/invalid.py": "0f3b4303bc229e901356eb7310d86df8f929d3fc0478e228278a140f7b9182d7",
+    "tests/fixtures/cipherlint/C01/safe.php": "20e0ba0f690117ca93cee21275b3e17eecefbc9861d468acf3512f8b78b40872",
+    "tests/fixtures/cipherlint/C01/safe.py": "50c2f0f8170046300d8de4dac536640b048438aa65c61f49a0d53af179448977",
+    "tests/fixtures/cipherlint/C01/unsafe.php": "648db020bc4b0f7ccca410d150beee328c2f36530b0f4090b5b5c653a74a7490",
+    "tests/fixtures/cipherlint/C01/unsafe.py": "9a03fd0bf016e761ccb5be56ea6b98696dd53d005496e801fd9e1e80580db797",
+    "tests/fixtures/cipherlint/C38/README.md": "54359babaab93b2c451211cee4fc80e6498d98ed9d8318bea26479aebbbf8315",
+    "tests/fixtures/cipherlint/C38/expected.json": "c8553d695dc278cf25261003fcc0dbfdc8bee8a9dba254db5d450e1aebc062fa",
+    "tests/fixtures/cipherlint/C39/README.md": "3b7b535371141e9b738d784e58eae017c70bb0e3e415f9994f39a880c039290c",
+    "tests/fixtures/cipherlint/C39/expected.json": "b4d4a1e830c5fae47ecafa46ca301ce42441e67ed7d3c89f735a7ee79319f351"
+  },
+  "commands": [
+    {
+      "command": "python3 -B -m unittest discover -s tests/engineering -p test_release_gate.py; npm run release:check",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061430"
+    },
+    {
+      "command": "npm run validate:plan; Python plan validation",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061425"
+    },
+    {
+      "command": "Repository contract validation",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061405"
+    },
+    {
+      "command": "Pinned resource and license verification",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061447"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline; actual SIGKILL/ENOSPC, quota, provider and browser regressions",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061539"
+    },
+    {
+      "command": "Pinned binary CI",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061561"
+    },
+    {
+      "command": "Reproducible complete package, actual signed distinct-engine upgrade/rollback, packaged browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061604"
+    },
+    {
+      "command": "Native build, constrained performance, clean install and native browser contract",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061497"
+    },
+    {
+      "command": "Web and browser tests",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061387"
+    },
+    {
+      "command": "Independent clean clone, documented CLI/browser workflow, provider failure, restart and restore",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061360"
+    }
+  ],
+  "results": {
+    "workflow_runs": [
+      {
+        "name": "release-gate",
+        "id": 47816061430,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "plan-consistency",
+        "id": 47816061425,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "contracts",
+        "id": 47816061405,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "c02-resources",
+        "id": 47816061447,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "runtime-engine",
+        "id": 47816061539,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pinned-binary-ci",
+        "id": 47816061561,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "full-package",
+        "id": 47816061604,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "native-package",
+        "id": 47816061497,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "web-foundation",
+        "id": 47816061387,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "independent-onboarding",
+        "id": 47816061360,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "job_ids": {
+      "runtime": 146618567791,
+      "package": 146618571932,
+      "independent": 146618421860,
+      "release_gate": 146618421248,
+      "constrained_performance": 146624640716,
+      "native_clean_install": 146624640738
+    },
+    "historical_gate": {
+      "capabilities": {
+        "blocker_regressions": true,
+        "core_clone": true,
+        "full_package": true,
+        "independent_onboarding": true,
+        "privacy_recovery": true,
+        "resource_licenses": true,
+        "signed_recovery": true,
+        "supported_local_security": true
+      },
+      "current_commit": "76263ea890f4a9d4f031c930051f4cb10dff9426",
+      "current_runtime_certified_by_this_command": false,
+      "current_source_identity": "sha256:3360420a9faf88dacc16211d6efd152fa9d7f5c291567f651cc604fab9d75b5a",
+      "current_tree": "a7f2ec3cd1e212a31dfa180697d913f1019616ab",
+      "passed": true,
+      "project": "CipherLint",
+      "publication_authorized": false,
+      "records": [
+        {
+          "evidence_sha256": "2ae017d09c9cfb86700b023d1f3537069137003d9ae27ba8cd26161eda08e722",
+          "fixtures": 5,
+          "phase": "C01",
+          "source_identity": "sha256:ad93ff658d90b24e2b8641970a75971665d0c99b48f7730548a8728b58478538",
+          "successful_commands": 10,
+          "tested_commit": "3005635fcb53435199ad4f5744549ab374d87862",
+          "tested_tree": "0615a409b9798098eff6bfc2f81c086574daff05"
+        },
+        {
+          "evidence_sha256": "fac0bb635528e6e31a03e90eec77d1954b6eedd671f5a4c0159ba042d78c86ae",
+          "fixtures": 1,
+          "phase": "C02",
+          "source_identity": "sha256:ec8aebf69f1e81c9e60dc0f0da3038a2ec2eb55d5c072f8b4825b6cda3020afa",
+          "successful_commands": 14,
+          "tested_commit": "3704af6c29334646a3cfb746f723b3f810218c49",
+          "tested_tree": "53c20d9ec686e99f03fd71ff9a801cb7124e5cfe"
+        },
+        {
+          "evidence_sha256": "9c2ffbe43b1941f9dce2da3e2f80477e0d9d000fee3337d05309f9b6878d22ae",
+          "fixtures": 3,
+          "phase": "C03",
+          "source_identity": "sha256:e10dc75525e7c920308ee9979e59f3108439d57dc3ddd458544e16a89fc87feb",
+          "successful_commands": 17,
+          "tested_commit": "a9de979c73824da1ddc2d26fa1779f138a806e27",
+          "tested_tree": "35d2cfe6571b5c12b2d00927c4bd07adb40ad311"
+        },
+        {
+          "evidence_sha256": "6b81fd386b9b82e64ef1ba0453156485e5862cba9a23f63b821eff833660560b",
+          "fixtures": 5,
+          "phase": "C04",
+          "source_identity": "sha256:ef3f383db76023735827dce4cb32757dca6723661d503812231a8cc38800f3cf",
+          "successful_commands": 18,
+          "tested_commit": "82bdb6d88bc69ac34f7502c15e2237299c589543",
+          "tested_tree": "cd09577d88e23a032bbc7fa4fb7e9b328c65dcd4"
+        },
+        {
+          "evidence_sha256": "6863013e3ea89cd58f0fc191fb2452e5b46cbe6049bc51a35b1834fb5dae49ae",
+          "fixtures": 3,
+          "phase": "C05",
+          "source_identity": "sha256:80e6468e74ee78273b9bb4a8d2b689a915266f75596a2462d1c0750a43094ea4",
+          "successful_commands": 21,
+          "tested_commit": "f3fb6a845e069dc07b841370c912639335197439",
+          "tested_tree": "a095382b0cab2725488ef44699aba06373458c02"
+        },
+        {
+          "evidence_sha256": "01af4ed3940647265aeb1214125d3578a588c4026237e6af0d6108637b1d65f6",
+          "fixtures": 21,
+          "phase": "C06",
+          "source_identity": "sha256:dc8042fdedde89142342dc5661ffa850358c4a44f6eb29271da6cc93d5008c5d",
+          "successful_commands": 24,
+          "tested_commit": "34caf97067cd63215459599e0e0d3121c9f7e963",
+          "tested_tree": "eefaa107b3f736544b190599760d03d1a2c7551e"
+        },
+        {
+          "evidence_sha256": "9335d7f3651b465f47051cbcfc7042bbeeaa6083bbe454fa39dbefc46331699b",
+          "fixtures": 27,
+          "phase": "C07",
+          "source_identity": "sha256:0d3b1d8dd77323ad02c9e5ed3b0897a3e10293b9e1c9a925b9aae38fd2b2b6b0",
+          "successful_commands": 25,
+          "tested_commit": "767203568b85a36fe31d4a5ca93e67c4221b10ed",
+          "tested_tree": "675197f092965d5253db6291ac3f73a67d7eb017"
+        },
+        {
+          "evidence_sha256": "acbcfcc096fc8547d34ea0a703844947bc16d6a9676fe430f313f5e4906caf2d",
+          "fixtures": 32,
+          "phase": "C08",
+          "source_identity": "sha256:453e2a88481ebe30ce51e7d1539fb4ae89978e3992623627b450c5e2752bd336",
+          "successful_commands": 19,
+          "tested_commit": "f2f797ce0f1c86d8d50929cb672780e2708efde1",
+          "tested_tree": "2f54ea3480606ffdb227236bc0fefa3d233ca5bf"
+        },
+        {
+          "evidence_sha256": "35535fbf3d6a1518605e637bb30caf9266f67139f7bba45c35882e19ba488cff",
+          "fixtures": 39,
+          "phase": "C09",
+          "source_identity": "sha256:59910d9b5765ab82a5d1c31fccd1f4999cb76e4909a4161386f4a80144dbdbe1",
+          "successful_commands": 19,
+          "tested_commit": "8a7ff1ba1fdfe7f688390573c2ade0842ffdfa1f",
+          "tested_tree": "3651db9b92ca1d51f01c4c3a029283d7c4711a42"
+        },
+        {
+          "evidence_sha256": "c14a681f8c9931cbb1af4f4049253e2593429266b5331e29ee012d5383432e4e",
+          "fixtures": 46,
+          "phase": "C10",
+          "source_identity": "sha256:d88b0fc283d3d4bd6dd96f2923eeb2b2c65d6766538e064943fae993d15d1517",
+          "successful_commands": 19,
+          "tested_commit": "78e558a5ef7093cecfdd8eb0e6433c2743f1fd0d",
+          "tested_tree": "4907a291da400d6a62007077f61c058e8cfda9cd"
+        },
+        {
+          "evidence_sha256": "ef17d8a2dee2e0c952bd1643fe1627a1594e56eb9607580d21ecb053bd9200f2",
+          "fixtures": 52,
+          "phase": "C11",
+          "source_identity": "sha256:7554819de09654d076a396587e7dbab7aa45a9bf62806779b3559e133bb96a0c",
+          "successful_commands": 19,
+          "tested_commit": "a919d44a251f2268ab7a68acb2bc8affe58e35a1",
+          "tested_tree": "3ae9b3d0ce5f5e980057245dcbf98dcb0e50e308"
+        },
+        {
+          "evidence_sha256": "bc2898088a9c42d850dd13d5e1e4664199604f80f51090a66c0b3dac5e931992",
+          "fixtures": 58,
+          "phase": "C12",
+          "source_identity": "sha256:8273956daab3d36f8ddfc070c0bc7f53a9f6d6089fbfabd1c0bf4313fe92f458",
+          "successful_commands": 19,
+          "tested_commit": "5130157c52d10676c85c37aad36a3a768e3f5188",
+          "tested_tree": "4170302eed69c683c43f8c2c2416016acda74c03"
+        },
+        {
+          "evidence_sha256": "b03975b90a3aca503691d265933c7a1ff6608a851bc6e8f86e4b0e86956ffd33",
+          "fixtures": 66,
+          "phase": "C13",
+          "source_identity": "sha256:c65dfbd8c034c1deda4f12ff68e2d1a491da2fe98dd3e7260b0c2bb92342306a",
+          "successful_commands": 19,
+          "tested_commit": "5b6da91adfc9b75643c2fdf1ec9b5b430f577b49",
+          "tested_tree": "9cea1ccda92a830b74b08db43c5cf8da1aa3052d"
+        },
+        {
+          "evidence_sha256": "3b82227815045dbf3bc488caa83768d14bf679e2301959eeb662bd5330cc617f",
+          "fixtures": 79,
+          "phase": "C14",
+          "source_identity": "sha256:c145025ec8ff142d65d29e0bacff0697af0b161cc71505fc187aa4ab3d1e8d38",
+          "successful_commands": 30,
+          "tested_commit": "8b3438dc20f6d1976c67bdeb0bfed09bf7b73ae4",
+          "tested_tree": "b3404169dcdd28191ff26913e1c11d194d257a10"
+        },
+        {
+          "evidence_sha256": "e37acab67e21f0a9abf568deca534344890dfaee611da342a4274b1f2bc4c8b9",
+          "fixtures": 90,
+          "phase": "C15",
+          "source_identity": "sha256:b5d023b4e84980759ff555c8952ffc692d070a0a1880f9661db0c1265720d577",
+          "successful_commands": 31,
+          "tested_commit": "50309fdaf7bcb882539743ec1f5526a9d05a59e2",
+          "tested_tree": "b0768fd639c86020099f2216a19501d8ba82512d"
+        },
+        {
+          "evidence_sha256": "9b99c569cbf4b2ad955340e11e623dfaedb1d88b31aa75116a11c2d659b71db8",
+          "fixtures": 97,
+          "phase": "C16",
+          "source_identity": "sha256:197fc3dc95bbe3fa0cd9f9015575488df99152e377945960a635db7fdbcaf372",
+          "successful_commands": 17,
+          "tested_commit": "8723fb101c002d2e26e04a5c77d881a43a9ad585",
+          "tested_tree": "f90e73eaa0322fba4072e085a1d60c13959cdef8"
+        },
+        {
+          "evidence_sha256": "c8d421c65f27eae2c856e3ecc3e394c3fa1b9e41c1a8565200907e3156330914",
+          "fixtures": 8,
+          "phase": "C17",
+          "source_identity": "sha256:f48606c4a0048271a7d820a5b18c4a57e8087bc1895db9e962b27c24a5376394",
+          "successful_commands": 6,
+          "tested_commit": "1a10164b0a61dbd2aadee37c9e9fd8a19702f7d2",
+          "tested_tree": "b38c76d5b5f8c1ec266cacc781a7f18c0b77223c"
+        },
+        {
+          "evidence_sha256": "6703ac6828e2ecb77c931c193816b6db621ce109f44cddd403c13176bfa1dccd",
+          "fixtures": 6,
+          "phase": "C18",
+          "source_identity": "sha256:d83aff5c72fedf9fec2db3055c769615f605a09949bc10d4a13fd0635cdf7c62",
+          "successful_commands": 6,
+          "tested_commit": "aafe8d106e9a69291becebf4d73e977be2000edc",
+          "tested_tree": "13bfeba00b1123dca4f69df43403dadb2a79f9df"
+        },
+        {
+          "evidence_sha256": "50427eaeb9e9b5b9747bb8eb667689339a4ccc4bece85c909d55424302403d96",
+          "fixtures": 9,
+          "phase": "C19",
+          "source_identity": "sha256:f06a8c3341e3fd077816c890c2aadbb84c3cdf94a7cbc972687d491d646fc85f",
+          "successful_commands": 11,
+          "tested_commit": "8278a8a11e5e7d144d7a78fa419d20f7506c3dce",
+          "tested_tree": "4abf49f631fe14d8ca04350de55c2e1832efb8e8"
+        },
+        {
+          "evidence_sha256": "325deefa9058bcb41ff10d6570eade796ac15b7c280803f0edf55d93b2498b5f",
+          "fixtures": 7,
+          "phase": "C20",
+          "source_identity": "sha256:33c23d368b97d826849131f5126f75c9c19ce33dbadac458c65c1cf23fd16b18",
+          "successful_commands": 14,
+          "tested_commit": "488b98888138e9c6d3aaef10cf6e8f5a7bdebb4d",
+          "tested_tree": "1ba3229b7d5ed23f048e59ae27bceb3a88b65f02"
+        },
+        {
+          "evidence_sha256": "36161b055365499a1c85c0d43a44c8e31521481bd5911515fb2cc4433f7a18c0",
+          "fixtures": 5,
+          "phase": "C21",
+          "source_identity": "sha256:262d8bb40d025ffe3ba33be91787b5ab58fcaaa4ee9f4aca30ba7bb9fd49b92c",
+          "successful_commands": 7,
+          "tested_commit": "1adcd023547c0a87b42c00029f77900857c910cc",
+          "tested_tree": "16aaa2b5777425a69fdf93ac1a21d8a77140c8b5"
+        },
+        {
+          "evidence_sha256": "f8c605f951e307d881b887b64e74b40d1522942f558792ba1cfc0018f9b2590d",
+          "fixtures": 8,
+          "phase": "C22",
+          "source_identity": "sha256:cc2d10df07b9c565e0a031809c97d626d68944bd5c5e3c03f736a382c92fa519",
+          "successful_commands": 4,
+          "tested_commit": "a3d19a0fc128cf7f7994349c968739e7e3c62cb1",
+          "tested_tree": "691097aa794f0e9e1a1cde1a62a4dea991226f6e"
+        },
+        {
+          "evidence_sha256": "ba7e8d298ae34c7ffac393e344e56ebae641d9a7d5f215ec9f697b5b6166e956",
+          "fixtures": 6,
+          "phase": "C23",
+          "source_identity": "sha256:b55258dafcff9ea1ecef9318ef7db45956f87cd16f91ea7ef8fa6a03e6b4f725",
+          "successful_commands": 6,
+          "tested_commit": "8020e44a5598b916a0da4cddba9d713033564669",
+          "tested_tree": "dc6f69aa13cd5fe32d99929a61a0ecabc67fcde1"
+        },
+        {
+          "evidence_sha256": "46261a512c40f9a6eb164b7271e96742877552673ee7ca7f1eaa410e58649581",
+          "fixtures": 4,
+          "phase": "C24",
+          "source_identity": "sha256:5e6d83e7680faac0e13b9a0d554d7197fe3e76dfdb1db4fcd0c0bea048d96fe0",
+          "successful_commands": 4,
+          "tested_commit": "ba85bc348bd1e6debb8f712cefa23f993aa3fe40",
+          "tested_tree": "5317450d23979cfc06a74ba041f70d95a6acd6c2"
+        },
+        {
+          "evidence_sha256": "8fc08065ede6ab680178ef2bfe537e24e0de516b4f1ed027226accec628d3b4c",
+          "fixtures": 7,
+          "phase": "C25",
+          "source_identity": "sha256:eb724fe29873059ad352f84f3797296bf7022104305338fddaddcbd312f4979b",
+          "successful_commands": 12,
+          "tested_commit": "1ae1315c652e898829d82285321726fba3dd2571",
+          "tested_tree": "fd732dd79df2fd64c64b60a35b2a023f4877df4d"
+        },
+        {
+          "evidence_sha256": "bd7d12b4cdc7fd125ae966f8505f42ce6d7abec82e7cda051035b87011f26370",
+          "fixtures": 6,
+          "phase": "C26",
+          "source_identity": "sha256:82e0fc9c233bc0f634716c0d4702a0e46cff6a05792f36ab56a55de0d5774ad2",
+          "successful_commands": 7,
+          "tested_commit": "fcf8ff88363b8bae34bdb7550137fd66a72755ef",
+          "tested_tree": "3091bcb888123d8cf4a786dd5861e34dfa3c4109"
+        },
+        {
+          "evidence_sha256": "9fd8adcf85c35882b2eb3c991a6c31907572bb5c7b961e4d301dae44f66b1ca3",
+          "fixtures": 4,
+          "phase": "C27",
+          "source_identity": "sha256:a8d255517cf26a82e133f0613e8ab3eacd721c9018bfb5b2509d2c925119149c",
+          "successful_commands": 6,
+          "tested_commit": "9e08ca082abaae45a183f631d3f2fb1b6ac0ce77",
+          "tested_tree": "4f7ed7dba97b39d89a088fe946f3ef5044aaa463"
+        },
+        {
+          "evidence_sha256": "0e55cb443501faf2ecf862d3d5c5225780da41e94ec7c0b58955fa62ba6b15ed",
+          "fixtures": 5,
+          "phase": "C28",
+          "source_identity": "sha256:23c0c5d63a10f11d23b6705651cc9c43501ebec1fdbfc39a02d9299580a42842",
+          "successful_commands": 8,
+          "tested_commit": "99253d76241a4f5f6fb6499c11ac1674474c3d81",
+          "tested_tree": "fb6c235695f2ecfeeb60081a6608723c94deb7af"
+        },
+        {
+          "evidence_sha256": "c16eceadbd5da1ea0c9960ce349067c6bb686d16a12c2700afefe250f5cb927d",
+          "fixtures": 4,
+          "phase": "C29",
+          "source_identity": "sha256:86548f64f09062efd9a1f6242a4cb705603ba3fb8288e610cd5776de983473f3",
+          "successful_commands": 9,
+          "tested_commit": "f2b17a91078eb491f32280e9e92a7a2ae7eb305c",
+          "tested_tree": "adf20dbbaa226416b341dcc1e15cd8f55862b244"
+        },
+        {
+          "evidence_sha256": "7a601d95c50bc977a5a0d4c2eae514002870813a222f5f19fc913f70cc5de1d6",
+          "fixtures": 9,
+          "phase": "C30",
+          "source_identity": "sha256:88d2c0894e58d6ef474b1396fdffccff34e43fba002b9eaf5d0a002abdc79065",
+          "successful_commands": 10,
+          "tested_commit": "ad0ada762f2fdf4d6d17fc8726b95914640e50cd",
+          "tested_tree": "c94a7cca2bde9f6e032b86e3ab19b3502da9f2a8"
+        },
+        {
+          "evidence_sha256": "e61ade24b2c7d7b59f8e183ba76e49d0b4a07200e04888b8e84790ae5a1c379e",
+          "fixtures": 8,
+          "phase": "C31",
+          "source_identity": "sha256:0fea80b854bf8c0235fd51fdc0af0a6ad226945b610cee5d323b778a8ed525e5",
+          "successful_commands": 6,
+          "tested_commit": "5d092fef15a573017aae7e02a8c18ab8361f9029",
+          "tested_tree": "b65dc7937d44965d3df79674af29c6ccb5639e5a"
+        },
+        {
+          "evidence_sha256": "9f397572fcd2e769803fe6dd0cb607d43d0a1cefc5bb03dc7172b78300d4de28",
+          "fixtures": 2,
+          "phase": "C32",
+          "source_identity": "sha256:eb230449227150bcc66ec802de2259306a914fbd9edde281e69a69b0c50e29b9",
+          "successful_commands": 6,
+          "tested_commit": "421dc275fa10ed97bc32cd88a6cb5073581b1fc2",
+          "tested_tree": "8874a650c34749172bf39c3e60fec9a52fa0057a"
+        },
+        {
+          "evidence_sha256": "3adbf4e23affca36727a01be1082615848e4268d75f29f53e092eae83b30adfe",
+          "fixtures": 3,
+          "phase": "C33",
+          "source_identity": "sha256:2d63fcb9d6c120e1894911ecd77c8d817fbe4cb113fe66deb5710d5506b16033",
+          "successful_commands": 6,
+          "tested_commit": "45e48ea7538415fdd958331c75e5bcea36e8393c",
+          "tested_tree": "cc29bf64eacb8a591d6360b87bb049e903537551"
+        },
+        {
+          "evidence_sha256": "87ff8f3e07aba9ea512e22ae2568e42a286d9b85fb8f7c1f162a197ac248e44b",
+          "fixtures": 2,
+          "phase": "C34",
+          "source_identity": "sha256:a9863655feece54f1cf1917ff3c1829a38d30571404b8a489b415e12e92321aa",
+          "successful_commands": 8,
+          "tested_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
+          "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c"
+        },
+        {
+          "evidence_sha256": "fc5097597ea7fe50d88908f5327af3946013b58ee61abe38ffc0c00dac77ff9c",
+          "fixtures": 10,
+          "phase": "C35",
+          "source_identity": "sha256:b9f20b23140f21358007f036670b1718cd3a1605019c807283746ddd9c21f7ea",
+          "successful_commands": 8,
+          "tested_commit": "11c19163acdb2b6a451d11bd9e3424cfff29f5c4",
+          "tested_tree": "56ca804f21acbedfd3f73ee209bbad3ee718d90e"
+        },
+        {
+          "evidence_sha256": "e8011c755b972af7894b8ad588140c1705bb1ad140442ba6f0bd224f97f1d633",
+          "fixtures": 6,
+          "phase": "C36",
+          "source_identity": "sha256:ebea9ee9be06c4cf1293ebd7a49c0dae64f24a49dbc53c143f13915d1a1ff529",
+          "successful_commands": 9,
+          "tested_commit": "7f6713cf4078747c939dcb8e613082ed2aa406a2",
+          "tested_tree": "09c6ad928818fc9602226a35f631832a4cb3e1d9"
+        },
+        {
+          "evidence_sha256": "85516b81eb5ecc009858d10eeb822593d74183be78099cdb69c105c10de6e7d7",
+          "fixtures": 7,
+          "phase": "C37",
+          "source_identity": "sha256:9be2d488f4f4deb919682fe57afd7e53aa44b55af2b4b4d7418791f1d669e097",
+          "successful_commands": 8,
+          "tested_commit": "9b680130cf0b7abc31100f428735952577598af0",
+          "tested_tree": "d5ce6962a5da55507a8347a08c39b6b13c7c95bd"
+        },
+        {
+          "evidence_sha256": "28fa92f7f62a4b48356759824e5e6b509d0384f26cdad72d11685b38dd84b788",
+          "fixtures": 8,
+          "phase": "C38",
+          "source_identity": "sha256:b002595134b8e8e1605e3beda0416c212d2cd7b85fa84d8c4553ebcdde25a184",
+          "successful_commands": 3,
+          "tested_commit": "208a7c1c01038fc22b00e32976a64d3c86ee631a",
+          "tested_tree": "2cee5256e682a42d9c45c57fbf4238bf0507dc89"
+        }
+      ],
+      "schema_version": 1,
+      "scope": "Historical source-bound evidence and active lock identity only; current C39 full runtime/package CI and C40 review/publication remain separate.",
+      "status": "historical_prerequisites_passed",
+      "verified_phases": 38
+    },
+    "gate_tests": 6,
+    "runtime_proof": {
+      "verified": true,
+      "suites": [
+        "source",
+        "toolchain",
+        "resources",
+        "setup",
+        "setup-offline",
+        "rust-discovery",
+        "rust",
+        "runtime-lifecycle",
+        "contracts",
+        "storage",
+        "runtime-integration",
+        "enospc",
+        "browser"
+      ],
+      "fixture_count": 196
+    },
+    "browser_tests": 33,
+    "recovery_markers": [
+      "C38_SIGKILL_BOUNDARY_PASS phase=staged observed_generation=1 final_generation=2 no_duplicate=true",
+      "C38_SIGKILL_BOUNDARY_PASS phase=blob_published observed_generation=1 final_generation=2 no_duplicate=true",
+      "C38_SIGKILL_BOUNDARY_PASS phase=manifest_staged observed_generation=1 final_generation=2 no_duplicate=true",
+      "C38_SIGKILL_BOUNDARY_PASS phase=manifest_published observed_generation=2 final_generation=2 no_duplicate=true",
+      "C38_SIGKILL_BOUNDARY_PASS phase=lost_ack observed_generation=2 final_generation=2 no_duplicate=true",
+      "C38_LOGICAL_QUOTA_PASS kind=records count=128 bytes_per_record=1",
+      "C38_LOGICAL_QUOTA_PASS kind=bytes count=16 bytes_per_record=1048576"
+    ],
+    "actual_enospc": true,
+    "actual_packaged_browser": true,
+    "actual_constrained_provider_failure": true,
+    "actual_native_browser_contract": true,
+    "full_package": {
+      "actual_scan_storage": true,
+      "archive_sha256": "90e991663818cdcebe3f0d3862d13d81fc492143c0e24b10cdbf2aa613f5dc6f",
+      "binary_sha256": "4b0a748db9601a08a67173813b9a49733a829b2d1bc4122f9705ca7211984003",
+      "identical_independent_builds": true,
+      "license_files": 58,
+      "published_sigkill_lost_ack": true,
+      "real_enospc": true,
+      "replay": true,
+      "sbom_components": 98,
+      "source_commit": "76263ea890f4a9d4f031c930051f4cb10dff9426",
+      "source_identity": "sha256:3360420a9faf88dacc16211d6efd152fa9d7f5c291567f651cc604fab9d75b5a",
+      "source_not_executed": true,
+      "source_tree": "a7f2ec3cd1e212a31dfa180697d913f1019616ab",
+      "staged_sigkill": true
+    },
+    "signed_upgrade_rollback": {
+      "archive_sha256": "90e991663818cdcebe3f0d3862d13d81fc492143c0e24b10cdbf2aa613f5dc6f",
+      "prior_archive_sha256": "54931b9d49f72391f80c89319e7a31e81e3031ac0be9723a79574128e84dbbd5",
+      "revision_floor": 4,
+      "source_commit": "76263ea890f4a9d4f031c930051f4cb10dff9426",
+      "source_tree": "a7f2ec3cd1e212a31dfa180697d913f1019616ab",
+      "prior_commit": "ddb76e4c80b37fc11df379b5386efc0aba05213d",
+      "prior_tree": "9ff74fa8e77785ec5574355c0fcb6b17925012e6",
+      "report_sha256": "91094fd1b61b661bd3c9afbc96c2abe3ea01c19226cae54353719dbd77c2d61f",
+      "distinct_source_packages": true,
+      "distinct_engine_binaries": true,
+      "newer_report_preserved": true,
+      "newer_report_sha256": "975ffe958a27a30ed560f91514aecff79788494ef273b930b2533c844bb345cc",
+      "production_key": false
+    },
+    "independent": {
+      "source_commit": "76263ea890f4a9d4f031c930051f4cb10dff9426",
+      "source_tree": "a7f2ec3cd1e212a31dfa180697d913f1019616ab",
+      "cloned_commit": "61fe82987e6e8dd82da012d1d81f52d7c776d33d",
+      "source_identity": "sha256:3360420a9faf88dacc16211d6efd152fa9d7f5c291567f651cc604fab9d75b5a",
+      "independent_fresh_runner": true,
+      "runner": {
+        "job": "independent",
+        "run_id": "47816061360",
+        "kernel": "7.0.0-1020-azure",
+        "cpus": 4,
+        "memory_bytes": 16760320000,
+        "disk": "/dev/root        151263856 64738908  86508564      43% /"
+      },
+      "tools": {
+        "node": "v24.19.0",
+        "npm": "11.9.0",
+        "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+        "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)"
+      },
+      "durations": {
+        "clone_ms": 90,
+        "setup_ms": 12748,
+        "doctor_ms": 110,
+        "browser_prerequisites_ms": 20240,
+        "guide_ms": 244,
+        "startup_ms": 193,
+        "browser_ms": 3390,
+        "provider_negative_ms": 848,
+        "total_ms": 38271
+      },
+      "guide": {
+        "guide_sha256": "1a83818f889cef40051f70235ebb140eabe57325892cf078d2f727b89887a362",
+        "report_sha256": "9b35b6437d1309e3cc6b31458b399f9e08ef191e7e0c722cb6c7825ab3b914e0",
+        "stable_id": "cl1-d23e2fb3084344899aa286b6a42986bd12c03f2d8c109959cd2a19ff53bff6cc",
+        "unsafe_exit": 1,
+        "safe_exit": 0,
+        "invalid_exit": 3,
+        "cancel_exit": 4,
+        "restored": true,
+        "scope": "exact documented shell commands, actual engine"
+      },
+      "workflow": {
+        "fixtures": [
+          {
+            "id": "PY-UNSAFE-RNG",
+            "exit": 1,
+            "status": "complete",
+            "findings": 1,
+            "report_sha256": "cbc3d1ccf28c160a05de73d59ae3f53d46f4a86ca29bcb5633c5aaca3e988717"
+          },
+          {
+            "id": "PY-SAFE-RNG",
+            "exit": 0,
+            "status": "complete",
+            "findings": 0,
+            "report_sha256": "efa7f50e2ed4fdd172b094aaf667e8cb82f117ced1ade737a6c59fe0c17078d0"
+          },
+          {
+            "id": "PHP-UNSAFE-RNG",
+            "exit": 1,
+            "status": "complete",
+            "findings": 1,
+            "report_sha256": "97c2843d13a914e8ea8a7cf4b08a0473f3cec3724300a8975d7fe225e9b5b771"
+          },
+          {
+            "id": "PHP-SAFE-RNG",
+            "exit": 0,
+            "status": "complete",
+            "findings": 0,
+            "report_sha256": "5a816afad1d874b4b275ac750e885ce77d0075e853daef1377e0bff179845cf6"
+          },
+          {
+            "id": "PY-INVALID-SYNTAX",
+            "exit": 3,
+            "status": "failed",
+            "findings": 0,
+            "report_sha256": "e77b168642d828135b7c79154552d5bbf67b3943fd3094d2e9d633e08ee0661b"
+          }
+        ],
+        "restored_sha256": "cbc3d1ccf28c160a05de73d59ae3f53d46f4a86ca29bcb5633c5aaca3e988717",
+        "sarif_sha256": "4678cae3139d23aaa44d3499987db6a4cf2bdaa16ea2816a395e35be49b0d5dc",
+        "stable_sha256": "a1f82195d28339fe446ff03f5f2d7a4e4566c15b12f62a98a6720932f1aecf7e",
+        "baseline_revalidated": true,
+        "negative_uat": true,
+        "no_source_execution": true,
+        "no_browser_upload": true,
+        "storage_restart_restore": true
+      },
+      "failures": [
+        {
+          "case": "missing_rustup",
+          "exit": 1,
+          "diagnostic": "Setup failed at rustup run 1.99.1 cargo build",
+          "marker_absent": true
+        },
+        {
+          "case": "actual_hash_provider_unavailable",
+          "exit": 3,
+          "diagnostic": "provider_unavailable",
+          "browser_not_ready": true,
+          "old_data_preserved": true
+        },
+        {
+          "case": "malformed_source",
+          "exit": 3,
+          "diagnostic": "syntax_error"
+        },
+        {
+          "case": "malformed_config",
+          "exit": 2,
+          "validated_by": "C30 browser assertions"
+        },
+        {
+          "case": "missing_scan_root",
+          "exit": 3,
+          "validated_by": "C30 browser assertions"
+        }
+      ],
+      "fixture_sha256": {
+        "tests/fixtures/cipherlint/C36/expected.json": "5519fbd892be5e8df2606f37ba6336b3806b02f4b65d2524225669a7d4adfacc",
+        "tests/fixtures/cipherlint/C01/unsafe.py": "9a03fd0bf016e761ccb5be56ea6b98696dd53d005496e801fd9e1e80580db797",
+        "tests/fixtures/cipherlint/C01/safe.py": "50c2f0f8170046300d8de4dac536640b048438aa65c61f49a0d53af179448977",
+        "tests/fixtures/cipherlint/C01/unsafe.php": "648db020bc4b0f7ccca410d150beee328c2f36530b0f4090b5b5c653a74a7490",
+        "tests/fixtures/cipherlint/C01/safe.php": "20e0ba0f690117ca93cee21275b3e17eecefbc9861d468acf3512f8b78b40872",
+        "tests/fixtures/cipherlint/C01/invalid.py": "0f3b4303bc229e901356eb7310d86df8f929d3fc0478e228278a140f7b9182d7"
+      },
+      "scope": "separate dedicated fresh runner; empty application dependency caches; documented source setup and local workflow; not independent human contributor"
+    },
+    "active_cargo_lock_sha256": "5b9164bf15efb349dda5242dbc53ba0ea4dd6c3b2de1c64bfb6685c87acc429b",
+    "c38_merge": {
+      "sha": "563ba86949fceba6c94b7be2b03131f6bdee1d70",
+      "all_nine_workflows_passed": true
+    },
+    "historical_lock_failure": {
+      "run": 47808289664,
+      "reason": "active_lock_digest_mismatch:Cargo.lock",
+      "fix": "4f2c4fc7e19b28cc55e851663b314583c71f2ff4",
+      "gate_retest_passed": true
+    },
+    "publication_authorized": false,
+    "public_release": false
+  },
+  "limitations": [
+    "Historical evidence is audited against its actual historical source/tree and fixture hashes; historical CI output is not relabeled as current execution.",
+    "All ten candidate workflows passed before evidence capture; evidence/progress closing commit must pass final CI before merge.",
+    "Supported trusted local Linux x86_64/glibc; constrained-profile tests and actual provider outage do not constitute universal performance or security guarantees.",
+    "No independent human audit, production signing identity, official published release, physical secure erasure or SLA is claimed. C40 requires maintainer-authorized actual publication and installed-artifact acceptance."
+  ]
+}
