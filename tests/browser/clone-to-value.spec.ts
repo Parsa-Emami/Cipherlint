@@ -69,9 +69,12 @@ test('C30 actual clone-to-value scan, viewer, privacy, restart and restore',asyn
  await page.getByRole('button',{name:'Check readiness'}).click();await expect(page.getByTestId('readiness-outcome')).toContainText('All configured probes passed');
  expect(run('scan',['--cancel']).status).toBe(exp.cancel_exit);expect(run('scan',[],'{').status).toBe(exp.malformed_exit);expect(call(['scan','--config','-','--root',join(dir,'missing')],JSON.stringify(cfg)).status).toBe(exp.missing_exit);
  const marker=join(dir,'executed');await writeFile(join(work,'src','marker.py'),'open('+JSON.stringify(marker)+', "w").write("unsafe")\n');run('scan');await expect(access(marker)).rejects.toThrow();await rm(join(work,'src','marker.py'));
- await stop(child);child=null;expect(call(['storage','get',store,'c30-report']).stdout).toEqual(accepted);
- expect(run('scan').stdout).toEqual(accepted);expect((await restore(backup,pinned)).status).toBe(0);
- const restoredInput=await readFile(basePath);expect(hash(restoredInput)).toBe(hash(saved));const restoredBaseline=call(baselineArgs,restoredInput);expect(restoredBaseline.status).toBe(0);expect(JSON.parse(restoredBaseline.stdout.toString()).baseline.decisions).toEqual(JSON.parse(baseline.stdout.toString()).baseline.decisions);
+ await page.goto('about:blank');await stop(child);child=null;expect(call(['storage','get',store,'c30-report']).stdout).toEqual(accepted);
+ expect(run('scan').stdout).toEqual(accepted);
+ const corruptBackup=join(dir,'corrupt-backup.json');await writeFile(corruptBackup,Buffer.concat([accepted!,Buffer.from(' ')]),{mode:0o600});await expect(restore(corruptBackup,pinned)).rejects.toThrow('backup_digest_mismatch');await expect(access(restored)).rejects.toThrow();
+ expect((await restore(backup,pinned)).status).toBe(0);
+ const restoredInput=await readFile(basePath);expect(hash(restoredInput)).toBe(hash(saved));const restoredBase=join(dir,'restored-baseline-private.json');await writeFile(restoredBase,restoredInput,{mode:0o600,flag:'wx'});expect(await readFile(restoredBase)).toEqual(saved);
+ const malformedBaseline=call(baselineArgs,'{');expect(malformedBaseline.status).toBe(2);expect(await readFile(restoredBase)).toEqual(saved);const restoredBaseline=call(baselineArgs,await readFile(restoredBase));expect(restoredBaseline.status).toBe(0);expect(JSON.parse(restoredBaseline.stdout.toString()).baseline.decisions).toEqual(JSON.parse(baseline.stdout.toString()).baseline.decisions);
  expect(call(['storage','get',restored,'c30-report']).stdout).toEqual(accepted);expect(await readFile(join(store,'manifest.json'))).toEqual(manifest);
  base=await start(restored);await page.goto(base);await choose('restored.json',call(['storage','get',restored,'c30-report']).stdout);await expect(page.getByTestId('report-findings-outcome')).toContainText(exp.rule_id);
  expect(external).toEqual([]);expect(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length}))).toEqual({local:0,session:0});
