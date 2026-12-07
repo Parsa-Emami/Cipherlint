@@ -1,0 +1,13 @@
+{
+  "seed": "25c1202612070001",
+  "cases_per_language": 384,
+  "source_cases": 768,
+  "contract_mutations": 64,
+  "cli_source_mutations": 32,
+  "alias": {
+    "positive": "evaluated",
+    "shadowed": "incomplete",
+    "unsupported_import": "incomplete"
+  },
+  "max_source": 2097152
+}

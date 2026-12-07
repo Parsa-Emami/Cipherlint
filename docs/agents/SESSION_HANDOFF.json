@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "9af765dea4f4c29766b03f4720fbfe06bcffec3b",
+  "base_commit": "bda7c6bf82c7070ec01bc8620ea7d48e183914eb",
   "tested_commit": "ba85bc348bd1e6debb8f712cefa23f993aa3fe40",
   "tested_tree": "5317450d23979cfc06a74ba041f70d95a6acd6c2",
   "tested_source_identity": "sha256:5e6d83e7680faac0e13b9a0d554d7197fe3e76dfdb1db4fcd0c0bea048d96fe0",
@@ -32,7 +32,9 @@
   ],
   "current_core_ready": false,
   "next_task": "C25",
-  "blockers": [],
+  "blockers": [
+    "C25 exact source CI, crash minimization if observed, cumulative review and evidence pending"
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -56,5 +58,6 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47763542306"
     }
   ],
-  "continuation": "C25 mandatory cumulative review and fuzzing. Investigate held-out TLS alias false-clean; preserve original C24 measurements and labels, rerun as regression. Four incomplete hardcoded-key cases remain explicit."
+  "continuation": "Run all CI, preserve C24 original labels/evidence, compare post-fix measurement as regression, complete all eight review dimensions with actual source-bound proof. Do not mark verified if any critical/high finding remains.",
+  "candidate_commit": "7746721a74ebdd577c35a7ac6d0c8b534f7534fd"
 }

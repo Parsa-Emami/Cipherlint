@@ -222,10 +222,10 @@
     },
     {
       "id": "C25",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Seeded parser/IR and runtime contract fuzz, TLS alias false-clean remediation and cumulative review working notes committed; final source-bound CI and review acceptance pending."
     },
     {
       "id": "C26",
