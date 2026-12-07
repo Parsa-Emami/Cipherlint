@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "missing_identity": "unauthorized",
+  "expired_grant": "expired",
+  "replayed_grant": "replay",
+  "foreign_scope": "unauthorized",
+  "forged_authority": 403,
+  "cross_origin": 403,
+  "mutation_method": 405,
+  "unsupported_api": 503,
+  "invalid_import": "invalid_contract",
+  "provider_failure": "provider_unavailable",
+  "scanner_ready": false
+}

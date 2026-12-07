@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C27",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Actual enabled local single-account HTTP, engine, storage, source analysis, browser and native/CI security boundaries; negative UAT, actual UID and digest provider failure",
+  "tested_commit": "9e08ca082abaae45a183f631d3f2fb1b6ac0ce77",
+  "tested_tree": "4f7ed7dba97b39d89a088fe946f3ef5044aaa463",
+  "pr_head": "313ebe5c9888a1ff393cda6983ea68ec0da68a2f",
+  "source_identity": "sha256:a8d255517cf26a82e133f0613e8ab3eacd721c9018bfb5b2509d2c925119149c",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04",
+    "python": "3.12.3"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C27/README.md": "f1f4387e5e6f61d19032132ae64670b01fb2e4bb587a366e3879ab0ab8ed6914",
+    "tests/fixtures/cipherlint/C27/expected.json": "4f842dfca5520e88a948667c0725b7cbe88ebf4174fb8cea32aa3048958094bc",
+    "tests/fixtures/cipherlint/C27/markup.json": "aaf367e32dcc0adc787bd17e83f4830947abb7df01e2c94c9c47939a0fc1c135",
+    "tests/fixtures/cipherlint/C27/unsafe.py": "3bb374ad272ffaf92749fb424b40ab107e9c798a594205ff2c550b22c8a67caf"
+  },
+  "commands": [
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286002"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286081"
+    },
+    {
+      "command": "sh tests/release/security-provider.sh",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286081"
+    },
+    {
+      "command": "node --test --test-reporter=tap (runtime suite including security.test.mjs)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286081"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286081"
+    },
+    {
+      "command": "native-package build and clean-install",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286095"
+    }
+  ],
+  "results": {
+    "rust_workspace_tests": 104,
+    "runtime_integration_tests": 37,
+    "browser_tests": 27,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47769286081,
+    "ci_runs": [
+      47769286081,
+      47769286015,
+      47769286044,
+      47769286002,
+      47769286082,
+      47769285998,
+      47769286095
+    ],
+    "negative_uat": [
+      "actual HTTP host/port/origin/site and forwarded header denial, no mutation routes",
+      "actual invalid and old health credential denial; empty reset on oversized rejected probe",
+      "actual store grant scope/expiration/replay and unchanged manifest",
+      "foreign UID denial and isolated actual digest provider unavailable; accepted bytes preserved",
+      "CLI path and symlink denial, no source execution",
+      "actual browser inert markup, forged IDs, unsafe keys/duplicate/oversize rejection and retained preview",
+      "C20 expiry and C26 native/CI regression retained"
+    ],
+    "findings": [
+      {
+        "id": "C27-R01",
+        "status": "resolved",
+        "issue": "HTTP authority and origin not sufficiently constrained"
+      },
+      {
+        "id": "C27-R02",
+        "status": "resolved",
+        "issue": "Read could initialize an empty store"
+      },
+      {
+        "id": "C27-R03",
+        "status": "resolved",
+        "issue": "Child inherited unnecessary environment"
+      }
+    ],
+    "scanner_ready": false
+  },
+  "hardware": "Ubuntu 24.04 Linux x86_64 CI; C28 target measurement pending",
+  "limitations": [
+    "Direct local HTTP only; no proxy, multi-tenant, remote scanning, or hostile same-UID protection. Health credential intentionally reusable for read-only probes within process lifetime; storage grant single use.",
+    "Local self-test, not independent security certification. Imported report validation is not provenance. C35 signed release and C30 full workflow pending."
+  ]
+}

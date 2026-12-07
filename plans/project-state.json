@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "fcf8ff88363b8bae34bdb7550137fd66a72755ef",
+  "reviewed_commit": "9e08ca082abaae45a183f631d3f2fb1b6ac0ce77",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -67,10 +67,12 @@
     "deterministic bounded PHP/Python parser, IR, flow and contract mutation campaigns",
     "TLS exact import alias provenance and fail-closed ambiguity coverage",
     "C01-C25 cumulative review with real benchmark regression",
-    "locked native Linux x86_64 candidate archive and checksum-verified atomic local installer with actual clean consumer acceptance"
+    "locked native Linux x86_64 candidate archive and checksum-verified atomic local installer with actual clean consumer acceptance",
+    "direct loopback HTTP authority, minimal engine environment and non-initializing read admission",
+    "actual local security UAT including cross-UID provider failure, expiry/replay, browser XSS/import and native regression"
   ],
   "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, rule compiler, RNG, key/nonce, hash/KDF, TLS, stable finding IDs, JSON/SARIF and expiring baseline verified; full scanner pending; bounded Linux analysis worker verified",
-  "next_task": "C27",
+  "next_task": "C28",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

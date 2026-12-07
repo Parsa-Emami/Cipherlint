@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "0e7adb2677f71efdd765c1b714680b4e083efb57",
-  "tested_commit": "fcf8ff88363b8bae34bdb7550137fd66a72755ef",
-  "tested_tree": "3091bcb888123d8cf4a786dd5861e34dfa3c4109",
-  "tested_source_identity": "sha256:82e0fc9c233bc0f634716c0d4702a0e46cff6a05792f36ab56a55de0d5774ad2",
+  "base_commit": "fa22f1eb209dee3509908f57a50e35891e3d6896",
+  "tested_commit": "9e08ca082abaae45a183f631d3f2fb1b6ac0ce77",
+  "tested_tree": "4f7ed7dba97b39d89a088fe946f3ef5044aaa463",
+  "tested_source_identity": "sha256:a8d255517cf26a82e133f0613e8ab3eacd721c9018bfb5b2509d2c925119149c",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -30,48 +30,44 @@
     "C23",
     "C24",
     "C25",
-    "C26"
+    "C26",
+    "C27"
   ],
   "current_core_ready": false,
-  "next_task": "C27",
+  "next_task": "C28",
   "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
       "command": "npm run validate:plan",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080336"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286002"
     },
     {
       "command": "cargo test --workspace --locked --offline",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080295"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286081"
     },
     {
-      "command": "node --test (runtime integration suite)",
+      "command": "sh tests/release/security-provider.sh",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080295"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286081"
+    },
+    {
+      "command": "node --test --test-reporter=tap (runtime suite including security.test.mjs)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286081"
     },
     {
       "command": "node $C06_NPM_CLI run test:browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080295"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286081"
     },
     {
-      "command": "sh scripts/package-native.sh --output $RUNNER_TEMP/c26-package",
+      "command": "native-package build and clean-install",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080278"
-    },
-    {
-      "command": "python3 -I -B tests/release/native-install.py (separate clean runner, actual tmpfs ENOSPC)",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080278"
-    },
-    {
-      "command": "node --input-type=module (validateFindingIdentities on installed engine report)",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080278"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286095"
     }
   ],
-  "continuation": "C27 negative security UAT and enabled-surface authorization. C30 mandatory cumulative review."
+  "continuation": "C28 measure actual target and overload workloads; retain direct local security boundaries; C30 mandatory cumulative review."
 }

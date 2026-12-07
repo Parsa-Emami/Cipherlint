@@ -23,6 +23,19 @@ export function createWebServer({ root, config, projectId, engineHealth }) {
     };
     const localAuthority = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::([0-9]{1,5}))?$/i.exec(req.headers.host ?? '');
     if (!localAuthority || (localAuthority[1] && (Number(localAuthority[1]) < 1 || Number(localAuthority[1]) > 65535))) { send(403, '{"error":"invalid_host"}'); return; }
+    // Local-only authority. Never delegate authorization to proxy-supplied headers.
+    const loopback = address => ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(address ?? '');
+    const actualPort = req.socket.localPort;
+    if (!loopback(req.socket.localAddress) || !loopback(req.socket.remoteAddress)
+        || Number(localAuthority[1] ?? 80) !== actualPort
+        || ['forwarded','x-forwarded-host','x-forwarded-for','x-forwarded-proto','x-real-ip','x-original-url','x-rewrite-url'].some(name => Object.hasOwn(req.headers,name))) {
+      send(403, '{"error":"invalid_authority"}'); return;
+    }
+    const origin = req.headers.origin;
+    if ((origin !== undefined && origin !== 'http://' + req.headers.host)
+        || (req.headers['sec-fetch-site'] !== undefined && !['same-origin','none'].includes(req.headers['sec-fetch-site']))) {
+      send(403, '{"error":"invalid_origin"}'); return;
+    }
     if (!['GET', 'HEAD'].includes(req.method ?? '')) { res.setHeader('Allow', 'GET, HEAD'); send(405, '{"error":"method_not_allowed"}'); return; }
     let path;
     try {
@@ -62,7 +75,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     if (!args[i].startsWith('--') || !Object.hasOwn(options, key) || !args[i + 1]) throw new Error('Usage: node scripts/serve-web.mjs [--host 127.0.0.1] [--port 4173] [--root dist/web] [--config path]');
     options[key] = args[i + 1];
   }
-  if (!['127.0.0.1', '::1'].includes(options.host)) throw new Error('Bind to loopback and use the documented TLS proxy.');
+  if (!['127.0.0.1', '::1'].includes(options.host)) throw new Error('Only direct loopback HTTP is supported by this profile.');
   if (!/^\d+$/.test(options.port) || +options.port < 1 || +options.port > 65535) throw new Error('Invalid port.');
   const product = JSON.parse(await readFile(new URL('../ops/web/brand.json', import.meta.url), 'utf8'));
   const config = JSON.parse(await readFile(resolve(options.config), 'utf8'));

@@ -1,0 +1,1 @@
+Apache-2.0 synthetic local negative UAT. No real credentials, external targets or source execution. Browser markup is inert synthetic text; fixtures from C05/C18/C20/C23/C26 are reused without changing their labels or prior evidence.

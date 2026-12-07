@@ -67,11 +67,18 @@ fn stage(path:&Path,b:&[u8])->R<()>{
 }
 impl Store{
  /// Root is an explicit operator-owned local path, never a path supplied by a report or HTTP header.
- pub fn open(root:&Path)->R<Self>{
+ pub fn open(root:&Path)->R<Self>{Self::open_mode(root,true)}
+ /// Read admission never initializes a missing store or absent manifest.
+ pub fn open_existing(root:&Path)->R<Self>{Self::open_mode(root,false)}
+ fn open_mode(root:&Path,create:bool)->R<Self>{
   let owner=uid()?;
   if !root.is_absolute()||root.components().any(|c|matches!(c,std::path::Component::ParentDir)){return Err(Error::Unauthorized)}
   let parent=root.parent().ok_or(Error::Unauthorized)?;
   if fs::canonicalize(parent).map_err(ioerr)?!=parent{return Err(Error::Unauthorized)}
+  if !create{
+   check_meta(&fs::symlink_metadata(root).map_err(|_|Error::Unauthorized)?,owner,true)?;
+   check_meta(&fs::symlink_metadata(root.join("manifest.json")).map_err(|_|Error::Unauthorized)?,owner,false)?;
+  }
   match fs::DirBuilder::new().mode(0o700).create(root){Ok(())=>{File::open(root.parent().ok_or(Error::Unauthorized)?).and_then(|f|f.sync_all()).map_err(ioerr)?;},Err(e) if e.kind()==io::ErrorKind::AlreadyExists=>{},Err(e)=>return Err(ioerr(e))}
   check_meta(&fs::symlink_metadata(root).map_err(ioerr)?,owner,true)?;
   if fs::canonicalize(root).map_err(ioerr)?!=root{return Err(Error::Unauthorized)}
@@ -81,7 +88,7 @@ impl Store{
   let lock=WriterLock(lock);
   let manifest=match fs::symlink_metadata(root.join("manifest.json")){
    Ok(_)=>{let bytes=read_private(&root.join("manifest.json"),owner,MAX_MANIFEST)?;let m:Manifest=serde_json::from_slice(&bytes).map_err(|_|Error::Corrupt)?;if serde_json::to_vec(&m).map_err(|_|Error::Corrupt)?!=bytes{return Err(Error::Corrupt)}m},
-   Err(e) if e.kind()==io::ErrorKind::NotFound=>{
+   Err(e) if e.kind()==io::ErrorKind::NotFound&&create=>{
     // An absent manifest must never reinterpret accepted blobs as orphans.
     // Before the first transaction only the lock and an interrupted initial stage may exist.
     for entry in fs::read_dir(root).map_err(ioerr)?{
@@ -177,6 +184,29 @@ mod tests{
  }
  #[test]fn sha256_known_vector(){assert_eq!(digest(b"abc").unwrap(),"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");}
  #[test]fn actual_identity_and_scope(){let own=uid().unwrap();assert!(uid_from(Path::new("/nonexistent-cipherlint-identity")).is_err());let mut g=Grant::local("one",true).unwrap();assert_eq!(g.consume(own,"two",true),Err(Error::Unauthorized));assert_eq!(g.consume(own.wrapping_add(1),"one",true),Err(Error::Unauthorized));assert_eq!(g.consume(own,"one",false),Err(Error::Unauthorized));assert_eq!(g.consume(own,"one",true),Ok(()));assert_eq!(g.consume(own,"one",true),Err(Error::Replay));let mut g=Grant::local("one",true).unwrap();g.expires=Instant::now();assert_eq!(g.consume(own,"one",true),Err(Error::Expired));}
+ #[test]fn c27_actual_store_grant_scope_expiry_replay_no_mutation(){
+  let root=std::env::temp_dir().join(format!("c27-grants-{}",std::process::id()));
+  let mut s=Store::open(&root).unwrap();
+  let accepted=s.put(&mut Grant::local("accepted",true).unwrap(),"original","accepted",b"accepted").unwrap();
+  let before=fs::read(root.join("manifest.json")).unwrap();
+  let owner=uid().unwrap();
+  let mut expired=Grant::local("new",true).unwrap();expired.expires=Instant::now();
+  assert_eq!(s.put(&mut expired,"new-op","new",b"denied"),Err(Error::Expired));
+  let mut foreign=Grant::local("new",true).unwrap();foreign.owner=owner.wrapping_add(1);
+  assert_eq!(s.put(&mut foreign,"new-op","new",b"denied"),Err(Error::Unauthorized));
+  let mut wrong=Grant::local("accepted",false).unwrap();
+  assert_eq!(s.put(&mut wrong,"new-op","accepted",b"denied"),Err(Error::Unauthorized));
+  let mut read=Grant::local("accepted",false).unwrap();
+  assert_eq!(s.get(&mut read,"new"),Err(Error::Unauthorized));
+  assert_eq!(s.get(&mut read,"accepted").unwrap(),b"accepted");
+  assert_eq!(s.get(&mut read,"accepted"),Err(Error::Replay));
+  let mut used=Grant::local("accepted",true).unwrap();
+  assert_eq!(s.put(&mut used,"original","accepted",b"accepted").unwrap(),accepted);
+  assert_eq!(s.put(&mut used,"original","accepted",b"accepted"),Err(Error::Replay));
+  assert_eq!(fs::read(root.join("manifest.json")).unwrap(),before);
+  assert!(!s.manifest.records.contains_key("new-op"));assert!(!root.join("blob.stage").exists());
+  drop(s);fs::remove_dir_all(root).unwrap();
+ }
  #[test]fn crash_child(){let Ok(root)=std::env::var("C05_CRASH_TEST_ROOT")else{return};let phase=std::env::var("C05_CRASH_TEST_PHASE").unwrap();let mut s=Store::open(Path::new(&root)).unwrap();let mut g=Grant::local("new",true).unwrap();s.put_with(&mut g,"new-op","new",b"new bytes",|p|{if p==phase{std::process::exit(91)}}).unwrap();panic!("checkpoint missed");}
  #[test]fn actual_interruption_recovery(){for phase in ["staged","blob_published","manifest_staged","manifest_published"]{
   let dir=std::env::temp_dir().join(format!("cipherlint-c05-crash-{}-{phase}",std::process::id()));
