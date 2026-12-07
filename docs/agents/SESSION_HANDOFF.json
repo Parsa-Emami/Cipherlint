@@ -42,8 +42,7 @@
   "current_core_ready": true,
   "next_task": "C34",
   "blockers": [
-    "Private vulnerability reporting setting not readable through connected GitHub API; owner must confirm active reporter-facing route.",
-    "C34 exact CI and source-bound acceptance pending"
+    "Private vulnerability reporting setting not readable or writable through connected GitHub API; maintainer must verify reporter-facing private route."
   ],
   "protected_paths_changed": [],
   "commands": [
@@ -78,5 +77,33 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495814"
     }
   ],
-  "continuation": "Run the user guide from actual clean clone, required browser negatives and all prior regressions; do not mark verified before confirmed confidential vulnerability reporting."
+  "continuation": "C34 technical CI passed on recorded merge tree; do not mark verified until confidential reporting is actually confirmed and canonical evidence is complete.",
+  "c34_observed_ci": {
+    "tested_merge_commit": "5057ec8dcf4208b70a94297b345801ac17d763ad",
+    "tested_tree": "97d3c33da60bc7a77526ef0543b3d09c52405e1c",
+    "pr_head": "dd498cae424a746336fcbcb8ce5b85d5f0ab257e",
+    "workflow_runs": [
+      47786937919,
+      47786938055,
+      47786938037,
+      47786938101,
+      47786938148,
+      47786937962,
+      47786937990,
+      47786937983
+    ],
+    "web_job": 146519364181,
+    "browser_tests_passed": 33,
+    "guide_sha256": "fb8fee3e30473b8f960ac1497d8fb18d46947ede65c1f6c7469e5b040d00aeeb",
+    "report_sha256": "9b35b6437d1309e3cc6b31458b399f9e08ef191e7e0c722cb6c7825ab3b914e0",
+    "scan_exits": {
+      "unsafe": 1,
+      "safe": 0,
+      "invalid": 3,
+      "cancel": 4
+    },
+    "restored": true,
+    "no_source_execution": true,
+    "private_reporting_confirmed": false
+  }
 }

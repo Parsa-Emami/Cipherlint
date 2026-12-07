@@ -306,7 +306,7 @@
       "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": "Docs and private reporting policy candidate; actual clean-clone guide, UI negatives and repository-owner confirmation of private vulnerability reporting required."
+      "notes": "Eight CI workflows passed on recorded candidate, including exact guide, 33 browser tests and real clone/recovery. Private reporting remains unconfirmed; see session handoff. Not verified."
     },
     {
       "id": "C35",
