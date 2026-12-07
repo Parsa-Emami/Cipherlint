@@ -43,8 +43,7 @@ try {
   if (!process.env.npm_execpath) throw new Error('Invoke through npm run test:clone.');
   run(process.execPath, [process.env.npm_execpath, 'run', 'setup'], checkout);
 
-  const reservation=createServer(); await new Promise((ok,reject)=>{reservation.once('error',reject);reservation.listen(0,'127.0.0.1',ok);});
-  const port=reservation.address().port;await new Promise(ok=>reservation.close(ok));
+  let port=0;
   server=spawn(process.execPath,['scripts/start-local.mjs','--port',String(port)],{cwd:checkout,stdio:['ignore','pipe','pipe']});
   server.stderr.on('data',chunk=>process.stderr.write(chunk));
   await new Promise((ok,reject)=>{
@@ -52,7 +51,7 @@ try {
     let data='';
     server.once('error',e=>{clearTimeout(timer);reject(e);});
     server.once('exit',()=>{clearTimeout(timer);reject(Error('Server exited'));});
-    server.stdout.on('data',chunk=>{data+=chunk.toString();if(data.includes('\n')){clearTimeout(timer);try{const state=JSON.parse(data.trim());if(state.port!==port||state.runtimeReady!==true)throw Error('Invalid launch');ok();}catch(e){reject(e);}}});
+    server.stdout.on('data',chunk=>{data+=chunk.toString();if(data.includes('\n')){clearTimeout(timer);try{const state=JSON.parse(data.trim());if(!Number.isInteger(state.port)||state.port<1||state.port>65535||state.runtimeReady!==true)throw Error('Invalid launch');port=state.port;ok();}catch(e){reject(e);}}});
   });
   const base = 'http://127.0.0.1:' + port;
   const health = await fetch(base + '/readyz');

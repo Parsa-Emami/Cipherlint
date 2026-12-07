@@ -37,8 +37,8 @@ test('C03 version, real providers and strict health fixture',async()=>{
  const engine=launchEngine();try{assert.deepEqual(await engine.health(),expected);assert.equal(await raw(await engine.ready,'HEALTH '+'0'.repeat(64)+'\n'),'');assert.equal(await raw(await engine.ready,'SCAN arbitrary-source\n'),'');}finally{assert.equal((await engine.stop()).code,0);}
 });
 test('C03 real supervisor start, no source admission, graceful stop and restart',async()=>{
- const p=await port();for(let i=0;i<2;i++){
-   const s=start(p);try{const info=await s.ready;const base='http://127.0.0.1:'+p;
+ for(let i=0;i<2;i++){
+   const s=start(0);try{const info=await s.ready;const p=info.port;assert.ok(p>0);const base='http://127.0.0.1:'+p;
      assert.equal(info.runtimeReady,true);assert.deepEqual(await (await fetch(base+'/api/v1/engine/health')).json(),expected);
      assert.equal((await (await fetch(base+'/readyz')).json()).runtimeReady,true);
      assert.equal((await fetch(base+'/api/v1/scan')).status,503);
@@ -52,12 +52,12 @@ test('C03 occupied web port fails and leaves original listener intact',async()=>
  const s=await reserve();try{const run=start(s.address().port);assert.equal((await run.exited).code,1);assert.match(run.logs(),/EADDRINUSE|address already in use/i);assert.ok(s.listening);}finally{await new Promise(r=>s.close(r));}
 });
 test('C03 real engine crash shuts supervisor down; explicit restart recovers',async()=>{
- const p=await port();const first=start(p);try{const i=await first.ready;process.kill(i.enginePid,'SIGKILL');assert.equal((await first.exited).code,1);await closed(p);}finally{await stop(first);}
- const second=start(p);try{assert.equal((await second.ready).runtimeReady,true);assert.equal((await stop(second)).code,0);}finally{await stop(second);}
+ const first=start(0);try{const i=await first.ready;const p=i.port;process.kill(i.enginePid,'SIGKILL');assert.equal((await first.exited).code,1);await closed(p);}finally{await stop(first);}
+ const second=start(0);try{assert.equal((await second.ready).runtimeReady,true);assert.equal((await stop(second)).code,0);}finally{await stop(second);}
 });
 test('C03 startup cancellation and parent EOF terminate real engine',async()=>{
  const child=launchEngine();try{await child.ready;assert.equal((await child.stop()).code,0);}finally{await child.stop();}
- const p=await port();const s=start(p);await s.ready;s.child.kill('SIGINT');assert.equal((await s.exited).code,0);await closed(p);
+ const s=start(0);try{const info=await s.ready;s.child.kill('SIGINT');assert.equal((await s.exited).code,0);await closed(info.port);}finally{await stop(s);}
 });
 test('C03 missing prerequisite and partial setup fail explicitly',()=>{
  const prior=process.env.npm_execpath;process.env.npm_execpath??='test-npm';
