@@ -1,0 +1,1 @@
+Apache-2.0 synthetic static-analysis inputs. No source execution. Source commit identifies the verified C21 engine (C22 is UI-only). Trusted CI adapter pins the exact binary bytes separately from the source identifier; no production release is implied.
