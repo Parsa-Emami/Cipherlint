@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "42e815479ef97d5e62a89143c88cd0e3403d01f7",
+  "base_commit": "735e38391121f5e4029b1a2d3bd11846f03d492a",
   "tested_commit": "421dc275fa10ed97bc32cd88a6cb5073581b1fc2",
   "tested_tree": "8874a650c34749172bf39c3e60fec9a52fa0057a",
   "tested_source_identity": "sha256:eb230449227150bcc66ec802de2259306a914fbd9edde281e69a69b0c50e29b9",
@@ -40,7 +40,9 @@
   ],
   "current_core_ready": true,
   "next_task": "C33",
-  "blockers": [],
+  "blockers": [
+    "C33 actual browser, provider outage, previous revision and proof negative acceptance pending"
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -74,5 +76,5 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440280"
     }
   ],
-  "continuation": "C33 UX and compatibility acceptance on supported local host; retain no-store, same-origin, direct loopback, no HTTP scan admission and source-bound C31 packaging. C35/C40 cumulative review remains mandatory; no hosted TLS or publication claim."
+  "continuation": "Verify exact C33 tests at 360/1440 CSS pixels, legacy storage and previous C32 hashes, real provider outage and proof rejection. No mobile hardware or independent WCAG certification."
 }

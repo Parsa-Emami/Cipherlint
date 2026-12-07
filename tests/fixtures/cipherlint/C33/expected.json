@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "viewports": [
+    360,
+    1440
+  ],
+  "previous_source_commit": "421dc275fa10ed97bc32cd88a6cb5073581b1fc2",
+  "previous_source_tree": "8874a650c34749172bf39c3e60fec9a52fa0057a",
+  "previous_ci_run": 47781440324,
+  "report_sha256": "cbc3d1ccf28c160a05de73d59ae3f53d46f4a86ca29bcb5633c5aaca3e988717",
+  "stable_sha256": "a1f82195d28339fe446ff03f5f2d7a4e4566c15b12f62a98a6720932f1aecf7e",
+  "sarif_sha256": "4678cae3139d23aaa44d3499987db6a4cf2bdaa16ea2816a395e35be49b0d5dc",
+  "legacy_rule": "weak-randomness-key-generation",
+  "current_rule": "weak-rng-key-generation",
+  "wire_version": "1"
+}

@@ -1,0 +1,1 @@
+Apache-2.0. legacy-report.json is an unchanged C05 synthetic fixture. expected.json binds actual C32 CI report, stable JSON and SARIF SHA-256 values from the C30 reference workflow; no invented N-1 release version. C32 was a prior implementation revision, not a published version. C33 checks byte equality of reproduced outputs and legacy import/storage. No source execution.

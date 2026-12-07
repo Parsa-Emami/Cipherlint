@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "status": "candidate_pending",
+  "scope": "Linux Chromium viewport/keyboard/table and previous implementation compatibility",
+  "viewports": [
+    360,
+    1440
+  ],
+  "physical_mobile_verified": false,
+  "screen_reader_certified": false,
+  "c33_evidence": "docs/evidence/C33.json"
+}
