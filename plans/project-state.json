@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "421dc275fa10ed97bc32cd88a6cb5073581b1fc2",
+  "reviewed_commit": "45e48ea7538415fdd958331c75e5bcea36e8393c",
   "readiness": "LOCAL_PRODUCT_USABLE",
   "core_ready": true,
   "implemented": [
@@ -79,10 +79,12 @@
     "complete deterministic local OSS candidate archive with engine/web/source, locked SBOM and upstream license texts, provenance and atomic publication",
     "actual two identical full builds, real interrupted publication and disk exhaustion replay, relocated installed scanner and viewer acceptance",
     "strict local HTTP authority, framing, no-store and same-origin resource policy with bounded static delivery",
-    "actual non-loopback denial, malformed socket request, engine restart and privacy acceptance; optional TLS/private ingress documented only"
+    "actual non-loopback denial, malformed socket request, engine restart and privacy acceptance; optional TLS/private ingress documented only",
+    "accessible alternate semantic findings table and keyboard focus recovery at 360/1440 tested Chromium CSS viewports",
+    "actual N-1 C32 report/stable/SARIF byte identity, legacy report storage, real provider outage browser and ephemeral evidence replacement rejection"
   ],
   "engine": "bounded local PHP/Python reference scanner, seven candidate rules, policy exits, private C04 result storage, detailed JSON/SARIF, baseline and local viewer verified; no remote/browser scan admission or general security guarantee",
-  "next_task": "C33",
+  "next_task": "C34",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

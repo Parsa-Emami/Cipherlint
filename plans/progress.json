@@ -294,10 +294,12 @@
     },
     {
       "id": "C33",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C33.json"
+      ],
+      "source_identity": "sha256:2d63fcb9d6c120e1894911ecd77c8d817fbe4cb113fe66deb5710d5506b16033",
+      "notes": "Actual 360/1440 keyboard/table workflow, exact C32 reference hashes and C05 legacy bytes, real provider outage browser, evidence rejection/replay and all eight candidate workflows passed."
     },
     {
       "id": "C34",
