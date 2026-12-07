@@ -105,10 +105,22 @@ def inspect(archive,expected):
     need(m["files"]=={n:{"sha256":sha(b),"bytes":len(b)} for n,b in data.items()},"payload_checksum_mismatch")
     need(data["bin/cipherlint"][:4]==b"\x7fELF" and decode(data["examples/config.json"])["rule_pack_digest"]==m["rule_pack_digest"],"invalid_manifest")
     data["manifest.json"]=wire(m);return m,data
+# Never delete unexpected content when recovering a reserved staging directory.
+# Partial regular payloads are allowed; unknown names and links are preserved.
+def recover_stage(stage):
+    private(stage)
+    for root,dirs,files in os.walk(stage,followlinks=False):
+        for d in dirs:
+            p=Path(root)/d;private(p);need(p.relative_to(stage).as_posix() in {"bin","rules","examples"},"unexpected_stage_content")
+        for n in files:
+            p=Path(root)/n;k=p.relative_to(stage).as_posix();s=p.lstat()
+            need(k in {*CAPS,"manifest.json"} and stat.S_ISREG(s.st_mode) and s.st_uid==os.getuid() and s.st_nlink==1,"unexpected_stage_content")
+    shutil.rmtree(stage)
 def verify(dest,data):
     private(dest);found=set()
     for root,dirs,files in os.walk(dest,followlinks=False):
-        for d in dirs:private(Path(root)/d)
+        for d in dirs:
+            p=Path(root)/d;private(p);need(p.relative_to(dest).as_posix() in {"bin","rules","examples"},"installed_payload_changed")
         for n in files:
             p=Path(root)/n;k=p.relative_to(dest).as_posix();s=p.lstat()
             need(k in data and read(p,MAX)==data[k] and s.st_uid==os.getuid() and s.st_nlink==1 and stat.S_IMODE(s.st_mode)==(0o500 if k=="bin/cipherlint" else 0o400),"installed_payload_changed");found.add(k)
@@ -121,7 +133,7 @@ def install(archive,expected,prefix,checkpoint=lambda _:None):
         s=os.fstat(fd);need(stat.S_ISREG(s.st_mode) and s.st_uid==os.getuid() and s.st_nlink==1 and s.st_mode&0o077==0,"unsafe_install_path")
         try:fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:raise Failure("installer_busy")
-        if stage.exists() or stage.is_symlink():private(stage);shutil.rmtree(stage);sync(prefix)
+        if stage.exists() or stage.is_symlink():recover_stage(stage);sync(prefix)
         replay=dest.exists() or dest.is_symlink()
         if replay:verify(dest,data);need(identity(dest/"bin/cipherlint",dest)==m["rule_pack_digest"],"rule_pack_mismatch");sync(prefix)
         else:

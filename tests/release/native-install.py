@@ -20,6 +20,8 @@ def main(a):
         cmd=[sys.executable,"-I","-B",installer,"install","--archive",archive,"--sha256",a.sha256,"--prefix",prefix]
         bad(run([*cmd[:-3],"0"*64,*cmd[-2:]],cwd=work),"checksum_mismatch")
         assert not list(prefix.iterdir())
+        unexpected=prefix/".cipherlint-stage";unexpected.mkdir(mode=0o700);precious=unexpected/"user-data.txt";precious.write_bytes(b"preserve")
+        bad(run(cmd,cwd=work),"unexpected_stage_content");assert precious.read_bytes()==b"preserve";precious.unlink();unexpected.rmdir()
         # Kill the actual installer inside the transaction; no fake successful checkpoint.
         crash="""import importlib.util,sys,os,signal
 from pathlib import Path
@@ -89,7 +91,7 @@ m.install(Path(sys.argv[2]),sys.argv[3],Path(sys.argv[4]),lambda p:os.kill(os.ge
         print(json.dumps({"marker":"C26_NATIVE_ACCEPTANCE","source_commit":a.commit,"source_tree":a.tree,
           "archive_sha256":a.sha256,"binary_sha256":a.binary_sha256,"rule_pack_digest":a.rule_digest,
           "fixtures":["unsafe","safe","invalid"],"staged_kill":True,"lost_ack":True,"replay":True,"real_enospc":True,
-          "tamper_rejected":True,"no_source_execution":True,"report_sha256":sha(a.report),"scanner_ready":False,
+          "tamper_rejected":True,"unknown_stage_preserved":True,"no_source_execution":True,"report_sha256":sha(a.report),"scanner_ready":False,
           "python":sys.version.split()[0],"platform":os.uname().machine},sort_keys=True))
 if __name__=="__main__":
     p=argparse.ArgumentParser()
