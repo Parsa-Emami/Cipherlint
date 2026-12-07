@@ -65,32 +65,52 @@ pub fn analyze(source:&SourceFile,d:Instant,c:&AtomicBool)->Result<Analysis,Fail
  let mut children=vec![Vec::new();parsed.nodes.len()];
  for(i,n)in parsed.nodes.iter().enumerate(){check(d,c)?;if let Some(p)=n.parent{children[p].push(i)}}
  let ast=Ast{source,nodes:&parsed.nodes,children};
- let mut import_end=None;let mut shadowed=false;
+ // Admit one exact top-level requests import, optionally with one alias.
+ // Multiple/conflicting/unsupported requests imports are unresolved rather
+ // than silently treated as an absence of TLS candidates.
+ let mut binding="requests";let mut import=None;let mut shadowed=false;let mut unsupported_import=false;
+ if source.language==Language::Python{
+  for(i,n)in ast.nodes.iter().enumerate(){check(d,c)?;
+   if !matches!(n.kind,"import_statement"|"import_from_statement"){continue}
+   if !ast.text(i).split(|ch:char|!ch.is_ascii_alphanumeric()&&ch!='_').any(|w|w=="requests"){continue}
+   let words:Vec<_>=ast.text(i).split_ascii_whitespace().collect();
+   let alias=match words.as_slice(){
+    ["import","requests"]=>Some("requests"),
+    ["import","requests","as",name] if name.as_bytes().first().is_some_and(|b|b.is_ascii_alphabetic()||*b==b'_')&&name.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'_')=>Some(*name),
+    _=>None
+   };
+   if n.kind=="import_statement"&&n.parent==Some(0)&&import.is_none()&&alias.is_some(){binding=alias.unwrap();import=Some(n.span)}
+   else{shadowed=true;unsupported_import=true}
+  }
+ }
+ let method=|i:usize|->Option<&'static str>{
+  if ast.nodes[i].kind!="attribute"{return None}
+  let object=ast.field(i,"object")?;let name=ast.field(i,"attribute")?;
+  if ast.nodes[object].kind!="identifier"||ast.text(object)!=binding{return None}
+  match ast.text(name){"get"=>Some("requests.get"),"post"=>Some("requests.post"),_=>None}
+ };
  for(i,n)in ast.nodes.iter().enumerate(){check(d,c)?;
   if source.language==Language::Python{
-   if n.kind=="import_statement"&&n.parent==Some(0)&&ast.text(i)=="import requests"{import_end=Some(n.span.end_byte)}
-   else if matches!(n.kind,"import_statement"|"import_from_statement")&&ast.text(i).split(|ch:char|!ch.is_ascii_alphanumeric()&&ch!='_').any(|w|w=="requests"){shadowed=true}
-   // Reject any use of the module identifier other than the exact import or
-   // receiver of a direct known method. This covers rebinding, aliasing and parameters.
-   if n.kind=="identifier"&&ast.text(i)=="requests"{
+   if n.kind=="identifier"&&ast.text(i)==binding{
+    let in_import=import.is_some_and(|s|n.span.start_byte>=s.start_byte&&n.span.end_byte<=s.end_byte);
+    if in_import{continue}
     let allowed=n.parent.is_some_and(|p|{
-     let parent=&ast.nodes[p];
-     if parent.kind=="dotted_name"{return parent.parent.is_some_and(|j|ast.nodes[j].kind=="import_statement"&&ast.nodes[j].parent==Some(0)&&ast.text(j)=="import requests")}
-     if parent.kind!="attribute"||n.field!=Some("object"){return false}
-     parent.parent.is_some_and(|j|ast.nodes[j].kind=="call"&&parent.field==Some("function")&&matches!(ast.text(p),"requests.get"|"requests.post"))
+     n.field==Some("object")&&method(p).is_some()&&ast.nodes[p].parent.is_some_and(|j|ast.nodes[j].kind=="call"&&ast.nodes[p].field==Some("function"))
     });
     if !allowed{shadowed=true}
    }
   }else if n.kind=="function_definition"&&ast.field(i,"name").is_some_and(|j|ast.text(j).eq_ignore_ascii_case("curl_setopt")){shadowed=true}
  }
- let(mut observations,mut unresolved)=(Vec::new(),0usize);
+ // An escaped known module, or an unsupported import, is a coverage gap
+ // even when there is no recognizable direct call.
+ let(mut observations,mut unresolved)=(Vec::new(),usize::from(unsupported_import||source.language==Language::Python&&import.is_some()&&shadowed));
  for(i,n)in ast.nodes.iter().enumerate(){check(d,c)?;
   if !matches!(n.kind,"call"|"function_call_expression"){continue}
   let Some(fun)=ast.field(i,"function")else{continue};
   let (api,option,value,state)=match source.language{
    Language::Python=>{
-    let api=match ast.text(fun){"requests.get"=>"requests.get","requests.post"=>"requests.post",_=>continue};
-    if shadowed||!import_end.is_some_and(|end|end<=n.span.start_byte){unresolved+=1;continue}
+    let Some(api)=method(fun)else{continue};
+    if shadowed||!import.is_some_and(|s|s.end_byte<=n.span.start_byte){unresolved+=1;continue}
     let v=match ast.python_verify(i){Ok(Some(v))=>v,Ok(None)=>continue,Err(())=>{unresolved+=1;continue}};
     let state=match ast.text(v){"False" if ast.nodes[v].kind=="false"=>State::Disabled,"True" if ast.nodes[v].kind=="true"=>State::Enabled,_=>State::Unknown};
     (api,"verify",v,state)

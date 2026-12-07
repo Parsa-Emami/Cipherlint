@@ -70,6 +70,8 @@ def metrics(rows,rule=None):
     return {"tp":tp,"fp":fp,"fn":fn,"tn":tn,"precision_bp":rounded(tp,tp+fp),"recall_bp":rounded(tp,tp+fn),"f1_bp":rounded(2*tp,2*tp+fp+fn)}
 def evaluate(binary,raw,deadline,cancel=False):
     m=corpus(raw)
+    require(not cancel,"cancelled",4)
+    binary_hash=digest(read(binary,128*MAX))
     def invoke(args,data=b""):
         require(not cancel,"cancelled",4)
         remaining=deadline-time.monotonic();require(remaining>0,"deadline_exceeded",4)
@@ -106,9 +108,10 @@ def evaluate(binary,raw,deadline,cancel=False):
             subset=[c for c in results if c["split"]==split and (lang=="all" or c["language"]==lang)]
             for rule in (*RULES,"all"):
                 groups.append({"split":split,"language":lang,"rule":rule,"samples":len(subset),"incomplete":sum(c["status"]=="incomplete" for c in subset),**metrics(subset,None if rule=="all" else rule)})
+    require(binary_hash==digest(read(binary,128*MAX)),"binary_changed",3)
     require(time.monotonic()<deadline,"deadline_exceeded",4)
     canonical=json.dumps({**m,"cases":sorted(m["cases"],key=lambda c:c["id"])},sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
-    return {"schema_version":"1","kind":"quality-evaluation","dataset_version":m["dataset_version"],"dataset_sha256":digest(canonical),"engine_version":ver.stdout.decode().strip().split()[1],"binary_sha256":digest(read(binary,128*MAX)),"rule_pack_digest":bundle,"unit":"case-rule-presence","label_review":"implementation-agent-self-review","cases":results,"groups":groups,"scan_performed":False}
+    return {"schema_version":"1","kind":"quality-evaluation","dataset_version":m["dataset_version"],"dataset_sha256":digest(canonical),"engine_version":ver.stdout.decode().strip().split()[1],"binary_sha256":binary_hash,"rule_pack_digest":bundle,"unit":"case-rule-presence","label_review":"implementation-agent-self-review","cases":results,"groups":groups,"scan_performed":False}
 def main():
     p=argparse.ArgumentParser();p.add_argument("--binary",required=True);p.add_argument("--manifest",default=str(Path(__file__).with_name("corpus-manifest.json")));p.add_argument("--deadline-ms",type=int,default=120000);p.add_argument("--cancel",action="store_true")
     a=p.parse_args();require(1<=a.deadline_ms<=300000,"invalid_deadline");binary=Path(a.binary).absolute()
