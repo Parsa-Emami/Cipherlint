@@ -46,7 +46,7 @@
   "current_core_ready": true,
   "next_task": "C38",
   "blockers": [
-    "C37 final CI/merge pending at branch creation; C38 actual new test results and canonical evidence pending."
+    "C37 final CI/merge pending; C38 web run 47804492986 failed EPIPE during intentional cancellation; corrected input transport needs fresh CI."
   ],
   "protected_paths_changed": [],
   "commands": [
@@ -91,7 +91,7 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376369"
     }
   ],
-  "continuation": "C38 policy and real storage regressions implemented; verify SIGKILL boundaries, lost ACK, quota, actual ENOSPC and no source execution plus all current CI before official C38 acceptance. No destructive operation on real user data.",
+  "continuation": "C38 real store SIGKILL and quota plus browser cancellation regression require actual CI. Preserve prior failure and do not claim success until rerun.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {test,expect,type Page,type Locator} from '@playwright/test';
 import {spawnSync} from 'node:child_process';
+import {openSync,closeSync,writeFileSync} from 'node:fs';
 import {readFile,mkdtemp,mkdir,writeFile,rm,access} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -18,7 +19,14 @@ for(const width of [360,1440])test('C33 actual reference keyboard/table and N-1 
  const digest=call(['findings-digest']);expect(digest.status).toBe(0);
  const cfg={schema_version:'1',request_id:'c30-reference',targets:['src'],languages:['python','php'],rule_pack_digest:digest.stdout.toString().trim(),limits:{max_file_bytes:2097152,max_total_bytes:104857600,max_files:128,deadline_ms:20000}};
  const work=join(dir,'source');await mkdir(join(work,'src'),{recursive:true});const file=join(work,'src','case.py');
- const run=(cmd:string,extra:string[]=[])=>call([cmd,'--config','-','--root',work,...extra],JSON.stringify(cfg));
+ const run=(cmd:string,extra:string[]=[])=>{
+  if(!extra.includes('--cancel'))return call([cmd,'--config','-','--root',work,...extra],JSON.stringify(cfg));
+  // Cancellation can close stdin before spawnSync writes a pipe. Use the
+  // same configuration via a private regular file, not a suppressed EPIPE.
+  const path=join(dir,'cancel-config.json');writeFileSync(path,JSON.stringify(cfg),{mode:0o600,flag:'wx'});
+  const fd=openSync(path,'r');
+  try{const r=spawnSync(resolve('target/debug/cipherlint'),[cmd,'--config','-','--root',work,...extra],{stdio:[fd,'pipe','pipe'],timeout:20000,maxBuffer:1048576,env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'}});expect(r.error).toBeUndefined();return r;}finally{closeSync(fd);}
+ };
  await writeFile(file,await readFile('tests/fixtures/cipherlint/C01/unsafe.py'));
  const report=run('scan'),stable=run('check-findings'),sarif=run('check-findings',['--format','sarif']);expect(report.status).toBe(1);expect(stable.status).toBe(0);expect(sarif.status).toBe(0);
  expect(hash(report.stdout)).toBe(exp.report_sha256);expect(hash(stable.stdout)).toBe(exp.stable_sha256);expect(hash(sarif.stdout)).toBe(exp.sarif_sha256);
