@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parsa:cipherlint:hash-kdf:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "exit_code",
+    "scan_performed",
+    "digest",
+    "resolution",
+    "coverage",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "kind": {
+      "const": "hash-kdf"
+    },
+    "status": {
+      "enum": [
+        "evaluated",
+        "incomplete"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        3
+      ]
+    },
+    "scan_performed": {
+      "const": false
+    },
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "resolution": {
+      "const": "bounded_direct_context_candidates"
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_count",
+        "parsed",
+        "observation_count",
+        "unresolved",
+        "finding_count",
+        "ignored_entries",
+        "unsupported_entries"
+      ],
+      "properties": {
+        "file_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "parsed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "observation_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6400000
+        },
+        "finding_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "ignored_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "unsupported_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "language",
+          "status",
+          "bytes",
+          "observations",
+          "unresolved",
+          "findings"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+          },
+          "language": {
+            "enum": [
+              "php",
+              "python"
+            ]
+          },
+          "status": {
+            "enum": [
+              "parsed",
+              "syntax_error",
+              "unsupported_syntax",
+              "invalid_encoding",
+              "resource_limit"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2097152
+          },
+          "observations": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "context",
+                "primitive",
+                "api",
+                "span"
+              ],
+              "properties": {
+                "context": {
+                  "enum": [
+                    "password_storage",
+                    "file_checksum"
+                  ]
+                },
+                "primitive": {
+                  "enum": [
+                    "fast_hash",
+                    "pbkdf2",
+                    "password_kdf"
+                  ]
+                },
+                "api": {
+                  "enum": [
+                    "md5",
+                    "sha1",
+                    "hash",
+                    "hash_hmac",
+                    "hash_pbkdf2",
+                    "password_hash",
+                    "hashlib.md5",
+                    "hashlib.sha1",
+                    "hashlib.sha256",
+                    "hashlib.sha512",
+                    "hashlib.new",
+                    "hashlib.pbkdf2_hmac"
+                  ]
+                },
+                "span": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start_byte",
+                    "end_byte",
+                    "start_line",
+                    "start_column",
+                    "end_line",
+                    "end_column"
+                  ],
+                  "properties": {
+                    "start_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "end_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "start_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "start_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    }
+                  }
+                },
+                "iterations": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              }
+            }
+          },
+          "unresolved": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "findings": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "observation",
+                "rule_id",
+                "severity",
+                "confidence"
+              ],
+              "properties": {
+                "observation": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "rule_id": {
+                  "enum": [
+                    "password-fast-hash",
+                    "password-low-work-pbkdf2"
+                  ]
+                },
+                "severity": {
+                  "const": "high"
+                },
+                "confidence": {
+                  "const": "medium"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

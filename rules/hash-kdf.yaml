@@ -1,0 +1,16 @@
+{
+  "schema_version": "1",
+  "rules": [
+    {
+      "id": "password-fast-hash",
+      "context": "password_storage",
+      "primitive": "fast_hash"
+    },
+    {
+      "id": "password-low-work-pbkdf2",
+      "context": "password_storage",
+      "primitive": "pbkdf2",
+      "max_iterations": 1000
+    }
+  ]
+}

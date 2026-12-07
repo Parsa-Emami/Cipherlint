@@ -156,3 +156,13 @@ test('C15 actual key and nonce findings import locally with redacted remediation
  const bad=JSON.parse(p.stdout.toString());bad.files.find((f:{path:string})=>f.path.endsWith('unsafe.php')).findings.pop();await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('C16 actual hash KDF findings import locally and reject altered matches',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c16-browser-'));try{await mkdir(join(root,'src'));for(const n of ['unsafe.php','unsafe.py','safe.php','safe.py'])await writeFile(join(root,'src',n),await readFile('tests/fixtures/cipherlint/C16/'+n));
+ const pack=spawnSync('target/debug/cipherlint',['hash-kdf-digest'],{timeout:10000});expect(pack.status).toBe(0);const cfg=JSON.parse(await readFile('tests/fixtures/cipherlint/C16/config.json','utf8'));cfg.rule_pack_digest=pack.stdout.toString().trim();
+ const p=spawnSync('target/debug/cipherlint',['check-hash-kdf','--config','-','--root',root],{input:JSON.stringify(cfg),timeout:10000});expect(p.status).toBe(0);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'hash.json',mimeType:'application/json',buffer:p.stdout});await expect(page.getByTestId('hash-kdf-outcome')).toContainText('evaluated · 4/4 parsed · 4 findings · 0 unresolved contexts');await expect(page.getByTestId('hash-kdf-outcome')).toContainText('password-low-work-pbkdf2');
+ const bad=JSON.parse(p.stdout.toString());bad.files.find((f:{path:string})=>f.path.endsWith('unsafe.php')).findings.pop();await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});

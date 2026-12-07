@@ -2,3 +2,4 @@
 pub mod compiler;
 pub mod randomness;
 pub mod key_nonce;
+pub mod hash_kdf;

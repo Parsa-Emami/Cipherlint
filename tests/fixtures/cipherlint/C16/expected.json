@@ -1,0 +1,8 @@
+{
+  "findings": {
+    "safe.php": 0,
+    "safe.py": 0,
+    "unsafe.php": 2,
+    "unsafe.py": 2
+  }
+}

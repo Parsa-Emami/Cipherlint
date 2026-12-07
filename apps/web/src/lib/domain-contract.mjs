@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import input from '../../../../contracts/input.schema.json' with {type:'json'};
 import result from '../../../../contracts/result.schema.json' with {type:'json'};
+import hashKdf from '../../../../contracts/hash-kdf.schema.json' with {type:'json'};
 import keyNonce from '../../../../contracts/key-nonce.schema.json' with {type:'json'};
 import weakRandomness from '../../../../contracts/weak-randomness.schema.json' with {type:'json'};
 import rulePack from '../../../../contracts/rule-pack.schema.json' with {type:'json'};
@@ -80,6 +81,17 @@ export function validateDomainContract(kind,text){
  if(o.reuse_of.length){const k=o.reuse_of[0],prior=f.observations[k];req(o.role==='nonce'&&o.sink!=='AES.new'&&k<j&&prior.role==='nonce'&&prior.sink===o.sink&&prior.origin===o.origin&&prior.call_span.end_byte<=o.call_span.start_byte);expected.push([j,'reused-aead-nonce']);}}
  req(f.findings.length===expected.length&&f.findings.every((x,j)=>x.observation===expected[j][0]&&x.rule_id===expected[j][1]&&x.explanation===messages[x.rule_id][0]&&x.remediation===messages[x.rule_id][1]));}
  const c=v.coverage;req(c.file_count===v.files.length&&c.parsed===parsed&&c.observation_count===count&&count<=256&&c.unknown_origins===unknown&&c.finding_count===findings&&findings<=256&&c.unknown_calls===calls&&c.unresolved_aead===unresolved);const complete=parsed>0&&parsed===v.files.length&&unknown===0&&unresolved===0;req(v.status===(complete?'evaluated':'incomplete')&&v.exit_code===(complete?0:3));}
+ else if(kind==='hash-kdf'){
+ shape(v,hashKdf);const php=new Set(['md5','sha1','hash','hash_hmac','hash_pbkdf2','password_hash']);let parsed=0,count=0,unresolved=0,findings=0;
+ for(let i=0;i<v.files.length;i++){const f=v.files[i];req(pathOk(f.path)&&f.path.split('/').length<=32&&f.path.endsWith(f.language==='php'?'.php':'.py')&&(i===0||v.files[i-1].path<f.path));
+ if(f.status==='parsed')parsed++;else req(f.observations.length===0&&f.findings.length===0&&f.unresolved===0);
+ count+=f.observations.length;unresolved+=f.unresolved;findings+=f.findings.length;const expected=[];let unknownIterations=0;
+ for(let j=0;j<f.observations.length;j++){const o=f.observations[j],s=o.span;req(php.has(o.api)===(f.language==='php')&&s.start_byte<s.end_byte&&s.end_byte<=f.bytes&&(s.start_line<s.end_line||s.start_line===s.end_line&&s.start_column<=s.end_column)&&(j===0||f.observations[j-1].span.end_byte<=s.start_byte));
+ const primitive=['hash_pbkdf2','hashlib.pbkdf2_hmac'].includes(o.api)?'pbkdf2':o.api==='password_hash'?'password_kdf':'fast_hash';req(o.primitive===primitive);if(primitive!=='pbkdf2')req(!Object.hasOwn(o,'iterations'));else if(!Object.hasOwn(o,'iterations'))unknownIterations++;
+ if(o.context==='password_storage'){if(primitive==='fast_hash')expected.push([j,'password-fast-hash']);else if(primitive==='pbkdf2'&&Object.hasOwn(o,'iterations')&&o.iterations<=1000)expected.push([j,'password-low-work-pbkdf2']);}}
+ req(f.unresolved>=unknownIterations&&f.findings.length===expected.length&&f.findings.every((x,j)=>x.observation===expected[j][0]&&x.rule_id===expected[j][1]));}
+ const c=v.coverage;req(c.file_count===v.files.length&&c.parsed===parsed&&c.observation_count===count&&count<=256&&c.unresolved===unresolved&&c.finding_count===findings&&findings<=256);
+ const complete=parsed>0&&parsed===v.files.length&&unresolved===0;req(v.status===(complete?'evaluated':'incomplete')&&v.exit_code===(complete?0:3));}
  else if(kind==='cli-error'){shape(v,cliError);const expected=['cancelled','deadline_exceeded'].includes(v.code)?4:['io_error','missing_prerequisite','provider_unavailable','scanner_unavailable','unsafe_source_path','permission_denied','source_changed','file_limit','file_size_limit','total_size_limit'].includes(v.code)?3:2;req(v.exit_code===expected);}
  else fail('invalid_contract');
  return {schema_version:'1',status:'valid',kind};

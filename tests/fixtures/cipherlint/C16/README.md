@@ -1,0 +1,1 @@
+Synthetic Apache-2.0 fixtures. These cover direct top-level assignments only. Positive examples are deliberately insecure and must never be executed. Negative examples demonstrate distinct checksum and password KDF contexts, not proof that an entire application is secure.
