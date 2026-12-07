@@ -8,29 +8,32 @@ const stop = new Promise(resolveStop=>{requestStop=resolveStop;});
 function end(failed=false) { failure ||= failed; shutdownRequested=true; requestStop(); }
 for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>end());
 function options(args){
-  if(args.length===0)return 4173;
-  if(args.length!==2||args[0]!=='--port'||!/^\d+$/.test(args[1])||+args[1]<1||+args[1]>65535)throw Error('Usage: npm start -- [--port 1..65535]');
-  return +args[1];
+  const out={port:4173,storeRoot:undefined};const seen=new Set();
+  for(let i=0;i<args.length;i+=2){const k=args[i],v=args[i+1];if(seen.has(k)||!v)throw Error('invalid_arguments');seen.add(k);
+   if(k==='--port'&&/^\d+$/.test(v)&&+v>=1&&+v<=65535)out.port=+v;
+   else if(k==='--store'&&v.startsWith('/')&&resolve(v)===v)out.storeRoot=v;
+   else throw Error('Usage: npm start -- [--port 1..65535] [--store ABSOLUTE_ROOT]');
+  }return out;
 }
 async function closeWeb(){
   if(!web)return;
   await new Promise(resolveClose=>{web.close(()=>resolveClose());web.closeAllConnections();});
 }
 try{
-  const port=options(process.argv.slice(2));
+  const {port,storeRoot}=options(process.argv.slice(2));
   await requireSetup();
   if(shutdownRequested)throw Error('Startup cancelled');
   engine=launchEngine();
   engine.exited.then(()=>{if(!shutdownRequested){console.error('Local engine exited unexpectedly');end(true);}});
   const health=await Promise.race([engine.health(),stop.then(()=>{throw Error('Startup cancelled');})]);
   const config=JSON.parse(await readFile(resolve(root,'ops/web/runtime-config.json'),'utf8'));
-  web=createWebServer({root:resolve(root,'dist/web'),config,projectId:config.projectId,engineHealth:()=>engine.health()});
+  web=createWebServer({root:resolve(root,'dist/web'),config,projectId:config.projectId,engineHealth:()=>engine.health(),storeRoot});
   await new Promise((accept,reject)=>{web.once('error',reject);web.listen(port,'127.0.0.1',()=>{web.removeListener('error',reject);accept();});});
   web.on('error',()=>{console.error('Local web server failed');end(true);});
   if(shutdownRequested)throw Error('Startup cancelled');
   console.log(JSON.stringify({service:'cipherlint-local',host:'127.0.0.1',port,enginePid:engine.child.pid,enginePort:await engine.ready,runtimeReady:health.runtimeReady,scannerReady:false}));
   await stop;
-}catch(e){if(!shutdownRequested||failure){console.error(e.message);failure=true;}}
+}catch(e){if(!shutdownRequested||failure){console.error(e.code==='EADDRINUSE'?'EADDRINUSE':e.message==='Local setup incomplete; run npm run setup.'?'Local setup incomplete; run npm run setup.':'Local startup failed; run npm run doctor.');failure=true;}}
 finally{
   shutdownRequested=true;
   await closeWeb();
