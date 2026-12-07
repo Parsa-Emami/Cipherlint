@@ -54,11 +54,11 @@ export default function Findings({report,onDownload}:{report:Report;onDownload?:
   {onDownload&&<div className="viewer-actions"><button type="button" onClick={()=>onDownload('json')}>Download JSON</button> <button type="button" onClick={()=>onDownload('sarif')}>Download SARIF 2.1.0</button><p className="muted">Downloads contain the original entire report, not a filtered subset.</p></div>}
   <div className="viewer-filters">
    <label>Search findings<input type="search" maxLength={256} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}} placeholder="Rule, path, ID or explanation"/></label>
-   <label>Severity<select value={severity} onChange={e=>{setSeverity(e.target.value);setPage(0)}}><option value="all">All</option>{(['critical','high','medium','low','info'] as Severity[]).map(s=><option key={s}>{s}</option>)}</select></label>
-   <label>Language<select value={language} onChange={e=>{setLanguage(e.target.value);setPage(0)}}><option value="all">All</option>{options(rows.map(r=>r.language)).map(s=><option key={s}>{s}</option>)}</select></label>
-   <label>Disposition<select value={disposition} onChange={e=>{setDisposition(e.target.value);setPage(0)}}><option value="all">All</option>{options(rows.map(r=>r.disposition)).map(s=><option key={s} value={s}>{label(s)}</option>)}</select></label>
-   <label>Rule<select value={rule} onChange={e=>{setRule(e.target.value);setPage(0)}}><option value="all">All</option>{options(rows.map(r=>r.rule)).map(s=><option key={s}>{s}</option>)}</select></label>
-   <label>Sort<select value={order} onChange={e=>{setOrder(e.target.value);setPage(0)}}><option value="severity">Severity, then location</option><option value="location">Location</option></select></label>
+   <label>Severity<select aria-label="Severity" value={severity} onChange={e=>{setSeverity(e.target.value);setPage(0)}}><option value="all">All</option>{(['critical','high','medium','low','info'] as Severity[]).map(s=><option key={s}>{s}</option>)}</select></label>
+   <label>Language<select aria-label="Language" value={language} onChange={e=>{setLanguage(e.target.value);setPage(0)}}><option value="all">All</option>{options(rows.map(r=>r.language)).map(s=><option key={s}>{s}</option>)}</select></label>
+   <label>Disposition<select aria-label="Disposition" value={disposition} onChange={e=>{setDisposition(e.target.value);setPage(0)}}><option value="all">All</option>{options(rows.map(r=>r.disposition)).map(s=><option key={s} value={s}>{label(s)}</option>)}</select></label>
+   <label>Rule<select aria-label="Rule" value={rule} onChange={e=>{setRule(e.target.value);setPage(0)}}><option value="all">All</option>{options(rows.map(r=>r.rule)).map(s=><option key={s}>{s}</option>)}</select></label>
+   <label>Sort<select aria-label="Sort" value={order} onChange={e=>{setOrder(e.target.value);setPage(0)}}><option value="severity">Severity, then location</option><option value="location">Location</option></select></label>
    <button type="button" onClick={reset}>Reset filters</button>
   </div>
   <p aria-live="polite" data-testid="finding-count">Showing {filtered.length} of {total} findings</p>
