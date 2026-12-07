@@ -30,14 +30,14 @@ fn err(args:&[&str],bytes:&[u8],exit:i32,code:&str){let o=call(args,bytes);let v
  for a in [vec!["scan","--config","-"],vec!["scan","--config","-","--root",".","--root","."],vec!["policy","--report","-","--fail-on","fatal"],vec!["policy","--report","-","--report","-"],vec!["policy","--report","file.json"],vec!["policy","--report","-","--root","."],vec!["policy","--report","-","--cancel","--cancel"],vec!["policy","--report","-","--fail-on","high","--fail-on","low"]]{err(&a,b"",2,"invalid_arguments");}
 }
 #[test]fn scan_valid_config_never_claims_success(){
- err(&["scan","--config","-","--root","."],CONFIG,3,"scanner_unavailable");
+ err(&["scan","--config","-","--root","."],CONFIG,2,"invalid_contract");
  let dir=std::env::temp_dir().join(format!("cipherlint-c07-missing-{}",std::process::id()));assert!(!dir.exists());
  err(&["scan","--config","-","--root",dir.to_str().unwrap()],CONFIG,3,"missing_prerequisite");assert!(!dir.exists());
 }
 #[test]fn restart_deterministic_no_source_execution(){
  let dir:PathBuf=std::env::temp_dir().join(format!("cipherlint-c07-no-execute-{}",std::process::id()));fs::create_dir(&dir).unwrap();fs::create_dir(dir.join("src")).unwrap();
  let marker=dir.join("executed");let script=format!("from pathlib import Path\nPath({}).write_text('unsafe')\n",serde_json::to_string(marker.to_str().unwrap()).unwrap());fs::write(dir.join("src/demo.py"),script).unwrap();
- let args=["scan","--config","-","--root",dir.to_str().unwrap()];let a=call(&args,CONFIG);let b=call(&args,CONFIG);assert_eq!(a.stdout,b.stdout);assert_eq!(a.stderr,b.stderr);assert_eq!(outcome(&a,3)["code"],"scanner_unavailable");assert!(!dir.join("executed").exists());fs::remove_dir_all(dir).unwrap();
+ let args=["scan","--config","-","--root",dir.to_str().unwrap()];let mut cfg:Value=serde_json::from_slice(CONFIG).unwrap();let digest=call(&["findings-digest"],b"");assert!(digest.status.success());cfg["rule_pack_digest"]=String::from_utf8(digest.stdout).unwrap().trim().into();let wire=serde_json::to_vec(&cfg).unwrap();let a=call(&args,&wire);let b=call(&args,&wire);assert_eq!(a.stdout,b.stdout);assert_eq!(a.stderr,b.stderr);assert!(matches!(a.status.code(),Some(0|3)));assert!(serde_json::from_slice::<Value>(&a.stdout).unwrap().get("scan_id").is_some());assert!(!dir.join("executed").exists());fs::remove_dir_all(dir).unwrap();
  let a=call(&["policy","--report","-"],VIOLATION);let b=call(&["policy","--report","-"],VIOLATION);assert_eq!(a.stdout,b.stdout);assert_eq!(a.stderr,b.stderr);
 }
 #[test]fn cancel_and_stalled_input_are_bounded(){

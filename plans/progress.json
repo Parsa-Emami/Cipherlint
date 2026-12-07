@@ -267,10 +267,10 @@
     },
     {
       "id": "C30",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Actual bounded scan projection and clone-to-value acceptance work in progress; comprehensive review and evidence pending."
     },
     {
       "id": "C31",

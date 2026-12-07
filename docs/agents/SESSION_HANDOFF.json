@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "c6fc9a7ca98025c08bafefb237ca59cec56f4626",
+  "base_commit": "4ef5407f43d8191e43e7325a6b8ec610ec405449",
   "tested_commit": "f2b17a91078eb491f32280e9e92a7a2ae7eb305c",
   "tested_tree": "adf20dbbaa226416b341dcc1e15cd8f55862b244",
   "tested_source_identity": "sha256:86548f64f09062efd9a1f6242a4cb705603ba3fb8288e610cd5776de983473f3",
@@ -37,7 +37,9 @@
   ],
   "current_core_ready": false,
   "next_task": "C30",
-  "blockers": [],
+  "blockers": [
+    "C30 clean clone workflow, mandatory eight-dimension review, exact CI and evidence pending"
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -86,5 +88,5 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191685"
     }
   ],
-  "continuation": "C30 full clean clone-to-value actual scanner workflow, restart and restore; mandatory cumulative C01-C30 review in all eight dimensions with no unresolved critical/high findings. Do not mark scanner ready until actual acceptance; preserve C29 diagnostic distinction and C28 measured bounds."
+  "continuation": "Validate actual bounded scan, storage-compatible report, detailed SARIF, baseline restart/restore and clean clone browser. Do not mark core_ready until all acceptance and review evidence pass."
 }

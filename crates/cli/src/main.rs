@@ -91,25 +91,25 @@ fn main() {
     if args.first().map(String::as_str)==Some("__analysis-worker"){
         if cipherlint_core::budget::constrain_self().is_err(){std::process::exit(scan_cli::error("provider_unavailable",3))}
         let args=&args[1..];
-        if !(matches!(args.first().map(String::as_str),Some("discover"|"parse-php"|"parse-python"|"crypto-ir"|"data-flow"|"evaluate-rules"|"check-randomness"|"check-key-nonce"|"check-hash-kdf"|"check-tls"|"check-findings"))){std::process::exit(scan_cli::invalid_arguments())}
+        if !(matches!(args.first().map(String::as_str),Some("scan"|"discover"|"parse-php"|"parse-python"|"crypto-ir"|"data-flow"|"evaluate-rules"|"check-randomness"|"check-key-nonce"|"check-hash-kdf"|"check-tls"|"check-findings"))){std::process::exit(scan_cli::invalid_arguments())}
         std::process::exit(discovery::run(args,true));
     }
-    if matches!(args.first().map(String::as_str),Some("discover"|"parse-php"|"parse-python"|"crypto-ir"|"data-flow"|"evaluate-rules"|"check-randomness"|"check-key-nonce"|"check-hash-kdf"|"check-tls"|"check-findings")){std::process::exit(discovery::run(&args,false));}
+    if matches!(args.first().map(String::as_str),Some("scan"|"discover"|"parse-php"|"parse-python"|"crypto-ir"|"data-flow"|"evaluate-rules"|"check-randomness"|"check-key-nonce"|"check-hash-kdf"|"check-tls"|"check-findings")){std::process::exit(discovery::run(&args,false));}
     if args.first().map(String::as_str)==Some("diagnose"){std::process::exit(diagnostics::run(&args));}
     if args.first().map(String::as_str)==Some("findings-digest"){std::process::exit(findings_frontend::digest_cli(&args));}
     if args.first().map(String::as_str)==Some("tls-digest"){std::process::exit(tls_frontend::digest_cli(&args));}
     if args.first().map(String::as_str)==Some("hash-kdf-digest"){std::process::exit(hash_kdf_frontend::digest_cli(&args));}
     if args.first().map(String::as_str)==Some("compile-rules"){std::process::exit(rule_frontend::compile_cli(&args));}
-    if matches!(args.first().map(String::as_str),Some("scan"|"policy")){std::process::exit(scan_cli::run(&args));}
+    if matches!(args.first().map(String::as_str),Some("policy")){std::process::exit(scan_cli::run(&args));}
     let result = match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["--version"] => { println!("cipherlint {VERSION}"); Ok(()) }
-        ["--help"] => { println!("CipherLint {VERSION}\nUsage: cipherlint --version | --help | serve | diagnose [--store ROOT] | validate input|result | storage put ROOT OP OBJECT | storage get ROOT OBJECT | scan --config - --root DIR [--fail-on LEVEL] [--cancel] | discover --config - --root DIR [--ignore PREFIX] [--cancel] | parse-php --config - --root DIR [--ignore PREFIX] [--cancel] | parse-python --config - --root DIR [--ignore PREFIX] [--cancel] | crypto-ir --config - --root DIR [--ignore PREFIX] [--cancel] | data-flow --config - --root DIR [--ignore PREFIX] [--cancel] | compile-rules --pack -|builtin|randomness|key-nonce [--cancel] | evaluate-rules --config - --root DIR [--ignore PREFIX] [--cancel] | check-randomness --config - --root DIR [--ignore PREFIX] [--cancel] | check-key-nonce --config - --root DIR [--ignore PREFIX] [--cancel] | findings-digest | check-findings --config - --root DIR [--format json|sarif] [--baseline] [--ignore PREFIX] [--cancel] | tls-digest | check-tls --config - --root DIR [--ignore PREFIX] [--cancel] | hash-kdf-digest | check-hash-kdf --config - --root DIR [--ignore PREFIX] [--cancel] | policy --report - [--fail-on LEVEL] [--cancel]\nValidation reads bounded JSON metadata from stdin; scanning is not available. Policy evaluates imported reports only; no source execution."); Ok(()) }
+        ["--help"] => { println!("CipherLint {VERSION}\nUsage: cipherlint --version | --help | serve | diagnose [--store ROOT] | validate input|result | storage put ROOT OP OBJECT | storage get ROOT OBJECT | scan --config - --root DIR [--fail-on LEVEL] [--cancel] | discover --config - --root DIR [--ignore PREFIX] [--cancel] | parse-php --config - --root DIR [--ignore PREFIX] [--cancel] | parse-python --config - --root DIR [--ignore PREFIX] [--cancel] | crypto-ir --config - --root DIR [--ignore PREFIX] [--cancel] | data-flow --config - --root DIR [--ignore PREFIX] [--cancel] | compile-rules --pack -|builtin|randomness|key-nonce [--cancel] | evaluate-rules --config - --root DIR [--ignore PREFIX] [--cancel] | check-randomness --config - --root DIR [--ignore PREFIX] [--cancel] | check-key-nonce --config - --root DIR [--ignore PREFIX] [--cancel] | findings-digest | check-findings --config - --root DIR [--format json|sarif] [--baseline] [--ignore PREFIX] [--cancel] | tls-digest | check-tls --config - --root DIR [--ignore PREFIX] [--cancel] | hash-kdf-digest | check-hash-kdf --config - --root DIR [--ignore PREFIX] [--cancel] | policy --report - [--fail-on LEVEL] [--cancel]\nScan performs bounded local PHP/Python candidate analysis; policy evaluates imported reports only. No source execution. Use check-findings for detailed JSON, SARIF and baseline."); Ok(()) }
         ["serve"] => serve(),
         ["storage", "put", root, op, object] => std::process::exit(storage::put(root, op, object)),
         ["storage", "get", root, object] => std::process::exit(storage::get(root, object)),
         ["validate", kind @ ("input" | "result")] => std::process::exit(contracts::cli(kind, false)),
         ["validate", kind @ ("input" | "result"), "--cancel"] => std::process::exit(contracts::cli(kind, true)),
-        _ => Err("unsupported command; use --help (scanner not implemented)".into()),
+        _ => Err("unsupported command; use --help".into()),
     };
     if let Err(error) = result { eprintln!("CipherLint: {error}"); std::process::exit(2); }
 }
