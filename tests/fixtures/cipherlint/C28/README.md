@@ -1,0 +1,1 @@
+Apache-2.0 synthetic source. Deterministic ASCII comment padding to 4096 bytes, one unsafe Python source, other safe assignments. No source execution. Workload manifest defines positive and overload sizes. No field workload or full-scanner performance claim.
