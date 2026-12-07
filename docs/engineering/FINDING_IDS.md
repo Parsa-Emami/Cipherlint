@@ -1,0 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# C18 finding identities (acceptance pending)
+
+ID is `cl1-` plus SHA-256 of compact UTF-8 JSON array `["cipherlint-finding","1",relative_path,language,rule_id,rule_version,api,category,occurrence]`. The occurrence is zero-based within a categorical group sorted by source byte position. No raw source, literal, secret hash, absolute path, timestamp or run ID is part of identity. Location changes alone do not change IDs; moving/renaming a file or inserting an earlier identical-category occurrence may change IDs. This is not semantic equivalence across arbitrary refactors. Pack digest and matched fact spans are evidence links, not proof of authenticity. Exact duplicates are removed; conflicting equal-location records or digest collisions fail closed. The initial rule version is 1 and must be bumped if rule identity semantics change. No release readiness claim.
