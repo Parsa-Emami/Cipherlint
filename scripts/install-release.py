@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """Private Linux candidate installation; never executes package content."""
-import argparse, fcntl, importlib.util, json, os, re, shutil, stat, subprocess, sys, tempfile
+import argparse, errno, fcntl, importlib.util, json, os, re, shutil, stat, subprocess, sys, tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location("package_full", ROOT/"scripts/package-full.py")
@@ -41,10 +41,35 @@ def load(root):
     else:
         need(isinstance(a,dict) and set(a)=={"revision","sha256","source_commit","source_tree"} and a["revision"]==v["floor"] and isinstance(a["sha256"],str) and re.fullmatch("[a-f0-9]{64}",a["sha256"]),"invalid_authority")
         pkg.private(root/("release-"+str(a["revision"])))
+        need(isinstance(a["source_commit"],str) and re.fullmatch("[a-f0-9]{40}",a["source_commit"]) and isinstance(a["source_tree"],str) and re.fullmatch("[a-f0-9]{40}",a["source_tree"]),"invalid_authority")
+        generation=root/("release-"+str(a["revision"]))
+        m,data=pkg.inspect(pkg.read(generation/"archive.zip",pkg.CAP),a["sha256"])
+        need(m["source_commit"]==a["source_commit"] and m["source_tree"]==a["source_tree"],"source_identity_mismatch")
+        verify_payload(generation/"payload",data)
     return v
+def verify_payload(payload,data):
+    pkg.private(payload)
+    actual=set()
+    for directory,dirs,files in os.walk(payload,followlinks=False):
+        for name in dirs:
+            p=Path(directory)/name;pkg.private(p)
+        for name in files:
+            p=Path(directory)/name;rel=p.relative_to(payload).as_posix();actual.add(rel)
+            need(rel in data,"unexpected_payload")
+            s=p.lstat();mode=0o500 if rel=="target/debug/cipherlint" else 0o400
+            need(stat.S_ISREG(s.st_mode) and s.st_uid==os.getuid() and s.st_nlink==1 and stat.S_IMODE(s.st_mode)==mode and pkg.read(p,pkg.LIMIT)==data[rel],"installed_payload_changed")
+    need(actual==set(data),"missing_payload")
+def verify_generation(dest,stage,data):
+    pkg.private(dest)
+    names={"archive.zip","evidence.json","signature","key.pem","payload"}
+    need({p.name for p in dest.iterdir()}==names,"unexpected_generation_content")
+    for name,cap in [("archive.zip",pkg.CAP),("evidence.json",16384),("signature",64),("key.pem",16384)]:
+        p=dest/name;s=p.lstat()
+        need(stat.S_ISREG(s.st_mode) and s.st_uid==os.getuid() and s.st_nlink==1 and stat.S_IMODE(s.st_mode)==0o400 and pkg.read(p,cap)==pkg.read(stage/name,cap),"unaccepted_generation_conflict")
+    verify_payload(dest/"payload",data)
 def copy_private(src,dest,cap):
     pkg.write(dest,pkg.read(src,cap),0o400)
-def install(root,archive,evidence,signature,key,checkpoint=lambda _:None):
+def install(root,archive,evidence,signature,key,checkpoint=lambda _:None,rollback=False):
     fd=locked(root)
     stage=None
     try:
@@ -65,40 +90,50 @@ def install(root,archive,evidence,signature,key,checkpoint=lambda _:None):
         need(m["source_commit"]==result["source_commit"] and m["source_tree"]==result["source_tree"],"source_identity_mismatch")
         revision=result["revision"]
         dest=root/("release-"+str(revision))
-        # A crash before state publication can leave a complete unaccepted
-        # generation. Never delete it automatically or treat it as authority.
-        need(not dest.exists() and not dest.is_symlink(),"unaccepted_generation_requires_inspection")
-        payload=stage/"payload";payload.mkdir(mode=0o700)
-        for name,b in data.items():
-            p=payload/name;p.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
-            pkg.write(p,b,0o500 if name=="target/debug/cipherlint" else 0o400)
-        for directory,_,_ in os.walk(payload,topdown=False):pkg.sync(Path(directory))
-        pkg.sync(stage)
-        checkpoint("staged")
-        os.rename(stage,dest);stage=None;pkg.sync(root)
+        if rollback:
+            need(v["active"] is not None and v["active"]["sha256"]!=result["archive_sha256"],"rollback_requires_different_artifact")
+            # A rollback is a new, freshly signed authority, never an old
+            # revision or state restore. Compatibility must be established
+            # by the operator on separately preserved data before invocation.
+        # A complete orphan generation may be resumed only if all captured
+        # signed bytes and every extracted file match. Unknown bytes survive.
+        if dest.exists() or dest.is_symlink():
+            verify_generation(dest,stage,data)
+        else:
+            payload=stage/"payload";payload.mkdir(mode=0o700)
+            for name,b in data.items():
+                p=payload/name;p.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+                pkg.write(p,b,0o500 if name=="target/debug/cipherlint" else 0o400)
+            verify_payload(payload,data)
+            for directory,_,_ in os.walk(payload,topdown=False):pkg.sync(Path(directory))
+            pkg.sync(stage)
+            checkpoint("staged")
+            os.rename(stage,dest);stage=None;pkg.sync(root)
         checkpoint("generation_published")
         active={"revision":revision,"sha256":result["archive_sha256"],"source_commit":result["source_commit"],"source_tree":result["source_tree"]}
         publish_state(root,{"schema_version":1,"signer":v["signer"],"floor":revision,"active":active})
         checkpoint("authority_published")
-        return {"status":"installed_candidate","active":active,"payload":str(dest/"payload")}
+        return {"status":"rollback_candidate" if rollback else "installed_candidate","active":active,"payload":str(dest/"payload")}
     finally:
         if stage is not None:shutil.rmtree(stage)
         os.close(fd)
 def main():
     p=argparse.ArgumentParser(description=__doc__);s=p.add_subparsers(dest="command",required=True)
     i=s.add_parser("init");i.add_argument("--root",required=True,type=Path);i.add_argument("--fingerprint",required=True)
-    a=s.add_parser("install")
-    for k in ["root","archive","evidence","signature","key"]:a.add_argument("--"+k,type=Path,required=True)
+    for command in ["install","rollback"]:
+        a=s.add_parser(command)
+        for k in ["root","archive","evidence","signature","key"]:a.add_argument("--"+k,type=Path,required=True)
+        if command=="rollback":a.add_argument("--compatibility-confirmed",action="store_true",required=True)
     o=s.add_parser("status");o.add_argument("--root",type=Path,required=True)
     v=p.parse_args()
     try:
         if v.command=="init":initialize(v.root,v.fingerprint);out={"status":"initialized"}
-        elif v.command=="install":out=install(v.root,v.archive,v.evidence,v.signature,v.key)
+        elif v.command in ("install","rollback"):out=install(v.root,v.archive,v.evidence,v.signature,v.key,rollback=v.command=="rollback")
         else:
             fd=locked(v.root)
             try:out=load(v.root)
             finally:os.close(fd)
         print(json.dumps(out,sort_keys=True));return 0
     except (pkg.Failure,OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError) as e:
-        print(json.dumps({"status":"error","code":str(e) if isinstance(e,pkg.Failure) else "invalid_input_or_io"}),file=sys.stderr);return 2
+        print(json.dumps({"status":"error","code":str(e) if isinstance(e,pkg.Failure) else "disk_full" if isinstance(e,OSError) and e.errno in (errno.ENOSPC,errno.EDQUOT) else "invalid_input_or_io"}),file=sys.stderr);return 2
 if __name__=="__main__":sys.exit(main())

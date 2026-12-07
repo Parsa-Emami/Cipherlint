@@ -1,17 +1,18 @@
 {
   "schema_version": 1,
   "phase": "C35",
-  "status": "candidate_installation_pending_ci",
   "passed": false,
-  "trust": "Operator-provisioned Ed25519 fingerprint; ephemeral CI keys only",
-  "revision": "Persistent atomic floor and selected generation; private local filesystem; no rollback of authority permitted",
+  "status": "upgrade_rollback_recovery_candidate_pending_ci",
+  "prior_ci": {
+    "head": "ad6b505be91af8b66c5704ad57f9010ab116454c",
+    "run": 47789269445,
+    "all_eight_workflows_passed": true,
+    "real_signed_two_revision_install": true
+  },
   "pending": [
-    "C34 verified dependency",
-    "actual CI results for candidate installer",
-    "production trust provisioning",
-    "distinct-version compatibility and rollback activation",
-    "actual installer SIGKILL and ENOSPC",
-    "C01-C35 cumulative review",
-    "source-bound C35 evidence"
+    "C34 merge",
+    "new source package build and real rollback/recovery CI",
+    "production signing identity",
+    "cumulative C01-C35 review and source-bound phase evidence"
   ]
 }
