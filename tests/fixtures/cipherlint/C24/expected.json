@@ -1,0 +1,13 @@
+{
+  "dataset_version": "1.0.0",
+  "sample_count": 56,
+  "development_count": 28,
+  "held_out_count": 28,
+  "rule_count": 7,
+  "language_count": 2,
+  "unit": "case-rule binary presence",
+  "expected_per_target_per_split_language": {
+    "positive": 1,
+    "negative": 1
+  }
+}

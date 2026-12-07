@@ -235,3 +235,15 @@ test('C21 actual generated budget outcome and failed import preserve previous pr
  await page.getByLabel('Choose JSON file').setInputFiles({name:'failed.json',mimeType:'application/json',buffer:failed.stdout});await expect(page.getByRole('alert')).toContainText('Analysis incomplete: file_size_limit');await expect(page.getByRole('alert')).toContainText('Previous preview retained');await expect(page.getByRole('heading',{name:'accepted.json'})).toBeVisible();expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('C24 actual quality report recomputes metrics and keeps imports local',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {resolve}=await import('node:path');
+ const p=spawnSync('/usr/bin/python3',['-I','-B','benchmarks/evaluate.py','--binary',resolve('target/debug/cipherlint')],{timeout:120000,maxBuffer:1048576});expect(p.status).toBe(0);
+ const r=JSON.parse(p.stdout.toString());await page.goto('/');await expect(page.getByTestId('engine-health')).toContainText('Local Rust runtime ready.');
+ const requests:string[]=[];page.on('request',q=>{if(q.method()!=='GET'||new URL(q.url()).pathname!=='/api/v1/engine/health')requests.push(q.url())});
+ await page.getByLabel('Choose JSON file').setInputFiles({name:'quality.json',mimeType:'application/json',buffer:p.stdout});
+ const panel=page.getByTestId('quality-outcome');await expect(panel).toContainText('28 cases');await expect(panel).toContainText('not independent or representative field accuracy');
+ await panel.getByLabel('Benchmark language').selectOption('python');await expect(panel).toContainText('14 cases');await panel.getByLabel('Benchmark split').selectOption('development');
+ const total=r.groups.find((g:{split:string;language:string;rule:string})=>g.split==='development'&&g.language==='python'&&g.rule==='all');await expect(panel.getByRole('row',{name:/Micro total/})).toContainText((total.f1_bp/100).toFixed(2)+'%');
+ r.groups[0].tp++;await page.getByLabel('Choose JSON file').setInputFiles({name:'bad-quality.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(r))});await expect(page.getByRole('alert')).toContainText('invalid_contract');await expect(page.getByRole('alert')).toContainText('Previous preview retained');expect(requests).toEqual([]);
+});

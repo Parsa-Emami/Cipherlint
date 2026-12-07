@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "86a9b44258713a362906453789896ebf91e6a206",
-  "tested_commit": "8020e44a5598b916a0da4cddba9d713033564669",
-  "tested_tree": "dc6f69aa13cd5fe32d99929a61a0ecabc67fcde1",
-  "tested_source_identity": "sha256:b55258dafcff9ea1ecef9318ef7db45956f87cd16f91ea7ef8fa6a03e6b4f725",
+  "base_commit": "9af765dea4f4c29766b03f4720fbfe06bcffec3b",
+  "tested_commit": "ba85bc348bd1e6debb8f712cefa23f993aa3fe40",
+  "tested_tree": "5317450d23979cfc06a74ba041f70d95a6acd6c2",
+  "tested_source_identity": "sha256:5e6d83e7680faac0e13b9a0d554d7197fe3e76dfdb1db4fcd0c0bea048d96fe0",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -27,43 +27,34 @@
     "C20",
     "C21",
     "C22",
-    "C23"
+    "C23",
+    "C24"
   ],
   "current_core_ready": false,
-  "next_task": "C24",
+  "next_task": "C25",
   "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
       "command": "python3 scripts/plan.py validate",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382602"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47763542280"
     },
     {
       "command": "cargo test --workspace --locked --offline",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382727"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47763542306"
     },
     {
-      "command": "node --test --test-reporter=tap (runtime integration suite)",
+      "command": "node --test --test-reporter=tap (runtime suite including quality.test.mjs)",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382727"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47763542306"
     },
     {
       "command": "node $C06_NPM_CLI run test:browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382727"
-    },
-    {
-      "command": "cargo +1.99.1 build --locked -p cipherlint-cli (immutable engine checkout)",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382667"
-    },
-    {
-      "command": "node --test --test-reporter=tap tests/runtime/pinned-ci.test.mjs (downloaded pinned artifact)",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47762382667"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47763542306"
     }
   ],
-  "continuation": "C24 reviewed labeled corpus, rule versions and actual held-out evaluation. C25 mandatory cumulative review."
+  "continuation": "C25 mandatory cumulative review and fuzzing. Investigate held-out TLS alias false-clean; preserve original C24 measurements and labels, rerun as regression. Four incomplete hardcoded-key cases remain explicit."
 }

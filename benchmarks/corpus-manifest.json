@@ -1,0 +1,599 @@
+{
+  "schema_version": "1",
+  "dataset_version": "1.0.0",
+  "license": "Apache-2.0",
+  "label_review": "Implementation-agent semantic review of synthetic snippets before executing benchmark; not independent human adjudication.",
+  "unit": "binary presence of each of seven rules per source sample; not occurrence/localization accuracy",
+  "rules": [
+    {
+      "id": "weak-rng-key-generation",
+      "version": "1"
+    },
+    {
+      "id": "hardcoded-key",
+      "version": "1"
+    },
+    {
+      "id": "fixed-aead-nonce",
+      "version": "1"
+    },
+    {
+      "id": "reused-aead-nonce",
+      "version": "1"
+    },
+    {
+      "id": "password-fast-hash",
+      "version": "1"
+    },
+    {
+      "id": "password-low-work-pbkdf2",
+      "version": "1"
+    },
+    {
+      "id": "tls-verification-disabled",
+      "version": "1"
+    }
+  ],
+  "cases": [
+    {
+      "id": "dev-fixed-neg-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "fixed-aead-nonce",
+      "expected_rules": [],
+      "rationale": "Fresh GCM nonce.",
+      "source": "<?php $k=random_bytes(32); $nonce=random_bytes(12); openssl_encrypt($d,'aes-256-gcm',$k,0,$nonce,$tag);\n"
+    },
+    {
+      "id": "dev-fixed-neg-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "fixed-aead-nonce",
+      "expected_rules": [],
+      "rationale": "Fresh nonce supplied to GCM.",
+      "source": "from Crypto.Cipher import AES\nimport secrets\nkey=secrets.token_bytes(32)\nnonce=secrets.token_bytes(12)\nAES.new(key,AES.MODE_GCM,nonce=nonce)\n"
+    },
+    {
+      "id": "dev-fixed-pos-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "fixed-aead-nonce",
+      "expected_rules": [
+        "fixed-aead-nonce"
+      ],
+      "rationale": "Literal nonce used for GCM.",
+      "source": "<?php $k=random_bytes(32); $nonce='fixed'; openssl_encrypt($d,'aes-256-gcm',$k,0,$nonce,$tag);\n"
+    },
+    {
+      "id": "dev-fixed-pos-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "fixed-aead-nonce",
+      "expected_rules": [
+        "fixed-aead-nonce"
+      ],
+      "rationale": "Literal nonce used for GCM.",
+      "source": "from Crypto.Cipher import AES\nimport secrets\nkey=secrets.token_bytes(32)\nnonce=b'fixed'\nAES.new(key,AES.MODE_GCM,nonce=nonce)\n"
+    },
+    {
+      "id": "dev-hash-neg-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "password-fast-hash",
+      "expected_rules": [],
+      "rationale": "Non-password checksum.",
+      "source": "<?php $file_checksum=hash('sha256',$file_bytes);\n"
+    },
+    {
+      "id": "dev-hash-neg-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "password-fast-hash",
+      "expected_rules": [],
+      "rationale": "File checksum, not password storage.",
+      "source": "import hashlib\nfile_checksum=hashlib.sha256(file_bytes).hexdigest()\n"
+    },
+    {
+      "id": "dev-hash-pos-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "password-fast-hash",
+      "expected_rules": [
+        "password-fast-hash"
+      ],
+      "rationale": "Fast password hash.",
+      "source": "<?php $password_hash=hash('sha256',$password);\n"
+    },
+    {
+      "id": "dev-hash-pos-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "password-fast-hash",
+      "expected_rules": [
+        "password-fast-hash"
+      ],
+      "rationale": "Fast hash assigned in password-storage context.",
+      "source": "import hashlib\npassword_hash=hashlib.sha256(password).hexdigest()\n"
+    },
+    {
+      "id": "dev-kdf-neg-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "password-low-work-pbkdf2",
+      "expected_rules": [],
+      "rationale": "Outside narrow <=1000 rule, not a security recommendation.",
+      "source": "<?php $password_hash=hash_pbkdf2('sha256',$password,$salt,600000);\n"
+    },
+    {
+      "id": "dev-kdf-neg-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "password-low-work-pbkdf2",
+      "expected_rules": [],
+      "rationale": "Outside narrow <=1000 rule, not a security recommendation.",
+      "source": "import hashlib\npassword_hash=hashlib.pbkdf2_hmac('sha256',password,salt,600000)\n"
+    },
+    {
+      "id": "dev-kdf-pos-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "password-low-work-pbkdf2",
+      "expected_rules": [
+        "password-low-work-pbkdf2"
+      ],
+      "rationale": "Literal work factor at or below narrow rule floor.",
+      "source": "<?php $password_hash=hash_pbkdf2('sha256',$password,$salt,1);\n"
+    },
+    {
+      "id": "dev-kdf-pos-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "password-low-work-pbkdf2",
+      "expected_rules": [
+        "password-low-work-pbkdf2"
+      ],
+      "rationale": "Literal work factor at or below narrow rule floor.",
+      "source": "import hashlib\npassword_hash=hashlib.pbkdf2_hmac('sha256',password,salt,1)\n"
+    },
+    {
+      "id": "dev-key-neg-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "hardcoded-key",
+      "expected_rules": [],
+      "rationale": "Fresh key and nonce.",
+      "source": "<?php $n=random_bytes(12); openssl_encrypt($d,'aes-256-gcm',random_bytes(32),0,$n,$tag);\n"
+    },
+    {
+      "id": "dev-key-neg-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "hardcoded-key",
+      "expected_rules": [],
+      "rationale": "Fresh entropy supplied as key.",
+      "source": "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport secrets\nkey = secrets.token_bytes(32)\nAESGCM(key)\n"
+    },
+    {
+      "id": "dev-key-pos-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "hardcoded-key",
+      "expected_rules": [
+        "hardcoded-key"
+      ],
+      "rationale": "Literal encryption key; nonce is fresh.",
+      "source": "<?php $key='synthetic-key'; $n=random_bytes(12); openssl_encrypt($d,'aes-256-gcm',$key,0,$n,$tag);\n"
+    },
+    {
+      "id": "dev-key-pos-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "hardcoded-key",
+      "expected_rules": [
+        "hardcoded-key"
+      ],
+      "rationale": "Literal cryptographic key.",
+      "source": "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nkey = b'synthetic-key'\nAESGCM(key)\n"
+    },
+    {
+      "id": "dev-reuse-neg-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "reused-aead-nonce",
+      "expected_rules": [],
+      "rationale": "Nonce replaced before second encryption.",
+      "source": "<?php $k=random_bytes(32); $nonce=random_bytes(12); openssl_encrypt($d,'aes-256-gcm',$k,0,$nonce,$tag); $nonce=random_bytes(12); openssl_encrypt($e,'aes-256-gcm',$k,0,$nonce,$tag);\n"
+    },
+    {
+      "id": "dev-reuse-neg-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "reused-aead-nonce",
+      "expected_rules": [],
+      "rationale": "Fresh nonce before second encryption.",
+      "source": "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport secrets\nkey=secrets.token_bytes(32)\nnonce=secrets.token_bytes(12)\ncipher=AESGCM(key)\na=cipher.encrypt(nonce,data,None)\nnonce=secrets.token_bytes(12)\nb=cipher.encrypt(nonce,other,None)\n"
+    },
+    {
+      "id": "dev-reuse-pos-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "reused-aead-nonce",
+      "expected_rules": [
+        "reused-aead-nonce"
+      ],
+      "rationale": "Same key and nonce reused.",
+      "source": "<?php $k=random_bytes(32); $nonce=random_bytes(12); openssl_encrypt($d,'aes-256-gcm',$k,0,$nonce,$tag); openssl_encrypt($e,'aes-256-gcm',$k,0,$nonce,$tag);\n"
+    },
+    {
+      "id": "dev-reuse-pos-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "reused-aead-nonce",
+      "expected_rules": [
+        "reused-aead-nonce"
+      ],
+      "rationale": "Same nonce and key used for two encryptions.",
+      "source": "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport secrets\nkey=secrets.token_bytes(32)\nnonce=secrets.token_bytes(12)\ncipher=AESGCM(key)\na=cipher.encrypt(nonce,data,None)\nb=cipher.encrypt(nonce,other,None)\n"
+    },
+    {
+      "id": "dev-rng-neg-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "weak-rng-key-generation",
+      "expected_rules": [],
+      "rationale": "Cryptographic random key generator.",
+      "source": "<?php function key_bytes(): string { return random_bytes(32); }\n"
+    },
+    {
+      "id": "dev-rng-neg-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "weak-rng-key-generation",
+      "expected_rules": [],
+      "rationale": "Cryptographic random key generator.",
+      "source": "import secrets\ndef key_bytes():\n    return secrets.token_bytes(32)\n"
+    },
+    {
+      "id": "dev-rng-pos-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "weak-rng-key-generation",
+      "expected_rules": [
+        "weak-rng-key-generation"
+      ],
+      "rationale": "Predictable PRNG bytes used for key generation.",
+      "source": "<?php function key_bytes(): string { $key=''; for($i=0;$i<32;$i++){ $key .= chr(mt_rand(0,255)); } return $key; }\n"
+    },
+    {
+      "id": "dev-rng-pos-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "weak-rng-key-generation",
+      "expected_rules": [
+        "weak-rng-key-generation"
+      ],
+      "rationale": "Predictable PRNG bytes used for key generation.",
+      "source": "import random\ndef key_bytes():\n    return bytes(random.getrandbits(8) for _ in range(32))\n"
+    },
+    {
+      "id": "dev-tls-neg-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "tls-verification-disabled",
+      "expected_rules": [],
+      "rationale": "Verification enabled.",
+      "source": "<?php curl_setopt($ch,CURLOPT_SSL_VERIFYPEER,true);\n"
+    },
+    {
+      "id": "dev-tls-neg-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "tls-verification-disabled",
+      "expected_rules": [],
+      "rationale": "Verification enabled or default.",
+      "source": "import requests\nrequests.get(url, verify=True)\n"
+    },
+    {
+      "id": "dev-tls-pos-php",
+      "language": "php",
+      "split": "development",
+      "target_rule": "tls-verification-disabled",
+      "expected_rules": [
+        "tls-verification-disabled"
+      ],
+      "rationale": "Explicit certificate or hostname verification disablement.",
+      "source": "<?php curl_setopt($ch,CURLOPT_SSL_VERIFYPEER,false);\n"
+    },
+    {
+      "id": "dev-tls-pos-python",
+      "language": "python",
+      "split": "development",
+      "target_rule": "tls-verification-disabled",
+      "expected_rules": [
+        "tls-verification-disabled"
+      ],
+      "rationale": "Explicitly disables certificate validation; held-out alias tests known narrow profile.",
+      "source": "import requests\nrequests.get(url, verify=False)\n"
+    },
+    {
+      "id": "hold-fixed-neg-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "fixed-aead-nonce",
+      "expected_rules": [],
+      "rationale": "Fresh GCM nonce.",
+      "source": "<?php $k=random_bytes(32); $iv=random_bytes(12); openssl_encrypt($d,'aes-128-gcm',$k,0,$iv,$tag);\n"
+    },
+    {
+      "id": "hold-fixed-neg-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "fixed-aead-nonce",
+      "expected_rules": [],
+      "rationale": "Fresh nonce supplied to GCM.",
+      "source": "from Crypto.Cipher import AES\nimport secrets\nkey=secrets.token_bytes(32)\niv=secrets.token_bytes(12)\nAES.new(key,AES.MODE_GCM,nonce=iv)\n"
+    },
+    {
+      "id": "hold-fixed-pos-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "fixed-aead-nonce",
+      "expected_rules": [
+        "fixed-aead-nonce"
+      ],
+      "rationale": "Literal nonce used for GCM.",
+      "source": "<?php $k=random_bytes(32); $iv='fixed'; openssl_encrypt($d,'aes-128-gcm',$k,0,$iv,$tag);\n"
+    },
+    {
+      "id": "hold-fixed-pos-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "fixed-aead-nonce",
+      "expected_rules": [
+        "fixed-aead-nonce"
+      ],
+      "rationale": "Literal nonce used for GCM.",
+      "source": "from Crypto.Cipher import AES\nimport secrets\nkey=secrets.token_bytes(32)\niv=b'fixed'\nAES.new(key,AES.MODE_GCM,nonce=iv)\n"
+    },
+    {
+      "id": "hold-hash-neg-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "password-fast-hash",
+      "expected_rules": [],
+      "rationale": "Non-password checksum.",
+      "source": "<?php $file_checksum=hash('sha1',$file_bytes);\n"
+    },
+    {
+      "id": "hold-hash-neg-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "password-fast-hash",
+      "expected_rules": [],
+      "rationale": "File checksum, not password storage.",
+      "source": "import hashlib\nfile_checksum=hashlib.sha1(file_bytes).hexdigest()\n"
+    },
+    {
+      "id": "hold-hash-pos-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "password-fast-hash",
+      "expected_rules": [
+        "password-fast-hash"
+      ],
+      "rationale": "Fast password hash.",
+      "source": "<?php $password_hash=hash('sha1',$password);\n"
+    },
+    {
+      "id": "hold-hash-pos-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "password-fast-hash",
+      "expected_rules": [
+        "password-fast-hash"
+      ],
+      "rationale": "Fast hash assigned in password-storage context.",
+      "source": "import hashlib\npassword_hash=hashlib.sha1(password).hexdigest()\n"
+    },
+    {
+      "id": "hold-kdf-neg-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "password-low-work-pbkdf2",
+      "expected_rules": [],
+      "rationale": "Outside narrow <=1000 rule, not a security recommendation.",
+      "source": "<?php $password_hash=hash_pbkdf2('sha256',$password,$salt,1001);\n"
+    },
+    {
+      "id": "hold-kdf-neg-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "password-low-work-pbkdf2",
+      "expected_rules": [],
+      "rationale": "Outside narrow <=1000 rule, not a security recommendation.",
+      "source": "import hashlib\npassword_hash=hashlib.pbkdf2_hmac('sha256',password,salt,1001)\n"
+    },
+    {
+      "id": "hold-kdf-pos-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "password-low-work-pbkdf2",
+      "expected_rules": [
+        "password-low-work-pbkdf2"
+      ],
+      "rationale": "Literal work factor at or below narrow rule floor.",
+      "source": "<?php $password_hash=hash_pbkdf2('sha256',$password,$salt,1000);\n"
+    },
+    {
+      "id": "hold-kdf-pos-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "password-low-work-pbkdf2",
+      "expected_rules": [
+        "password-low-work-pbkdf2"
+      ],
+      "rationale": "Literal work factor at or below narrow rule floor.",
+      "source": "import hashlib\npassword_hash=hashlib.pbkdf2_hmac('sha256',password,salt,1000)\n"
+    },
+    {
+      "id": "hold-key-neg-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "hardcoded-key",
+      "expected_rules": [],
+      "rationale": "Fresh key and nonce.",
+      "source": "<?php $n=random_bytes(12); openssl_encrypt($d,'aes-128-gcm',random_bytes(32),0,$n,$tag);\n"
+    },
+    {
+      "id": "hold-key-neg-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "hardcoded-key",
+      "expected_rules": [],
+      "rationale": "Fresh entropy supplied as key.",
+      "source": "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport secrets\nmaterial = secrets.token_bytes(32)\nAESGCM(material)\n"
+    },
+    {
+      "id": "hold-key-pos-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "hardcoded-key",
+      "expected_rules": [
+        "hardcoded-key"
+      ],
+      "rationale": "Literal encryption key; nonce is fresh.",
+      "source": "<?php $material='synthetic-other-key'; $n=random_bytes(12); openssl_encrypt($d,'aes-128-gcm',$material,0,$n,$tag);\n"
+    },
+    {
+      "id": "hold-key-pos-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "hardcoded-key",
+      "expected_rules": [
+        "hardcoded-key"
+      ],
+      "rationale": "Literal cryptographic key.",
+      "source": "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nmaterial = b'synthetic-other-key'\nAESGCM(material)\n"
+    },
+    {
+      "id": "hold-reuse-neg-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "reused-aead-nonce",
+      "expected_rules": [],
+      "rationale": "Nonce replaced before second encryption.",
+      "source": "<?php $k=random_bytes(32); $iv=random_bytes(12); openssl_encrypt($d,'aes-128-gcm',$k,0,$iv,$tag); $iv=random_bytes(12); openssl_encrypt($e,'aes-128-gcm',$k,0,$iv,$tag);\n"
+    },
+    {
+      "id": "hold-reuse-neg-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "reused-aead-nonce",
+      "expected_rules": [],
+      "rationale": "Fresh nonce before second encryption.",
+      "source": "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport secrets\nkey=secrets.token_bytes(32)\niv=secrets.token_bytes(12)\ncipher=AESGCM(key)\na=cipher.encrypt(iv,data,None)\niv=secrets.token_bytes(12)\nb=cipher.encrypt(iv,other,None)\n"
+    },
+    {
+      "id": "hold-reuse-pos-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "reused-aead-nonce",
+      "expected_rules": [
+        "reused-aead-nonce"
+      ],
+      "rationale": "Same key and nonce reused.",
+      "source": "<?php $k=random_bytes(32); $iv=random_bytes(12); openssl_encrypt($d,'aes-128-gcm',$k,0,$iv,$tag); openssl_encrypt($e,'aes-128-gcm',$k,0,$iv,$tag);\n"
+    },
+    {
+      "id": "hold-reuse-pos-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "reused-aead-nonce",
+      "expected_rules": [
+        "reused-aead-nonce"
+      ],
+      "rationale": "Same nonce and key used for two encryptions.",
+      "source": "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport secrets\nkey=secrets.token_bytes(32)\niv=secrets.token_bytes(12)\ncipher=AESGCM(key)\na=cipher.encrypt(iv,data,None)\nb=cipher.encrypt(iv,other,None)\n"
+    },
+    {
+      "id": "hold-rng-neg-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "weak-rng-key-generation",
+      "expected_rules": [],
+      "rationale": "Non-security PRNG use.",
+      "source": "<?php $score=mt_rand(1,255);\n"
+    },
+    {
+      "id": "hold-rng-neg-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "weak-rng-key-generation",
+      "expected_rules": [],
+      "rationale": "Non-security PRNG use.",
+      "source": "import random\nscore = random.getrandbits(8)\n"
+    },
+    {
+      "id": "hold-rng-pos-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "weak-rng-key-generation",
+      "expected_rules": [
+        "weak-rng-key-generation"
+      ],
+      "rationale": "Non-cryptographic RNG used directly as key material.",
+      "source": "<?php $seed=mt_rand(1,255); openssl_encrypt($data,'aes-256-cbc',$seed,0,$iv);\n"
+    },
+    {
+      "id": "hold-rng-pos-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "weak-rng-key-generation",
+      "expected_rules": [
+        "weak-rng-key-generation"
+      ],
+      "rationale": "Predictable random bytes passed to a cryptographic key sink.",
+      "source": "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport random\nsecret = random.randbytes(32)\nAESGCM(secret)\n"
+    },
+    {
+      "id": "hold-tls-neg-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "tls-verification-disabled",
+      "expected_rules": [],
+      "rationale": "Verification enabled.",
+      "source": "<?php curl_setopt($ch,CURLOPT_SSL_VERIFYHOST,2);\n"
+    },
+    {
+      "id": "hold-tls-neg-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "tls-verification-disabled",
+      "expected_rules": [],
+      "rationale": "Verification enabled or default.",
+      "source": "import requests\nrequests.post(url)\n"
+    },
+    {
+      "id": "hold-tls-pos-php",
+      "language": "php",
+      "split": "held-out",
+      "target_rule": "tls-verification-disabled",
+      "expected_rules": [
+        "tls-verification-disabled"
+      ],
+      "rationale": "Explicit certificate or hostname verification disablement.",
+      "source": "<?php curl_setopt($ch,CURLOPT_SSL_VERIFYHOST,0);\n"
+    },
+    {
+      "id": "hold-tls-pos-python",
+      "language": "python",
+      "split": "held-out",
+      "target_rule": "tls-verification-disabled",
+      "expected_rules": [
+        "tls-verification-disabled"
+      ],
+      "rationale": "Explicitly disables certificate validation; held-out alias tests known narrow profile.",
+      "source": "import requests as client\nclient.post(url, verify=False)\n"
+    }
+  ]
+}
