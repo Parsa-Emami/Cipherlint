@@ -100,7 +100,13 @@ def capabilities(proofs):
     require(b["cold_pinned_clone"].get("actual_npm")=="11.9.0" and b["warm_pinned_clone"].get("actual_npm")=="11.9.0" and b.get("fragmented_child_actual") is True and b.get("actual_provider_failure") is True,"blocker_regression_missing")
     workflow_ok(b["cold_pinned_clone"]["workflow"]);workflow_ok(b["warm_pinned_clone"]["workflow"])
     q=r("C38")
-    require(q.get("actual_enospc") is True and q.get("no_source_execution") is True and q.get("actual_sigkill") is True and q.get("lost_ack") is True and q.get("logical_quota") is True,"privacy_recovery_proof_missing")
+    require(all(q.get(k) is True for k in ["actual_enospc","no_source_execution","no_browser_upload","actual_sigkill","lost_ack","logical_quota"]),"privacy_recovery_proof_missing")
+    expected=[("staged",1),("blob_published",1),("manifest_staged",1),("manifest_published",2),("lost_ack",2)]
+    observed=q.get("transaction_boundaries",[])
+    require([(x.get("phase"),x.get("observed_generation")) for x in observed]==expected and all(x.get("final_generation")==2 and x.get("no_duplicate") is True for x in observed),"wrong_recovery_generation")
+    require(q.get("quota_markers")==["C38_LOGICAL_QUOTA_PASS kind=records count=128 bytes_per_record=1","C38_LOGICAL_QUOTA_PASS kind=bytes count=16 bytes_per_record=1048576"],"missing_actual_quota_markers")
+    require(q.get("signed_upgrade_rollback",{}).get("distinct_engine_binaries") is True and q.get("signed_upgrade_rollback",{}).get("newer_report_preserved") is True,"different_engine_recovery_missing")
+    workflow_ok(q["actual_reference_workflow"])
     return {"core_clone":True,"full_package":True,"resource_licenses":True,"supported_local_security":True,"signed_recovery":True,"independent_onboarding":True,"blocker_regressions":True,"privacy_recovery":True}
 
 def audit(root, fetch_missing=False):
@@ -113,10 +119,15 @@ def audit(root, fetch_missing=False):
     require(not missing,"unverified_phases:"+",".join(missing))
     current=verify(root)
     head=current["commit"]
-    proofs={};records=[]
+    proofs={};records=[];errors=[]
     for state in states[:38]:
-        id=state["id"];p=read(root,"docs/evidence/"+id+".json")
-        records.append(check_phase(root,state,p,head,fetch_missing));proofs[id]=p
+        id=state["id"]
+        try:
+            p=read(root,"docs/evidence/"+id+".json")
+            records.append(check_phase(root,state,p,head,fetch_missing));proofs[id]=p
+        except (GateError,IntegrityError,OSError,ValueError,KeyError,TypeError,AttributeError,subprocess.SubprocessError) as e:
+            errors.append(id+": "+str(e))
+    require(not errors,"historical_evidence_failures: "+" | ".join(errors))
     claims=capabilities(proofs)
     lock=read(root,"docs/engineering/toolchain-lock.json")
     require(lock.get("project")=="CipherLint","resource_lock_identity")

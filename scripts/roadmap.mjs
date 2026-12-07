@@ -74,7 +74,7 @@ export async function load() {
   return { plan, progress, gates, errors };
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) try {
-  const { plan, progress, gates, errors } = await load(); if (errors.length) throw new Error(errors.join('\n'));
+  const { plan, progress, gates, errors } = await load(); if (errors.length) { if(process.argv[2]==='release-check'){console.error('NOT RELEASE READY: '+errors.join('\n'));process.exitCode=2;}else throw new Error(errors.join('\n')); }
   const command = process.argv[2] ?? 'status';
   if (command === 'validate') console.log('Validated 40 detailed tasks, resources, references and progress; no runtime capability inferred.');
   else if (command === 'status') console.log(JSON.stringify({ project: plan.project, readiness: progress.readiness, verified: progress.commits.filter(t => t.status === 'verified').length, total: 40, core_ready: gates.core_ready, usable_at: 'C30', oss_v1_at: 'C40' }, null, 2));
@@ -85,7 +85,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.log(JSON.stringify({ task, progress: states.get(task.id) }, null, 2));
   } else if (command === 'release-check') {
     const missing = progress.commits.slice(0, 38).filter(t => t.status !== 'verified').map(t => t.id);
-    if (missing.length || !gates.core_ready) { console.error('NOT RELEASE READY: actual C01-C38 and complete clone-to-value evidence required. Missing: ' + missing.join(', ')); process.exitCode = 2; }
+    if (errors.length || missing.length || !gates.core_ready) { console.error('NOT RELEASE READY: actual C01-C38 and complete clone-to-value evidence required. Missing: ' + missing.join(', ')); process.exitCode = 2; }
     else {
       const args=['-B',resolve(root,'scripts/release_gate.py')];
       if(process.env.C39_FETCH_MISSING==='1')args.push('--fetch-missing');

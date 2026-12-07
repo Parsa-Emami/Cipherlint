@@ -13,7 +13,13 @@
     "source_identity_mismatch",
     "duplicate_json_key",
     "missing_evidence",
-    "unrelated_tested_commit"
+    "unrelated_tested_commit",
+    "incomplete_clone_workflow",
+    "wrong_scan_outcomes",
+    "missing_clone_digests",
+    "wrong_recovery_generation",
+    "missing_actual_quota_markers",
+    "different_engine_recovery_missing"
   ],
   "current_runtime_required": true,
   "publication_authorized": false

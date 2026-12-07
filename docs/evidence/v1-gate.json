@@ -6,5 +6,5 @@
   "status": "pending_current_candidate",
   "planning_template": true,
   "publication_authorized": false,
-  "reason": "C38 verified evidence and actual C39 historical/current candidate acceptance pending."
+  "reason": "C38 actual acceptance evidence integrated; C38 final merge and C39 historical/current ten-workflow CI pending."
 }

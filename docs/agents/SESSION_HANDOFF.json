@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "87514b2360cbe3b68eec37ba669ef4f5f09a6839",
-  "tested_commit": "9b680130cf0b7abc31100f428735952577598af0",
-  "tested_tree": "d5ce6962a5da55507a8347a08c39b6b13c7c95bd",
-  "tested_source_identity": "sha256:9be2d488f4f4deb919682fe57afd7e53aa44b55af2b4b4d7418791f1d669e097",
+  "base_commit": "7ab4cce6143e402b59051017c2936fe02c036ee5",
+  "tested_commit": "208a7c1c01038fc22b00e32976a64d3c86ee631a",
+  "tested_tree": "2cee5256e682a42d9c45c57fbf4238bf0507dc89",
+  "tested_source_identity": "sha256:b002595134b8e8e1605e3beda0416c212d2cd7b85fa84d8c4553ebcdde25a184",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -41,57 +41,34 @@
     "C34",
     "C35",
     "C36",
-    "C37"
+    "C37",
+    "C38"
   ],
   "current_core_ready": true,
-  "next_task": "C38",
+  "next_task": "C39",
   "blockers": [
-    "C37 final merge, C38 actual acceptance and merge, C39 historical gate and all current workflow results remain pending."
+    "C38 final nine-workflow merge gate pending.",
+    "C39 historical audit and all ten candidate workflows require actual success."
   ],
   "protected_paths_changed": [],
   "commands": [
     {
-      "command": "Pinned resource verification",
+      "command": "Pinned fresh independent clone, public guide, real engine/browser, restart and restore",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376418"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47806386916"
     },
     {
-      "command": "npm run test:clone -- --independent; pinned cold clone, actual provider failure and guide",
+      "command": "Actual complete reproducible package, distinct engine binaries, signed upgrade/rollback, SIGKILL/ENOSPC, packaged browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376426"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47806386974"
     },
     {
-      "command": "Actual full package, signed upgrade rollback, SIGKILL, ENOSPC, packaged browser",
+      "command": "cargo test --workspace --locked --offline; C38 actual SIGKILL/lost ACK/quota; actual ENOSPC, storage, provider, browser and runtime proof",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376541"
-    },
-    {
-      "command": "Repository contract validation",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376353"
-    },
-    {
-      "command": "npm run validate:plan and Python plan validation",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376358"
-    },
-    {
-      "command": "Pinned binary CI",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376386"
-    },
-    {
-      "command": "npm test (46 passed); npm run test:browser (33 passed); C37_PINNED_CLONE=1 npm run test:clone; web package",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376396"
-    },
-    {
-      "command": "cargo test --workspace --locked --offline; real runtime/provider/storage/ENOSPC/browser regressions",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376369"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47806386910"
     }
   ],
-  "continuation": "C39 independent gate infrastructure prepared on C38 candidate; no verified C39 or publication claim. Close C37 and C38 first, integrate merged C38 including its canonical evidence, then run and inspect the gate and current runtime/full package CI.",
+  "continuation": "C38 actual acceptance evidence integrated into C39 candidate. Check historical source/tree/fixture/command/review chain and current engine, independent clone, package, security and recovery CI. C38 must merge first; no C39 verification or publication before all gates.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
@@ -303,5 +280,104 @@
     "npm_cold": "11.9.0",
     "npm_warm": "11.9.0",
     "independent_duration_ms": 44007
+  },
+  "c38_observed_ci": {
+    "head": "87514b2360cbe3b68eec37ba669ef4f5f09a6839",
+    "tested_commit": "208a7c1c01038fc22b00e32976a64d3c86ee631a",
+    "tested_tree": "2cee5256e682a42d9c45c57fbf4238bf0507dc89",
+    "source_identity": "sha256:b002595134b8e8e1605e3beda0416c212d2cd7b85fa84d8c4553ebcdde25a184",
+    "workflow_runs": [
+      {
+        "name": "plan-consistency",
+        "id": 47806387216,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "name": "native-package",
+        "id": 47806386890,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "name": "contracts",
+        "id": 47806386947,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "name": "pinned-binary-ci",
+        "id": 47806386899,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "name": "independent-onboarding",
+        "id": 47806386916,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "full-package",
+        "id": 47806386974,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "runtime-engine",
+        "id": 47806386910,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "pending": [
+      "contracts",
+      "plan-consistency",
+      "c02-resources",
+      "pinned-binary-ci",
+      "web-foundation",
+      "native-package"
+    ],
+    "actual_sigkill_boundaries": [
+      {
+        "phase": "staged",
+        "observed_generation": 1,
+        "final_generation": 2,
+        "no_duplicate": true,
+        "marker": "C38_SIGKILL_BOUNDARY_PASS phase=staged observed_generation=1 final_generation=2 no_duplicate=true"
+      },
+      {
+        "phase": "blob_published",
+        "observed_generation": 1,
+        "final_generation": 2,
+        "no_duplicate": true,
+        "marker": "C38_SIGKILL_BOUNDARY_PASS phase=blob_published observed_generation=1 final_generation=2 no_duplicate=true"
+      },
+      {
+        "phase": "manifest_staged",
+        "observed_generation": 1,
+        "final_generation": 2,
+        "no_duplicate": true,
+        "marker": "C38_SIGKILL_BOUNDARY_PASS phase=manifest_staged observed_generation=1 final_generation=2 no_duplicate=true"
+      },
+      {
+        "phase": "manifest_published",
+        "observed_generation": 2,
+        "final_generation": 2,
+        "no_duplicate": true,
+        "marker": "C38_SIGKILL_BOUNDARY_PASS phase=manifest_published observed_generation=2 final_generation=2 no_duplicate=true"
+      },
+      {
+        "phase": "lost_ack",
+        "observed_generation": 2,
+        "final_generation": 2,
+        "no_duplicate": true,
+        "marker": "C38_SIGKILL_BOUNDARY_PASS phase=lost_ack observed_generation=2 final_generation=2 no_duplicate=true"
+      }
+    ],
+    "quota_markers": [
+      "C38_LOGICAL_QUOTA_PASS kind=records count=128 bytes_per_record=1",
+      "C38_LOGICAL_QUOTA_PASS kind=bytes count=16 bytes_per_record=1048576"
+    ]
   }
 }

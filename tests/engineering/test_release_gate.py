@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"scripts"))
-from release_gate import check_phase, read, GateError, historical
+from release_gate import check_phase, read, GateError, historical, workflow_ok, IDS
 from verify_ci_source import tree_files, source_identity
 
 class C39GateTest(unittest.TestCase):
@@ -45,4 +45,19 @@ class C39GateTest(unittest.TestCase):
     def test_unrelated_commit(self):
         self.git("checkout","--orphan","other");self.git("rm","-rf",".");(self.root/"other.txt").write_text("other");self.git("add","other.txt");self.git("commit","-qm","other")
         with self.assertRaisesRegex(GateError,"unrelated_tested_commit"):historical(self.root,self.git("rev-parse","HEAD"),self.head)
+    def test_reference_workflow_not_only_boolean_claims(self):
+        expected=[("PY-UNSAFE-RNG",1,"complete",1),("PY-SAFE-RNG",0,"complete",0),("PHP-UNSAFE-RNG",1,"complete",1),("PHP-SAFE-RNG",0,"complete",0),("PY-INVALID-SYNTAX",3,"failed",0)]
+        w={k:True for k in ["baseline_revalidated","negative_uat","no_source_execution","no_browser_upload","storage_restart_restore"]}
+        w.update({k:"a"*64 for k in ["restored_sha256","sarif_sha256","stable_sha256"]})
+        w["fixtures"]=[dict(zip(["id","exit","status","findings"],x)) for x in expected]
+        workflow_ok(w)
+        for k in ["no_source_execution","no_browser_upload","storage_restart_restore"]:
+            with self.assertRaisesRegex(GateError,"incomplete_clone_workflow"):workflow_ok({**w,k:False})
+        with self.assertRaisesRegex(GateError,"wrong_scan_outcomes"):workflow_ok({**w,"fixtures":w["fixtures"][:-1]})
+        with self.assertRaisesRegex(GateError,"missing_clone_digests"):workflow_ok({**w,"restored_sha256":"unverified"})
+    def test_fixture_declares_complete_gate_scope(self):
+        fixture=read(Path(__file__).resolve().parents[2],"tests/fixtures/cipherlint/C39/expected.json")
+        self.assertEqual(fixture["required_phases"],len(IDS))
+        self.assertTrue(fixture["current_runtime_required"])
+        self.assertFalse(fixture["publication_authorized"])
 if __name__=="__main__":unittest.main()
