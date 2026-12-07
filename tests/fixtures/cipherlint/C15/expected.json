@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "findings": {
+    "unsafe.php": 5,
+    "unsafe.py": 2,
+    "safe.php": 0,
+    "safe.py": 0,
+    "non-aead.php": 0,
+    "ambiguous.py": 0,
+    "invalid.py": 0,
+    "dynamic.php": 0
+  },
+  "incomplete": [
+    "ambiguous.py",
+    "invalid.py",
+    "dynamic.php"
+  ]
+}

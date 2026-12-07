@@ -4,7 +4,7 @@ use crate::files::{Language,SourceFile};
 use cipherlint_parsers::{php,python};
 use php::{AstNode,Failure,Span,Status};
 use serde::{Serialize,Deserialize};
-use std::{sync::atomic::{AtomicBool,Ordering},time::Instant};
+use std::{collections::BTreeSet,sync::atomic::{AtomicBool,Ordering},time::Instant};
 const MAX_FACTS:usize=4096;
 #[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="snake_case")]
@@ -52,13 +52,13 @@ pub(crate) fn lower_parsed(source:&SourceFile,parsed:&php::Parsed,deadline:Insta
    (Language::Python,"requests.get")=>"requests.get",(Language::Python,"requests.post")=>"requests.post",
    _=>{unknown_calls+=1;continue}
   };
-  let mut positional=Vec::new();let mut keywords=Vec::new();let mut ambiguous=false;
-  for j in named(nodes,&children,args){
+  let mut positional=Vec::new();let mut keywords=Vec::new();let mut keyword_names=BTreeSet::new();let mut ambiguous=false;
+  for j in named(nodes,&children,args){check(deadline,cancel)?;
    let n=&nodes[j];
    if n.kind=="keyword_argument"{
     let key=children[j].iter().copied().find(|&k|nodes[k].field==Some("name"));
     let value=children[j].iter().copied().find(|&k|nodes[k].field==Some("value"));
-    if let(Some(k),Some(v))=(key,value){keywords.push((lex(&source.bytes,&nodes[k]),v));}else{ambiguous=true}
+    if let(Some(k),Some(v))=(key,value){let name=lex(&source.bytes,&nodes[k]);if !keyword_names.insert(name){ambiguous=true}keywords.push((name,v));}else{ambiguous=true}
    }else if n.kind=="argument"{
     let inner:Vec<_>=named(nodes,&children,j).collect();
     // PHP named/unpacked arguments cannot be assigned by positional index.
@@ -66,7 +66,7 @@ pub(crate) fn lower_parsed(source:&SourceFile,parsed:&php::Parsed,deadline:Insta
    }else if matches!(n.kind,"list_splat"|"dictionary_splat"|"generator_expression"){ambiguous=true}
    else{positional.push(j);}
   }
-  if ambiguous{unknown_calls+=1;continue}
+  if ambiguous||match api{"AESGCM"=>!positional.is_empty()&&keywords.iter().any(|(k,_)|*k=="key"),"AES.new"=>keywords.iter().any(|(k,_)|(*k=="key"&&!positional.is_empty())||(*k=="mode"&&positional.len()>1)),"hashlib.new"=>!positional.is_empty()&&keywords.iter().any(|(k,_)|*k=="name"),_=>false}{unknown_calls+=1;continue}
   let mut add=|role:Role,index:Option<usize>,kw:Option<&str>|->bool{
    let selected=kw.and_then(|name|keywords.iter().find(|(k,_)|*k==name).map(|(_,j)|*j)).or_else(||index.and_then(|i|positional.get(i).copied()));
    selected.is_none_or(|j|push(&mut facts,api,role,&nodes[j],call,false))

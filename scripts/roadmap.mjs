@@ -35,9 +35,9 @@ export function validate(plan, progress, requirements, gates) {
   if (gates.core_ready && progress.commits.slice(0, 30).some(t => t.status !== 'verified')) errors.push('Core readiness requires C01-C30 proof');
   return errors;
 }
-export function validReview(review,state) {
+export function validReview(review,state,proof=undefined) {
   const nonempty=x=>typeof x==='string'&&x.trim().length>0;
-  return !!(review&&review.commit_id===state.id&&review.source_identity===state.source_identity&&review.passed===true&&/^[0-9a-f]{40}$/.test(review.tested_commit??'')&&/^[0-9a-f]{40}$/.test(review.tested_tree??'')&&nonempty(review.reviewer_type)&&Array.isArray(review.scope)&&review.scope.length&&review.scope.every(nonempty)&&Array.isArray(review.findings)&&review.findings.every(f=>f&&nonempty(f.id)&&nonempty(f.path)&&nonempty(f.issue)&&nonempty(f.remediation)&&['critical','high','medium','low'].includes(f.severity)&&(f.status==='resolved'||(['medium','low'].includes(f.severity)&&['documented limitation','deferred to actual scanner','deferred'].includes(f.status))))&&new Set(review.findings.map(f=>f.id)).size===review.findings.length&&Array.isArray(review.commands)&&review.commands.length&&review.commands.every(c=>c.exit_code===0&&nonempty(c.command)&&nonempty(c.output)));
+  return !!(review&&(proof===undefined||(proof?.passed===true&&proof.commit_id===state.id&&proof.source_identity===state.source_identity&&proof.tested_commit===review.tested_commit&&proof.tested_tree===review.tested_tree))&&review.commit_id===state.id&&review.source_identity===state.source_identity&&review.passed===true&&/^[0-9a-f]{40}$/.test(review.tested_commit??'')&&/^[0-9a-f]{40}$/.test(review.tested_tree??'')&&nonempty(review.reviewer_type)&&Array.isArray(review.scope)&&review.scope.length&&review.scope.every(nonempty)&&Array.isArray(review.findings)&&review.findings.every(f=>f&&nonempty(f.id)&&nonempty(f.path)&&nonempty(f.issue)&&nonempty(f.remediation)&&['critical','high','medium','low'].includes(f.severity)&&(f.status==='resolved'||(['medium','low'].includes(f.severity)&&['documented limitation','deferred to actual scanner','deferred'].includes(f.status))))&&new Set(review.findings.map(f=>f.id)).size===review.findings.length&&Array.isArray(review.commands)&&review.commands.length&&review.commands.every(c=>c.exit_code===0&&nonempty(c.command)&&nonempty(c.output)));
 }
 export async function load() {
   const [plan, progress, requirements, gates, web] = await Promise.all(['plans/roadmap.json', 'plans/progress.json', 'plans/requirements.json', 'plans/release-gates.json', 'plans/web-roadmap.json'].map(read));
@@ -52,7 +52,8 @@ export async function load() {
   }
   for (const state of progress.commits) if (state.status === 'verified' && ['C05','C10','C15','C20','C25','C30','C35'].includes(state.id)) {
     try { const review = await read('docs/reviews/' + state.id + '.json');
-      if (!validReview(review,state)) errors.push(state.id + ': invalid mandatory review');
+      const path='docs/evidence/'+state.id+'.json';const proof=await read(path);
+      if (!state.evidence.includes(path)||!validReview(review,state,proof)) errors.push(state.id + ': invalid mandatory review');
     } catch { errors.push(state.id + ': missing mandatory review'); }
   }
   if (web.tasks.length !== 8 || web.project !== plan.project) errors.push('Web task identity mismatch');

@@ -4,10 +4,11 @@ from pathlib import Path
 import json,sys,re
 ROOT=Path(__file__).resolve().parents[1]
 def read(p): return json.loads((ROOT/p).read_text(encoding='utf-8'))
-def valid_review(review,state):
+def valid_review(review,state,proof=None):
     nonempty=lambda x:isinstance(x,str) and bool(x.strip())
     if not isinstance(review,dict) or review.get('commit_id')!=state['id'] or review.get('source_identity')!=state.get('source_identity') or review.get('passed') is not True:return False
     if not all(isinstance(review.get(k),str) and re.fullmatch('[0-9a-f]{40}',review[k]) for k in ('tested_commit','tested_tree')) or not nonempty(review.get('reviewer_type')):return False
+    if proof is not None and (not isinstance(proof,dict) or proof.get('passed') is not True or proof.get('commit_id')!=state['id'] or proof.get('source_identity')!=state.get('source_identity') or proof.get('tested_commit')!=review['tested_commit'] or proof.get('tested_tree')!=review['tested_tree']):return False
     scope=review.get('scope');findings=review.get('findings');commands=review.get('commands')
     if not isinstance(scope,list) or not scope or not all(nonempty(x) for x in scope) or not isinstance(findings,list) or not isinstance(commands,list) or not commands:return False
     for f in findings:
@@ -46,7 +47,8 @@ def validate():
                 if s['id'] in {'C05','C10','C15','C20','C25','C30','C35'}:
                     try:
                         review=read('docs/reviews/'+s['id']+'.json')
-                        if not valid_review(review,s): errors.append(s['id']+': invalid mandatory review')
+                        path='docs/evidence/'+s['id']+'.json'; proof=read(path)
+                        if path not in s.get('evidence',[]) or proof is None or not valid_review(review,s,proof): errors.append(s['id']+': invalid mandatory review')
                     except Exception as ex: errors.append(s['id']+': missing mandatory review '+str(ex))
                 for path in s.get('evidence',[]):
                     if Path(path).is_absolute() or '..' in Path(path).parts: errors.append(s['id']+': unsafe evidence path');continue
