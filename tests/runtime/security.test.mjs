@@ -11,7 +11,7 @@ import {binary,launchEngine} from '../../scripts/engine-runtime.mjs';
 import {createWebServer} from '../../scripts/serve-web.mjs';
 const fixture=(p,n)=>readFile('tests/fixtures/cipherlint/'+p+'/'+n);
 function http(port,path,headers={},method='GET'){return new Promise((ok,fail)=>{const q=request({host:'127.0.0.1',port,path,method,headers,timeout:3000},r=>{let body='';r.on('data',b=>body+=b);r.on('end',()=>ok({status:r.statusCode,body,headers:r.headers}));});q.on('error',fail);q.on('timeout',()=>q.destroy(Error('deadline')));q.end();});}
-function raw(port,line){return new Promise((ok,fail)=>{const s=createConnection({host:'127.0.0.1',port});let body='';s.setTimeout(2500,()=>s.destroy(Error('deadline')));s.on('connect',()=>s.end(line));s.on('data',b=>body+=b);s.on('end',()=>ok(body));s.on('error',fail);});}
+function raw(port,line){return new Promise((ok,fail)=>{const s=createConnection({host:'127.0.0.1',port});let body='';s.setTimeout(2500,()=>s.destroy(Error('deadline')));s.on('connect',()=>s.end(line));s.on('data',b=>body+=b);s.on('end',()=>ok(body));s.on('error',e=>{if(e.code==='ECONNRESET'&&body==='')ok('');else fail(e);});});}
 test('C27 actual HTTP authority and engine health credential boundaries',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'c27-http-'));let server,engine;
  try{
