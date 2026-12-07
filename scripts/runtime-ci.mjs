@@ -59,7 +59,7 @@ await suite('rust',()=>{
  assert(counts.reduce((a,b)=>a+b,0)>=104&&counts.filter(n=>n>0).length>=6,'Missing Rust suites');
  const fuzz=run('cargo',['test','-p','cipherlint-core','--locked','--offline','--test','regressions','--','--nocapture']);assert(fuzz.includes('C25_PARSER_FUZZ_PASS seed=25c1202612070001 cases=768'),'Missing C25 actual fuzz campaign');return log+fuzz;
 });
-await suite('runtime-lifecycle',()=>{const log=tap(['tests/web/local-launch.test.mjs','tests/web/engine-readiness.test.mjs'],11);assert(log.includes('C29_ACTUAL_READINESS_STORAGE_RESTART_PASS')&&log.includes('C29_WEB_BOUNDARY_PASS'),'Missing C29 actual readiness');return log;});
+await suite('runtime-lifecycle',()=>{const log=tap(['tests/web/local-launch.test.mjs','tests/web/engine-readiness.test.mjs','tests/web/network-boundaries.test.mjs'],13);assert(log.includes('C32_REAL_HTTP_RESTART_PASS')&&log.includes('C32_REAL_NON_LOOPBACK_DENIAL_PASS'),'Missing C32 real socket acceptance');assert(log.includes('C29_ACTUAL_READINESS_STORAGE_RESTART_PASS')&&log.includes('C29_WEB_BOUNDARY_PASS'),'Missing C29 actual readiness');return log;});
 await suite('contracts',async()=>{
  const files=(await collect('tests/contracts')).filter(x=>!x.endsWith('/storage.test.mjs'));
  assert(files.includes('tests/contracts/domain-contracts.test.mjs'),'Required contract suite absent');return tap(files,32);
@@ -83,7 +83,7 @@ await suite('browser',()=>{
  assert(Number(log.match(/(?:^|\n)\s*(\d+) passed \(/)?.[1]) >=30,'Missing browser domain tests');assert(log.includes('C30_CLONE_TO_VALUE_PASS'),'Missing C30 actual local workflow');assert(log.includes('C22 actual findings stay local')&&log.includes('C22 rejects invalid imports')&&log.includes('C22 cancelled and superseded'),'Missing C22 privacy tests');return log;
 });
 const fixtures=new Map();
-for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15','C16','C17','C18','C19','C20','C21','C22','C23','C24','C25','C26','C27','C28','C29','C30','C31']){
+for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15','C16','C17','C18','C19','C20','C21','C22','C23','C24','C25','C26','C27','C28','C29','C30','C31','C32']){
  const dir='tests/fixtures/cipherlint/'+phase;
  for(const name of (await readdir(resolve(root,dir))).sort())fixtures.set(dir+'/'+name,await readFile(resolve(root,dir,name)));
 }

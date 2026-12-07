@@ -285,10 +285,12 @@
     },
     {
       "id": "C32",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C32.json"
+      ],
+      "source_identity": "sha256:eb230449227150bcc66ec802de2259306a914fbd9edde281e69a69b0c50e29b9",
+      "notes": "Actual TCP authority/framing/cache/path, no-source-execution, restart and non-loopback denial; all eight candidate workflows passed with real clone and complete package regressions."
     },
     {
       "id": "C33",

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C32",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Direct loopback HTTP and local deployment hardening: actual socket authority, singleton/proxy/origin/framing/path checks, no-store and same-origin isolation, bounded asset and socket limits, local engine restart, no source execution, optional TLS architecture documented but not deployed",
+  "tested_commit": "421dc275fa10ed97bc32cd88a6cb5073581b1fc2",
+  "tested_tree": "8874a650c34749172bf39c3e60fec9a52fa0057a",
+  "pr_head": "bac7d8f1a1a25579450df062ac8efc6f17bb1143",
+  "source_identity": "sha256:eb230449227150bcc66ec802de2259306a914fbd9edde281e69a69b0c50e29b9",
+  "tools": {
+    "node": "v24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04",
+    "python": "3.12.3"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C32/README.md": "f3634e9196955de8a0e23feedec660dbceed5983be54030f965b40eb0d07ce10",
+    "tests/fixtures/cipherlint/C32/expected.json": "f7374d9eb227ad17c5d24b16bca3a189d0352221205552e4a06f2104dd0ab71b"
+  },
+  "commands": [
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440171"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline; actual runtime lifecycle, typed contracts and storage; real isolated provider failure",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440213"
+    },
+    {
+      "command": "node --test tests/web/network-boundaries.test.mjs (included in runtime lifecycle and npm test)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440213"
+    },
+    {
+      "command": "npm test; npm run test:browser; npm run test:clone; npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440324"
+    },
+    {
+      "command": "full package reproducibility, real SIGKILL/ENOSPC and relocated browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440496"
+    },
+    {
+      "command": "native package clean install and constrained performance",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440280"
+    }
+  ],
+  "results": {
+    "actual_network_restart": true,
+    "actual_non_loopback_denial": true,
+    "web_tests": 41,
+    "runtime_lifecycle_tests": 13,
+    "runtime_integration_tests": 38,
+    "browser_tests": 30,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47781440213,
+    "ci_runs": [
+      47781440280,
+      47781440171,
+      47781440276,
+      47781440179,
+      47781440349,
+      47781440324,
+      47781440213,
+      47781440496
+    ],
+    "runtime_job": 146501103888,
+    "web_job": 146501104283,
+    "package_job": 146501104864,
+    "package_sha256": "fffb6df501f9e2288fec0c3ed41a56baa380ebf0e7ccf37b3c622f6e77d60829",
+    "negative_uat": [
+      "foreign host/port and origin, cross-site and same-site fetch, proxy headers, duplicated Host rejected",
+      "GET body framing, conflicting length/transfer coding, Expect negotiation, CONNECT and upgrade denied",
+      "ambiguous request targets, traversal, escaping or internal symlinks, oversized and missing assets rejected",
+      "actual non-loopback connection to wildcard test listener denied, malformed runtime config fails closed",
+      "missing web asset produces explicit not-ready, repeat network invariant after engine restart",
+      "actual CLI source marker not executed; existing real hash-provider failure and source-bound clone-to-value privacy preserved"
+    ],
+    "public_domain_required": false,
+    "public_domain_provisioned": false,
+    "private_tls_ingress_verified": false,
+    "http_scan_admission": false,
+    "cache_control": "no-store"
+  },
+  "hardware": "Ubuntu Linux x86_64 CI; actual loopback/non-loopback TCP interfaces; C28 hardware profile measured separately",
+  "limitations": [
+    "Only direct loopback HTTP in trusted local account; no hosted TLS or private ingress deployment, no claim of network encryption or multi-user authentication. Proxy/TLS optional future requirements documented, not enabled.",
+    "64 sockets, 100 requests/socket, 16KiB headers, 8MiB assets and Node timeouts are local bounds, not global rate limiting, distributed quota or a guarantee against hostile local processes. Asset root and ancestor directories must remain trusted; no hostile same-UID filesystem guarantee. No independent penetration test or release signature."
+  ]
+}
