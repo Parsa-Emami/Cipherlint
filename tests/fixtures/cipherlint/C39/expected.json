@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "required_phases": 38,
+  "negative_cases": [
+    "unverified_phase",
+    "invalid_evidence",
+    "wrong_tested_tree",
+    "wrong_historical_source",
+    "wrong_fixture",
+    "unapproved_fixture_license",
+    "invalid_commands",
+    "source_identity_mismatch",
+    "duplicate_json_key",
+    "missing_evidence",
+    "unrelated_tested_commit",
+    "incomplete_clone_workflow",
+    "wrong_scan_outcomes",
+    "missing_clone_digests",
+    "wrong_recovery_generation",
+    "missing_actual_quota_markers",
+    "different_engine_recovery_missing"
+  ],
+  "current_runtime_required": true,
+  "publication_authorized": false
+}

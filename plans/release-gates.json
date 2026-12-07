@@ -107,5 +107,26 @@
     "dependencies-licenses",
     "tests-ci-regressions",
     "documentation-release-claims"
-  ]
+  ],
+  "c39_gate": {
+    "version": 1,
+    "phase": "C39",
+    "historical_source_verifier": "scripts/release_gate.py",
+    "historical_prerequisites": 38,
+    "required_workflows": [
+      "contracts",
+      "plan-consistency",
+      "c02-resources",
+      "pinned-binary-ci",
+      "runtime-engine",
+      "web-foundation",
+      "native-package",
+      "full-package",
+      "independent-onboarding",
+      "release-gate"
+    ],
+    "publication_authorized": false,
+    "scope": "Historical Git source/fixture/review audit plus actual current candidate runtime, independent onboarding and full-package CI. C40 separately authorizes publication.",
+    "active_cargo_lock_sha256": "5b9164bf15efb349dda5242dbc53ba0ea4dd6c3b2de1c64bfb6685c87acc429b"
+  }
 }
