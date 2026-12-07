@@ -38,15 +38,15 @@ async function main(){
  const a=options(process.argv.slice(2)),profile=a['--profile'],binary=resolve(a['--binary']),work=resolve(a['--work-dir']);
  need(process.platform==='linux'&&process.arch==='x64','unsupported_platform');
  const scenario=await bounded(resolve(a['--scenario']??join(root,'tests/scenarios/target-workload.json')),65536);
- need(JSON.stringify(canonical(JSON.parse(scenario)))===JSON.stringify(canonical(SCENARIO)),'invalid_scenario');
+ let parsed;try{parsed=JSON.parse(scenario)}catch{throw Error('invalid_scenario')}need(JSON.stringify(canonical(parsed))===JSON.stringify(canonical(SCENARIO)),'invalid_scenario');
  const fixtures={};for(const n of ['safe.py','safe.php','unsafe.py'])fixtures[n]=await bounded(join(root,'tests/fixtures/cipherlint/C28',n),4096);
- const binary_sha256=hash(await bounded(binary,96*1024*1024));
+ let binary_sha256;try{binary_sha256=hash(await bounded(binary,96*1024*1024));await access(binary)}catch{throw Error('binary_unavailable')}
  const git=async args=>(await exec('git',args,{cwd:root,timeout:10000,maxBuffer:4096})).stdout.trim();
  const commit=a['--source-commit']??await git(['rev-parse','HEAD']),tree=a['--source-tree']??await git(['rev-parse','HEAD^{tree}']);
  const source=a['--source-identity']??(await exec('/usr/bin/python3',['-I','-B',join(root,'scripts/source_identity.py')],{timeout:30000,maxBuffer:4096})).stdout.trim();
  need(oid(commit)&&oid(tree)&&/^sha256:[a-f0-9]{64}$/.test(source),'invalid_source_identity');
- if(profile==='target')need(sha(a['--binary-sha256'])&&binary_sha256===a['--binary-sha256'],'binary_digest_mismatch');
- await access('/usr/bin/time');await access('/usr/bin/sha256sum');await access(binary);
+ if(profile==='target')need(a['--source-commit']&&a['--source-tree']&&a['--source-identity']&&sha(a['--binary-sha256'])&&binary_sha256===a['--binary-sha256'],'binary_digest_mismatch');
+ try{await access('/usr/bin/time');await access('/usr/bin/sha256sum');await access(binary)}catch{throw Error('provider_unavailable')}
  const diskBefore=await free(work);let cg=null,first=null;
  if(profile==='target'){
   cg=await group();need(cg.quota===2*cg.period&&cg.period>0&&cg.cpus===2&&cg.memory===SCENARIO.target.memory_bytes&&cg.swap===0&&diskBefore>=SCENARIO.target.min_free_disk_bytes,'target_profile_mismatch');
@@ -56,10 +56,8 @@ async function main(){
  try{
   const invoke=async(label,args,input,expected,files=0,bytes=0)=>{
    const path=join(dir,'time-'+(++seq));const begin=performance.now();let stdout,exit=0;
-   // File-backed stdin prevents shell interpolation; all program args fixed.
-   const inputPath=path+'.in';await writeFile(inputPath,input);const {open}=await import('node:fs/promises');const fd=await open(inputPath,'r');
-   // execFile has no stdin option: use a bounded spawn with explicit input.
-   await fd.close();const {spawn}=await import('node:child_process');
+   // Explicit stdin and argv, never shell interpolation.
+   const {spawn}=await import('node:child_process');
    const child=spawn('/usr/bin/time',['-f','%U %S %M','-o',path,binary,...args],{cwd:dir,env,stdio:['pipe','pipe','pipe'],detached:true});
    const out=[],err=[];let count=0,errCount=0,overflow=false;
    const kill=()=>{try{process.kill(-child.pid,'SIGKILL')}catch{}};
@@ -82,7 +80,7 @@ async function main(){
     if(expected.parsed!==undefined)need(result.coverage.parsed===expected.parsed,'unexpected_coverage');
    }
    const sample={label,exit_code:exit,status:result?.status??'ok',code:result?.code??null,files,bytes,wall_ms,cpu_user_ms:Math.round(metrics[0]*1000),cpu_system_ms:Math.round(metrics[1]*1000),max_process_rss_kib:metrics[2],output_bytes:stdout.length,output_sha256:hash(stdout)};
-   samples.push(sample);await rm(path);await rm(inputPath);return {sample,stdout};
+   samples.push(sample);await rm(path);return {sample,stdout};
   };
   await invoke('startup-first',['--version'],Buffer.alloc(0),{exit:0,text:'cipherlint 0.1.0'});
   for(let i=0;i<3;i++)await invoke('startup-repeat',['--version'],Buffer.alloc(0),{exit:0,text:'cipherlint 0.1.0'});
@@ -108,14 +106,14 @@ async function main(){
   const saturation_wall_ms=Math.max(1,Math.round(performance.now()-start));
   need(pair.every(p=>p.stdout.equals(accepted)),'saturation_invariant_failed');
   await writeCorpus(129);
-  await invoke('over-file-count',args('check-findings'),config(),{exit:3,status:'incomplete',code:'file_limit'},129,129*4096);
-  await writeCorpus(2);await writeFile(join(src,'0000.py'),Buffer.alloc(2097153,32));
-  await invoke('over-file-size',args('check-findings'),config(),{exit:3,status:'incomplete',code:'file_size_limit'},2,2097153+4096);
+  await invoke('over-file-count',args('check-findings'),config(),{exit:3,status:'error',code:'file_limit'},129,129*4096);
+  await writeCorpus(2);await writeFile(join(src,'0000.py'),Buffer.alloc(2097153,32));fixtureDisk=Math.max(fixtureDisk,((await stat(join(src,'0000.py'))).blocks+(await stat(join(src,'0001.php'))).blocks)*512);
+  await invoke('over-file-size',args('check-findings'),config(),{exit:3,status:'error',code:'file_size_limit'},2,2097153+4096);
   await writeCorpus(largest);
-  await invoke('deadline',args('check-findings'),config(['php','python'],1),{exit:4,status:'incomplete',code:'deadline_exceeded'},largest,largest*4096);
-  await invoke('cancel',[...args('check-findings'),'--cancel'],config(),{exit:4,status:'incomplete',code:'cancelled'},largest,largest*4096);
-  const marker=join(dir,'executed');await writeFile(join(src,'marker.py'),'open('+JSON.stringify(marker)+', "w").write("unsafe")\n');
-  await invoke('no-execution',args('parse-python'),config(['python']),{exit:0,status:'parsed',kind:'python-syntax',parsed:largest/2+1});
+  await invoke('deadline',args('check-findings'),config(['php','python'],1),{exit:4,status:'error',code:'deadline_exceeded'},largest,largest*4096);
+  await invoke('cancel',[...args('check-findings'),'--cancel'],config(),{exit:4,status:'error',code:'cancelled'},largest,largest*4096);
+  const marker=join(dir,'executed'),markerSource='open('+JSON.stringify(marker)+', "w").write("unsafe")\n';await writeFile(join(src,'marker.py'),markerSource);
+  await invoke('no-execution',args('parse-python'),config(['python']),{exit:0,status:'parsed',kind:'python-syntax',parsed:largest/2+1},largest/2+1,largest/2*4096+Buffer.byteLength(markerSource));
   let exists=true;try{await access(marker)}catch{exists=false}need(!exists,'source_executed');await rm(join(src,'marker.py'));
   const recovery=await invoke('recovery',args('check-findings'),config(),expected,largest,largest*4096);need(recovery.stdout.equals(accepted),'recovery_invariant_failed');
   need(hash(await bounded(binary,96*1024*1024))===binary_sha256,'binary_changed');

@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "fa22f1eb209dee3509908f57a50e35891e3d6896",
+  "base_commit": "da95ddb854c9be04ba48d1a4dc36675fec75af8c",
   "tested_commit": "9e08ca082abaae45a183f631d3f2fb1b6ac0ce77",
   "tested_tree": "4f7ed7dba97b39d89a088fe946f3ef5044aaa463",
   "tested_source_identity": "sha256:a8d255517cf26a82e133f0613e8ab3eacd721c9018bfb5b2509d2c925119149c",
@@ -35,7 +35,9 @@
   ],
   "current_core_ready": false,
   "next_task": "C28",
-  "blockers": [],
+  "blockers": [
+    "Constrained target actual performance measurement and exact CI pending"
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -69,5 +71,5 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47769286095"
     }
   ],
-  "continuation": "C28 measure actual target and overload workloads; retain direct local security boundaries; C30 mandatory cumulative review."
+  "continuation": "Verify native release candidate under 2 CPU quota/affinity, 2 GiB cgroup and at least 4 GiB disk free. Record real observed metrics, not assumed SLA; preserve 128-file candidate analysis cap and C30 review."
 }

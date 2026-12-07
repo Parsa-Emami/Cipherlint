@@ -71,7 +71,7 @@ await suite('runtime-integration',async()=>{
  try{
   const schema=previous??join(dir,'sarif-schema-2.1.0.json');
   const provenance=run('/usr/bin/python3',['scripts/validate-sarif.py',previous?'--check-schema':'--fetch',schema]);
-  process.env.C19_SARIF_SCHEMA=schema;assert(files.includes('tests/runtime/baseline.test.mjs'),'Missing C20 baseline integration');assert(files.includes('tests/runtime/budget.test.mjs'),'Missing C21 resource integration');assert(files.includes('tests/runtime/pinned-ci.test.mjs'),'Missing C23 pinned binary integration');assert(files.includes('tests/runtime/quality.test.mjs'),'Missing C24 quality integration');assert(files.includes('tests/runtime/fuzz.test.mjs'),'Missing C25 runtime fuzz');assert(files.includes('tests/runtime/security.test.mjs'),'Missing C27 security UAT');const log=tap(files,37);assert(log.includes('C27_HTTP_ENGINE_BOUNDARY_PASS')&&log.includes('C27_CLI_BOUNDARY_PASS'),'Missing C27 real boundaries');assert(log.includes('C25_RUNTIME_FUZZ_PASS'),'Missing C25 real runtime fuzz');assert(log.includes('C24_QUALITY_MEASURED'),'Missing actual quality measurement');assert(log.includes('C23_PINNED_BINARY_CI_PASS'),'Missing actual pinned CI acceptance');assert(log.includes('C19_OFFICIAL_SARIF_SCHEMA_PASS'),'Missing actual upstream schema validation');return provenance+log;
+  process.env.C19_SARIF_SCHEMA=schema;assert(files.includes('tests/runtime/baseline.test.mjs'),'Missing C20 baseline integration');assert(files.includes('tests/runtime/budget.test.mjs'),'Missing C21 resource integration');assert(files.includes('tests/runtime/pinned-ci.test.mjs'),'Missing C23 pinned binary integration');assert(files.includes('tests/runtime/quality.test.mjs'),'Missing C24 quality integration');assert(files.includes('tests/runtime/fuzz.test.mjs'),'Missing C25 runtime fuzz');assert(files.includes('tests/runtime/security.test.mjs'),'Missing C27 security UAT');assert(files.includes('tests/runtime/performance.test.mjs'),'Missing C28 actual smoke benchmark');const log=tap(files,38);assert(log.includes('C28_SMOKE_BENCHMARK_PASS'),'Missing actual smoke benchmark');assert(log.includes('C27_HTTP_ENGINE_BOUNDARY_PASS')&&log.includes('C27_CLI_BOUNDARY_PASS'),'Missing C27 real boundaries');assert(log.includes('C25_RUNTIME_FUZZ_PASS'),'Missing C25 real runtime fuzz');assert(log.includes('C24_QUALITY_MEASURED'),'Missing actual quality measurement');assert(log.includes('C23_PINNED_BINARY_CI_PASS'),'Missing actual pinned CI acceptance');assert(log.includes('C19_OFFICIAL_SARIF_SCHEMA_PASS'),'Missing actual upstream schema validation');return provenance+log;
  }finally{if(previous===undefined)delete process.env.C19_SARIF_SCHEMA;else process.env.C19_SARIF_SCHEMA=previous;await rm(dir,{recursive:true,force:true});}
 });
 await suite('enospc',()=>{
@@ -80,13 +80,14 @@ await suite('enospc',()=>{
 });
 await suite('browser',()=>{
  const log=npmRun('run','test:browser');
- assert(Number(log.match(/(?:^|\n)\s*(\d+) passed \(/)?.[1]) >=27,'Missing browser domain tests');assert(log.includes('C22 actual findings stay local')&&log.includes('C22 rejects invalid imports')&&log.includes('C22 cancelled and superseded'),'Missing C22 privacy tests');return log;
+ assert(Number(log.match(/(?:^|\n)\s*(\d+) passed \(/)?.[1]) >=28,'Missing browser domain tests');assert(log.includes('C22 actual findings stay local')&&log.includes('C22 rejects invalid imports')&&log.includes('C22 cancelled and superseded'),'Missing C22 privacy tests');return log;
 });
 const fixtures=new Map();
-for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15','C16','C17','C18','C19','C20','C21','C22','C23','C24','C25','C26','C27']){
+for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15','C16','C17','C18','C19','C20','C21','C22','C23','C24','C25','C26','C27','C28']){
  const dir='tests/fixtures/cipherlint/'+phase;
  for(const name of (await readdir(resolve(root,dir))).sort())fixtures.set(dir+'/'+name,await readFile(resolve(root,dir,name)));
 }
+fixtures.set('tests/scenarios/target-workload.json',await readFile(resolve(root,'tests/scenarios/target-workload.json')));
 fixtures.set('fuzz/fuzz_targets/parser.rs',await readFile(resolve(root,'fuzz/fuzz_targets/parser.rs')));
 fixtures.set('benchmarks/corpus-manifest.json',await readFile(resolve(root,'benchmarks/corpus-manifest.json')));
 const now=Date.now();

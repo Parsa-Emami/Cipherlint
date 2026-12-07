@@ -249,10 +249,10 @@
     },
     {
       "id": "C28",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Actual benchmark and typed local report implemented; constrained target execution, measured performance evidence and CI pending."
     },
     {
       "id": "C29",
