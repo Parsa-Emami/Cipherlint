@@ -6,6 +6,8 @@ The full ZIP contains executable Rust engine (release binary under the compatibi
 
 Verify with sh scripts/package.sh verify --archive /path/to/ZIP --sha256 TRUSTED_SHA256, then extract to a new private directory using a trusted extractor that preserves executable mode. From the extracted directory run node scripts/start-local.mjs --port 0. No npm install or Cargo build is required for runtime. Open the emitted loopback URL; use target/debug/cipherlint scan --config - --root DIR and check-findings for local JSON/SARIF. No browser/HTTP scan admission. Do not deploy reverse proxy or historical systemd templates.
 
+CI installs the exact npm archive after checking its committed integrity; for local builds use npm 11.9.0 or set C31_NPM_CLI to the verified npm-cli.js. A reserved target/c31-fresh-build directory must be absent; every attempt builds from an empty target at a stable path to avoid path-dependent Rust metadata. After interruption, inspect any stale build directory before removing it.
+
 Two fresh release builds in CI must have byte-identical complete ZIPs under the same supported toolchain/host profile; this does not establish cross-platform or independent-build reproducibility. ZIP member timestamps/modes, gzip source archive, SBOM and manifest are deterministic. A checksum transported beside a ZIP is not an authenticity anchor. Retain prior immutable accepted output; retry a crashed transaction only with the exact intended archive. The publisher rejects unexpected stage content, lock conflicts, tampered accepted bytes and disk exhaustion.
 
 C31 verification and publication are distinct; the CI artifact is a candidate, not a published OSS release. C40 remains the release authority.

@@ -21,7 +21,14 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version-file: .nvmrc
-      - run: npm ci --ignore-scripts --no-fund
+      - name: Verify and install pinned npm archive
+        run: |
+          set -eu
+          npm pack npm@11.9.0 --pack-destination "$RUNNER_TEMP"
+          node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";const l=JSON.parse(fs.readFileSync("docs/engineering/toolchain-lock.json"));const a=fs.readFileSync(process.env.RUNNER_TEMP+"/npm-11.9.0.tgz");if("sha512-"+crypto.createHash("sha512").update(a).digest("base64")!==l.npm.integrity)process.exit(1);'
+          npm install --prefix "$RUNNER_TEMP/c31-npm" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/npm-11.9.0.tgz"
+          echo "C31_NPM_CLI=$RUNNER_TEMP/c31-npm/node_modules/npm/bin/npm-cli.js" >> "$GITHUB_ENV"
+      - run: node "$C31_NPM_CLI" ci --ignore-scripts --no-audit --no-fund
       - run: rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
       - run: cargo +1.99.1 fetch --locked --target x86_64-unknown-linux-gnu
       - name: Two independent clean target builds
@@ -45,7 +52,7 @@ jobs:
           sudo mount -t tmpfs -o size=2m,mode=0700,uid=$(id -u),gid=$(id -g) tmpfs "$volume"
           trap 'sudo umount "$volume"; rmdir "$volume"' EXIT
           /usr/bin/python3 -I -B tests/release/full-package.py --archive "$base/first/$archive" --second "$base/second/$archive" --sha256 "$sha" --commit "$(git rev-parse HEAD)" --tree "$(git rev-parse HEAD^{tree})" --disk "$volume" --extract "$base/installed" --report "$base/report.json"
-      - run: npx --no-install playwright install --with-deps chromium
+      - run: node "$C31_NPM_CLI" exec -- playwright install --with-deps chromium
       - name: Actual relocated packaged web viewer without setup or rebuild
         run: node tests/release/full-package-browser.mjs "$RUNNER_TEMP/c31/installed" "$RUNNER_TEMP/c31/report.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

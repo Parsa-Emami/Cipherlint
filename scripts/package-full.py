@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """C31 full local distribution candidate; checksums are not signatures."""
-import argparse, base64, errno, fcntl, gzip, hashlib, io, json, os, re, shutil, stat, subprocess, sys, tarfile, tempfile, urllib.request, zipfile
+import argparse, base64, contextlib, errno, fcntl, gzip, hashlib, io, json, os, re, shutil, stat, subprocess, sys, tarfile, tempfile, urllib.request, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 TARGET="x86_64-unknown-linux-gnu"
@@ -95,6 +95,15 @@ def inventory(data,inv,cache):
     data["sbom.cdx.json"]=wire({"bomFormat":"CycloneDX","specVersion":"1.6","version":1,"metadata":{"component":{"type":"application","bom-ref":"cipherlint","name":"CipherLint","version":"0.1.0","licenses":[{"expression":"Apache-2.0"}]}},"components":sorted(components,key=lambda c:c["bom-ref"])})
     data["THIRD_PARTY_NOTICES.json"]=wire({"schema_version":1,"scope":"conservative locked inventory; optional npm build/platform packages not distributed; runtime requires host Node/glibc/coreutils; crate texts include build-only crates","components":sorted(records,key=lambda c:c["component"])})
     return len(components)
+@contextlib.contextmanager
+def fresh_target():
+    parent=ROOT/"target"
+    parent.mkdir(exist_ok=True)
+    need(parent.resolve(strict=True)==parent,"unsafe_target")
+    target=parent/"c31-fresh-build"
+    target.mkdir(mode=0o700) # refuse any pre-existing path, including stale build
+    try:yield target
+    finally:shutil.rmtree(target)
 def package_bytes():
     clean();commit=git("rev-parse","HEAD");tree=git("rev-parse","HEAD^{tree}")
     source=run(["/usr/bin/python3","-I","-B","scripts/source_identity.py"]).decode().strip()
@@ -102,22 +111,22 @@ def package_bytes():
     run(["/usr/bin/python3","-I","-B","scripts/verify-active-lock.py"])
     run(["node","scripts/verify-resources.mjs"])
     need(run(["node","--version"]).decode().strip()=="v24.19.0","node_mismatch")
-    need(run(["npm","--version"]).decode().strip()=="11.9.0","npm_mismatch")
+    npm=["node",os.environ["C31_NPM_CLI"]] if os.environ.get("C31_NPM_CLI") else ["npm"]
+    need(run([*npm,"--version"]).decode().strip()=="11.9.0","npm_mismatch")
     rust=run(["rustup","run","1.99.1","rustc","--version"]).decode().strip()
     need(rust.startswith("rustc 1.99.1 "),"rust_mismatch")
     env=dict(os.environ);env.update({"CARGO_INCREMENTAL":"0","LANG":"C.UTF-8","LC_ALL":"C.UTF-8","TZ":"UTC","SOURCE_DATE_EPOCH":git("show","-s","--format=%ct","HEAD"),"ZERO_AR_DATE":"1"})
-    with tempfile.TemporaryDirectory(prefix="c31-build-") as tmp:
-        target=Path(tmp)/"target"
+    with fresh_target() as target,tempfile.TemporaryDirectory(prefix="c31-build-") as tmp:
         cargo_home=str(Path(os.environ.get("CARGO_HOME",str(Path.home()/".cargo"))).resolve())
-        env["RUSTFLAGS"]=" ".join("--remap-path-prefix="+a+"="+b for a,b in [(str(ROOT),"/cipherlint"),(tmp,"/build"),(cargo_home,"/cargo")])
-        env["CFLAGS"]=" ".join("-ffile-prefix-map="+a+"="+b for a,b in [(str(ROOT),"/cipherlint"),(tmp,"/build"),(cargo_home,"/cargo")])
+        env["RUSTFLAGS"]=" ".join("--remap-path-prefix="+a+"="+b for a,b in [(str(ROOT),"/cipherlint"),(cargo_home,"/cargo")])
+        env["CFLAGS"]=" ".join("-ffile-prefix-map="+a+"="+b for a,b in [(str(ROOT),"/cipherlint"),(cargo_home,"/cargo")])
         run(["rustup","run","1.99.1","cargo","build","--release","--locked","--offline","--target",TARGET,"--target-dir",str(target),"-p","cipherlint-cli"],env)
         exe=target/TARGET/"release/cipherlint";binary=read(exe)
         need(binary.startswith(b"\x7fELF"),"invalid_binary")
         minimal={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8"}
         need(run([str(exe),"--version"],minimal).strip()==b"cipherlint 0.1.0","invalid_engine_version")
         rule=run([str(exe),"findings-digest"],minimal).decode().strip();need(re.fullmatch("[a-f0-9]{64}",rule),"invalid_rule_digest")
-        run(["npm","run","build"],env)
+        run([*npm,"run","build"],env)
         src=Path(tmp)/SOURCE;run(["node","scripts/package-source.mjs",str(src)])
         data={SOURCE:read(src),"target/debug/cipherlint":binary,"dist/local-runtime.json":wire({"schemaVersion":1,"engine":"cipherlint","version":"0.1.0","binarySha256":sha(binary)})}
         for path in ["LICENSE","NOTICE","THIRD_PARTY_NOTICES.md","Cargo.lock","package-lock.json","docs/engineering/toolchain-lock.json","docs/release/ARTIFACTS.md","scripts/start-local.mjs","scripts/serve-web.mjs","scripts/engine-runtime.mjs","scripts/readiness.mjs","apps/web/src/lib/runtime-config.mjs","ops/web/runtime-config.json","ops/web/brand.json"]:
