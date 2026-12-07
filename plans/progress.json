@@ -141,10 +141,12 @@
     },
     {
       "id": "C16",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C16.json"
+      ],
+      "source_identity": "sha256:197fc3dc95bbe3fa0cd9f9015575488df99152e377945960a635db7fdbcaf372",
+      "notes": "Actual bounded direct PHP/Python hash/KDF context candidates, checksum distinction, local CLI/browser and source-bound CI verified; limitations documented."
     },
     {
       "id": "C17",
