@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
   "base_commit": "52632d68cdbc7b4bcba5a5a845d44f10540b692e",
-  "tested_commit": "ad0ada762f2fdf4d6d17fc8726b95914640e50cd",
-  "tested_tree": "c94a7cca2bde9f6e032b86e3ab19b3502da9f2a8",
-  "tested_source_identity": "sha256:88d2c0894e58d6ef474b1396fdffccff34e43fba002b9eaf5d0a002abdc79065",
+  "tested_commit": "5d092fef15a573017aae7e02a8c18ab8361f9029",
+  "tested_tree": "b65dc7937d44965d3df79674af29c6ccb5639e5a",
+  "tested_source_identity": "sha256:0fea80b854bf8c0235fd51fdc0af0a6ad226945b610cee5d323b778a8ed525e5",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -34,65 +34,44 @@
     "C27",
     "C28",
     "C29",
-    "C30"
+    "C30",
+    "C31"
   ],
   "current_core_ready": true,
-  "next_task": "C31",
-  "blockers": [
-    "C31 full package CI, independent target builds, actual recovery and installed browser acceptance, source-bound evidence pending"
-  ],
+  "next_task": "C32",
+  "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
-      "command": "npm run validate:plan; python3 scripts/plan.py validate",
+      "command": "npm run validate:plan",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891544"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977487"
     },
     {
-      "command": "cargo test --workspace --locked --offline",
+      "command": "locked runtime-engine cumulative regression and ephemeral source proof",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977598"
     },
     {
-      "command": "node --test (runtime integration and lifecycle)",
+      "command": "sh scripts/package.sh build --output (two fresh target builds); cmp complete ZIP and SHA256SUMS.txt; sha256sum --strict -c",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977468"
     },
     {
-      "command": "sh tests/release/security-provider.sh (actual isolated OS provider failure including scan)",
+      "command": "sh scripts/package.sh verify; python3 -I -B tests/release/full-package.py (actual SIGKILL, lost ACK replay, ENOSPC, installed scan/storage)",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977468"
     },
     {
-      "command": "node $C06_NPM_CLI run test:browser",
+      "command": "node tests/release/full-package-browser.mjs (relocated package, no rebuild, actual Chromium viewer)",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977468"
     },
     {
-      "command": "actual ENOSPC recovery and official OASIS SARIF schema regressions",
+      "command": "native package and constrained performance regressions",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
-    },
-    {
-      "command": "npm run test:clone (real transport clone -> npm run setup -> supervised runtime -> browser C30 workflow inside clone)",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455"
-    },
-    {
-      "command": "native-package build, separate clean-install and constrained-performance",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891475"
-    },
-    {
-      "command": "node scripts/verify-resources.mjs; python3 scripts/verify-active-lock.py",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891547"
-    },
-    {
-      "command": "pinned binary separate build and consumer",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891493"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977508"
     }
   ],
-  "continuation": "Validate exact candidate CI and all C31 negative cases; record C31 evidence only after actual success. C30 merged via PR42. C31 is not official OSS publication."
+  "continuation": "C32 harden loopback, origin, cache and deployment boundaries. Optional private ingress documented only, not hosted API. C35 and C40 review gates remain. C31 candidate checksums are not signature."
 }
