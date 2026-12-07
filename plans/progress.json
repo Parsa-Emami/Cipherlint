@@ -312,10 +312,10 @@
     },
     {
       "id": "C35",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "C34 merged. Prior eight C35 workflows passed; integrated candidate adds distinct-source signed upgrade/forward rollback, actual SIGKILL/ENOSPC and post-upgrade scan persistence, offline signer. Final CI and cumulative source-bound review pending."
     },
     {
       "id": "C36",

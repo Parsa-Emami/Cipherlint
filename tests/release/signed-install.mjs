@@ -2,7 +2,7 @@
 // Distinct source packages, real scanner/store, isolated test identity.
 import assert from 'node:assert/strict';
 import {createHash,generateKeyPairSync,sign} from 'node:crypto';
-import {mkdtempSync,readFileSync,writeFileSync,rmSync,statSync} from 'node:fs';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync,statSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -18,6 +18,11 @@ try{
  const key=join(d,'key'),evidence=join(d,'evidence'),signature=join(d,'sig'),root=join(d,'authority'),store=join(d,'reports');
  writeFileSync(key,publicKey.export({format:'pem',type:'spki'}));
  const hash=digest(readFileSync(archive)),priorHash=digest(readFileSync(priorArchive));
+ const offlineKey=join(d,'offline-test-key'),signedOut=join(d,'signed-output');
+ writeFileSync(offlineKey,privateKey.export({format:'pem',type:'pkcs8'}),{mode:0o600,flag:'wx'});
+ const signing=spawnSync(process.execPath,['scripts/sign-release.mjs',archive,commit,tree,'2',String(Date.now()+600000),offlineKey,signedOut],{encoding:'utf8',timeout:120000});
+ assert.equal(signing.status,0,signing.stderr);
+ assert.equal(JSON.parse(signing.stdout).signer_fingerprint,fp);
  assert.notEqual(hash,priorHash);
  function seal(revision,file=archive,source=commit,sourceTree=tree){
    const bytes=readFileSync(file),now=Date.now();
@@ -33,26 +38,31 @@ try{
  seal(1,priorArchive,priorCommit,priorTree);const first=run(flags(priorArchive));assert.equal(state().floor,1);
  const exe=join(first.payload,'target/debug/cipherlint');
  const b=readFileSync(report,'utf8');
- const put=(bin,op,id)=>{const x=call(bin,['storage','put',store,op,id],b);assert.equal(x.status,0,x.stderr);};
- const get=(bin,id)=>{const x=call(bin,['storage','get',store,id]);assert.equal(x.status,0,x.stderr);assert.equal(x.stdout,b);};
+ const put=(bin,op,id,bytes=b)=>{const x=call(bin,['storage','put',store,op,id],bytes);assert.equal(x.status,0,x.stderr);};
+ const get=(bin,id,bytes=b)=>{const x=call(bin,['storage','get',store,id]);assert.equal(x.status,0,x.stderr);assert.equal(x.stdout,bytes);};
  put(exe,'c35-old-op','c35-old-report');
  assert.equal(run(flags(priorArchive),2).code,'stale_or_replayed_revision');
- seal(2);const second=run(flags());assert.equal(state().floor,2);
+ writeFileSync(evidence,readFileSync(join(signedOut,'evidence.json')));writeFileSync(signature,readFileSync(join(signedOut,'signature')));const second=run(flags());assert.equal(state().floor,2);
  const newExe=join(second.payload,'target/debug/cipherlint');get(newExe,'c35-old-report');
- put(newExe,'c35-new-op','c35-new-report');get(exe,'c35-new-report');
- const oldSig=readFileSync(signature);
+ const scanRoot=join(d,'new-source');mkdirSync(scanRoot);mkdirSync(join(scanRoot,'src'));
+ writeFileSync(join(scanRoot,'src','case.py'),readFileSync(join(second.payload,'examples','safe.py')));
+ const cfg=readFileSync(join(second.payload,'examples','config.json'),'utf8');
+ const scanned=call(newExe,['scan','--config','-','--root',scanRoot],cfg);
+ assert.equal(scanned.status,0,scanned.stderr);
+ const latest=scanned.stdout;assert.notEqual(latest,b);assert.equal(JSON.parse(latest).findings.length,0);
+ put(newExe,'c35-new-op','c35-new-report',latest);get(exe,'c35-new-report',latest);
  seal(1,priorArchive,priorCommit,priorTree);assert.equal(run(flags(priorArchive),2).code,'stale_or_replayed_revision');assert.equal(state().floor,2);
  seal(3,priorArchive,priorCommit,priorTree);
  const rolled=run([...flags(priorArchive,root,'rollback'),'--compatibility-confirmed']);
  assert.equal(rolled.status,'rollback_candidate');assert.equal(state().floor,3);
  const rolledExe=join(rolled.payload,'target/debug/cipherlint');
- get(rolledExe,'c35-old-report');get(rolledExe,'c35-new-report');
+ get(rolledExe,'c35-old-report');get(rolledExe,'c35-new-report',latest);
  assert.equal(run(flags(priorArchive),2).code,'stale_or_replayed_revision');
  assert.ok(statSync(exe).isFile());assert.equal(digest(readFileSync(archive)),hash);
  // Actual SIGKILL at each transaction boundary and a real small tmpfs.
  seal(4);
  const recovery=call('/usr/bin/python3',['-I','-B','tests/release/installer-recovery.py',root,archive,evidence,signature,key,disk]);
  assert.equal(recovery.status,0,recovery.stderr);console.log(recovery.stdout.trim());
- assert.equal(state().floor,4);get(rolledExe,'c35-new-report');
- console.log('C35_SIGNED_UPGRADE_ROLLBACK_CANDIDATE_PASS '+JSON.stringify({archive_sha256:hash,prior_archive_sha256:priorHash,revision_floor:4,source_commit:commit,source_tree:tree,prior_commit:priorCommit,prior_tree:priorTree,report_sha256:digest(b),distinct_source_packages:true,distinct_engine_binaries:digest(readFileSync(exe))!==digest(readFileSync(newExe)),newer_report_preserved:true,production_key:false}));
+ assert.equal(state().floor,4);get(rolledExe,'c35-new-report',latest);
+ console.log('C35_SIGNED_UPGRADE_ROLLBACK_CANDIDATE_PASS '+JSON.stringify({archive_sha256:hash,prior_archive_sha256:priorHash,revision_floor:4,source_commit:commit,source_tree:tree,prior_commit:priorCommit,prior_tree:priorTree,report_sha256:digest(b),distinct_source_packages:true,distinct_engine_binaries:digest(readFileSync(exe))!==digest(readFileSync(newExe)),newer_report_preserved:true,newer_report_sha256:digest(latest),production_key:false}));
 }finally{rmSync(d,{recursive:true,force:true});}

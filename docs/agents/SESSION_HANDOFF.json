@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "ddb76e4c80b37fc11df379b5386efc0aba05213d",
+  "base_commit": "c9a78730a0fbebec3ec23f7fd17c8f79589b7d53",
   "tested_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
   "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
   "tested_source_identity": "sha256:a9863655feece54f1cf1917ff3c1829a38d30571404b8a489b415e12e92321aa",
@@ -42,7 +42,10 @@
   ],
   "current_core_ready": true,
   "next_task": "C35",
-  "blockers": [],
+  "blockers": [
+    "Integrated C35 candidate CI pending; mandatory C01-C35 cumulative review and canonical evidence not yet complete.",
+    "Production release identity not provisioned; CI uses ephemeral test keys."
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -86,7 +89,7 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47789047118"
     }
   ],
-  "continuation": "C34 acceptance evidence recorded; final CI required before merge. C35 must use verified C34 and complete signed release and cumulative review. C34 private reporting enabled confirmed by owner screenshot; independent reporter account exercise remains untested.",
+  "continuation": "C34 verified and merged. Complete C35 actual distinct-source signed installation, newer report preservation, forward-authorized rollback, crash and disk-full acceptance, and cumulative review before verification. Do not publish a release.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
@@ -122,5 +125,22 @@
       "api_verified": false,
       "test_report_submitted": false
     }
+  },
+  "c35_prior_ci": {
+    "head": "ad6b505be91af8b66c5704ad57f9010ab116454c",
+    "tested_commit": "9172ccd392e25e4591f756f1fc5d2c3bbd5256ad",
+    "source_identity": "sha256:c27c28ea0e0dcfcd07e2f40856055c0aa0801d31140548b8c1ebffbbcf3ece61",
+    "workflow_runs": [
+      47789269374,
+      47789269452,
+      47789269396,
+      47789269445,
+      47789269449,
+      47789269655,
+      47789269410,
+      47789269434
+    ],
+    "all_passed": true,
+    "scope": "same binary two signed revisions; actual report storage; not rollback certification"
   }
 }
