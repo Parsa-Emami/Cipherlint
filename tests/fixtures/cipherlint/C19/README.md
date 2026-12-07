@@ -1,0 +1,1 @@
+Apache-2.0 synthetic fixtures. Static analysis only, never execute. Positive fixtures copied from C17/C18; malformed syntax, safe TLS, explicit suppression and expected output contract included. Official upstream schema is separately fetched and pinned for developer/CI validation, not redistributed.

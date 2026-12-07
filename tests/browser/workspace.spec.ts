@@ -190,3 +190,17 @@ test('C18 actual stable identities and explainable matched facts import locally'
  const bad=JSON.parse(p.stdout.toString());bad.findings[0].id='cl1-'+'0'.repeat(64);await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('C19 browser downloads local JSON and equivalent SARIF without sending reports',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c19-browser-'));try{
+ await mkdir(join(root,'src'));for(const n of ['unsafe.php','unsafe.py','weak.py'])await writeFile(join(root,'src',n),await readFile('tests/fixtures/cipherlint/C19/'+n));
+ const pack=spawnSync('target/debug/cipherlint',['findings-digest'],{timeout:10000});expect(pack.status).toBe(0);const cfg=JSON.parse(await readFile('tests/fixtures/cipherlint/C19/config.json','utf8'));cfg.rule_pack_digest=pack.stdout.toString().trim();
+ const args=['check-findings','--config','-','--root',root],opts={input:JSON.stringify(cfg),timeout:20000};
+ const p=spawnSync('target/debug/cipherlint',args,opts),s=spawnSync('target/debug/cipherlint',[...args,'--format','sarif'],opts);expect([0,3]).toContain(p.status);expect(s.status).toBe(p.status);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'findings.json',mimeType:'application/json',buffer:p.stdout});
+ await expect(page.getByTestId('stable-findings-outcome')).toBeVisible();
+ const [jsonDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download JSON',exact:true}).click()]);expect(jsonDownload.suggestedFilename()).toBe('cipherlint.json');expect(await readFile((await jsonDownload.path())!)).toEqual(p.stdout);
+ const [sarifDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download SARIF 2.1.0'}).click()]);expect(sarifDownload.suggestedFilename()).toBe('cipherlint.sarif');const actual=JSON.parse(await readFile((await sarifDownload.path())!,'utf8'));const expected=JSON.parse(s.stdout.toString());delete expected.runs[0].tool.driver.version;expect(actual).toEqual(expected);expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
