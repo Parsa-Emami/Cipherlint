@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "CipherLint",
-  "status": "candidate_pending",
+  "status": "verified_local_profile",
   "scope": "Linux Chromium viewport/keyboard/table and previous implementation compatibility",
   "viewports": [
     360,
@@ -9,5 +9,41 @@
   ],
   "physical_mobile_verified": false,
   "screen_reader_certified": false,
-  "c33_evidence": "docs/evidence/C33.json"
+  "c33_evidence": "docs/evidence/C33.json",
+  "tested_commit": "45e48ea7538415fdd958331c75e5bcea36e8393c",
+  "tested_tree": "cc29bf64eacb8a591d6360b87bb049e903537551",
+  "source_identity": "sha256:2d63fcb9d6c120e1894911ecd77c8d817fbe4cb113fe66deb5710d5506b16033",
+  "ci_runs": [
+    47784495853,
+    47784495849
+  ],
+  "observations": [
+    {
+      "width": 360,
+      "report_sha256": "cbc3d1ccf28c160a05de73d59ae3f53d46f4a86ca29bcb5633c5aaca3e988717",
+      "stable_sha256": "a1f82195d28339fe446ff03f5f2d7a4e4566c15b12f62a98a6720932f1aecf7e",
+      "sarif_sha256": "4678cae3139d23aaa44d3499987db6a4cf2bdaa16ea2816a395e35be49b0d5dc",
+      "legacy_sha256": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+      "keyboard": true,
+      "table": true,
+      "no_page_overflow": true,
+      "no_source_execution": true,
+      "no_upload": true
+    },
+    {
+      "width": 1440,
+      "report_sha256": "cbc3d1ccf28c160a05de73d59ae3f53d46f4a86ca29bcb5633c5aaca3e988717",
+      "stable_sha256": "a1f82195d28339fe446ff03f5f2d7a4e4566c15b12f62a98a6720932f1aecf7e",
+      "sarif_sha256": "4678cae3139d23aaa44d3499987db6a4cf2bdaa16ea2816a395e35be49b0d5dc",
+      "legacy_sha256": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+      "keyboard": true,
+      "table": true,
+      "no_page_overflow": true,
+      "no_source_execution": true,
+      "no_upload": true
+    }
+  ],
+  "actual_provider_outage": true,
+  "evidence_replacement": true,
+  "previous_revision_compatibility": true
 }

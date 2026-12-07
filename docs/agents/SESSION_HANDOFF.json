@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
   "base_commit": "735e38391121f5e4029b1a2d3bd11846f03d492a",
-  "tested_commit": "421dc275fa10ed97bc32cd88a6cb5073581b1fc2",
-  "tested_tree": "8874a650c34749172bf39c3e60fec9a52fa0057a",
-  "tested_source_identity": "sha256:eb230449227150bcc66ec802de2259306a914fbd9edde281e69a69b0c50e29b9",
+  "tested_commit": "45e48ea7538415fdd958331c75e5bcea36e8393c",
+  "tested_tree": "cc29bf64eacb8a591d6360b87bb049e903537551",
+  "tested_source_identity": "sha256:2d63fcb9d6c120e1894911ecd77c8d817fbe4cb113fe66deb5710d5506b16033",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -36,45 +36,44 @@
     "C29",
     "C30",
     "C31",
-    "C32"
+    "C32",
+    "C33"
   ],
   "current_core_ready": true,
-  "next_task": "C33",
-  "blockers": [
-    "C33 actual browser, provider outage, previous revision and proof negative acceptance pending"
-  ],
+  "next_task": "C34",
+  "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
       "command": "npm run validate:plan",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440171"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495875"
     },
     {
-      "command": "cargo test --workspace --locked --offline; actual runtime lifecycle, typed contracts and storage; real isolated provider failure",
+      "command": "cargo test --workspace --locked --offline; runtime lifecycle and integration; isolated provider failure browser; evidence replacement",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440213"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495853"
     },
     {
-      "command": "node --test tests/web/network-boundaries.test.mjs (included in runtime lifecycle and npm test)",
+      "command": "npm run test:browser (32 tests, actual 360 and 1440 viewport keyboard/table and N-1 compatibility)",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440213"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495849"
     },
     {
-      "command": "npm test; npm run test:browser; npm run test:clone; npm run package:web",
+      "command": "npm run test:clone; npm run package:web",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440324"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495849"
     },
     {
-      "command": "full package reproducibility, real SIGKILL/ENOSPC and relocated browser",
+      "command": "full package reproducibility and relocated viewer acceptance",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440496"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495691"
     },
     {
       "command": "native package clean install and constrained performance",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47781440280"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495814"
     }
   ],
-  "continuation": "Verify exact C33 tests at 360/1440 CSS pixels, legacy storage and previous C32 hashes, real provider outage and proof rejection. No mobile hardware or independent WCAG certification."
+  "continuation": "C34 documentation and supported release/operator guidance; preserve actual C33 scoped viewport/keyboard and N-1 evidence. C35 mandatory cumulative review and signed release recovery; C40 publication remains pending."
 }

@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C33",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Actual local Chromium keyboard/table and responsive acceptance at 360/1440 CSS pixels, C32 previous-source output compatibility, legacy report storage/import, invalid and interrupted states, actual isolated OS provider outage in browser, evidence integrity/expiry/replay and cumulative package/clone regressions",
+  "tested_commit": "45e48ea7538415fdd958331c75e5bcea36e8393c",
+  "tested_tree": "cc29bf64eacb8a591d6360b87bb049e903537551",
+  "pr_head": "e570a28fa8b2fd18e748b33d8d3ebcd9cc0ad02e",
+  "source_identity": "sha256:2d63fcb9d6c120e1894911ecd77c8d817fbe4cb113fe66deb5710d5506b16033",
+  "tools": {
+    "node": "v24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04",
+    "python": "3.12.3"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C33/README.md": "e4ba52fd56eb5e801c8cb44d8841f122391a2c528a5d7d2a60d45ec5078d8076",
+    "tests/fixtures/cipherlint/C33/expected.json": "b962ce90dff2b3e2aae163d052dbbd09eec27f9a567b54e40e63d62dd6bc2fc4",
+    "tests/fixtures/cipherlint/C33/legacy-report.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc"
+  },
+  "commands": [
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495875"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline; runtime lifecycle and integration; isolated provider failure browser; evidence replacement",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495853"
+    },
+    {
+      "command": "npm run test:browser (32 tests, actual 360 and 1440 viewport keyboard/table and N-1 compatibility)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495849"
+    },
+    {
+      "command": "npm run test:clone; npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495849"
+    },
+    {
+      "command": "full package reproducibility and relocated viewer acceptance",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495691"
+    },
+    {
+      "command": "native package clean install and constrained performance",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495814"
+    }
+  ],
+  "results": {
+    "viewports": [
+      {
+        "width": 360,
+        "report_sha256": "cbc3d1ccf28c160a05de73d59ae3f53d46f4a86ca29bcb5633c5aaca3e988717",
+        "stable_sha256": "a1f82195d28339fe446ff03f5f2d7a4e4566c15b12f62a98a6720932f1aecf7e",
+        "sarif_sha256": "4678cae3139d23aaa44d3499987db6a4cf2bdaa16ea2816a395e35be49b0d5dc",
+        "legacy_sha256": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+        "keyboard": true,
+        "table": true,
+        "no_page_overflow": true,
+        "no_source_execution": true,
+        "no_upload": true
+      },
+      {
+        "width": 1440,
+        "report_sha256": "cbc3d1ccf28c160a05de73d59ae3f53d46f4a86ca29bcb5633c5aaca3e988717",
+        "stable_sha256": "a1f82195d28339fe446ff03f5f2d7a4e4566c15b12f62a98a6720932f1aecf7e",
+        "sarif_sha256": "4678cae3139d23aaa44d3499987db6a4cf2bdaa16ea2816a395e35be49b0d5dc",
+        "legacy_sha256": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+        "keyboard": true,
+        "table": true,
+        "no_page_overflow": true,
+        "no_source_execution": true,
+        "no_upload": true
+      }
+    ],
+    "previous_source_commit": "421dc275fa10ed97bc32cd88a6cb5073581b1fc2",
+    "previous_source_tree": "8874a650c34749172bf39c3e60fec9a52fa0057a",
+    "previous_ci_run": 47781440324,
+    "actual_provider_outage_browser": true,
+    "evidence_replacement": true,
+    "runtime_integration_tests": 39,
+    "browser_tests": 32,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47784495853,
+    "ci_runs": [
+      47784495814,
+      47784495735,
+      47784495875,
+      47784495992,
+      47784495697,
+      47784495849,
+      47784495691,
+      47784495853
+    ],
+    "runtime_job": 146511216018,
+    "web_job": 146511213548,
+    "negative_uat": [
+      "invalid, empty, future-version and interrupted import preserve prior valid report; clear restores keyboard focus",
+      "actual provider and storage not-ready UX during real isolated hash-provider outage; previous report remains visible",
+      "modified payload or fixture byte, missing evidence, wrong or absent signer, expired/stale/replayed revision cannot replace last valid in-memory proof acceptance",
+      "no source execution, no upload or persistent browser storage; existing C30 all-five reference workflow and restart/restore pass"
+    ],
+    "physical_mobile_verified": false,
+    "screen_reader_certified": false,
+    "public_release": false
+  },
+  "hardware": "Ubuntu Linux x86_64, Chromium via pinned Playwright; CSS viewport simulation 360/1440, not physical phones",
+  "limitations": [
+    "N-1 is prior implementation C32, not prior published release; exact reference outputs and historical C05 fixture retained, not arbitrary historical format compatibility.",
+    "Keyboard/table and overflow checks are scoped to tested workflows and Chromium; no independent WCAG or screen-reader audit or physical mobile/browser certification.",
+    "Evidence replacement test uses real Ed25519 with synthetic scoped proof and caller-trusted revision; in-memory acceptance, not durable cross-restart release trust. Signed release and rollback recovery remain C35. Import delay simulated only to test cancellation; provider outage actual."
+  ]
+}
