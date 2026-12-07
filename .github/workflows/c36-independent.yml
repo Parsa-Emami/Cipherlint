@@ -39,6 +39,7 @@ jobs:
           export HOME="$(mktemp -d)"
           trap 'rm -rf "$HOME"' EXIT
           export CARGO_HOME="$HOME/cargo"
-          export npm_config_cache="$HOME/npm-cache"
-          mkdir -m 700 "$CARGO_HOME" "$npm_config_cache"
+          export C36_COLD_NPM_CACHE="$HOME/npm-cache"
+          export npm_config_cache="$HOME/launcher-cache"
+          mkdir -m 700 "$CARGO_HOME" "$C36_COLD_NPM_CACHE" "$npm_config_cache"
           node "$RUNNER_TEMP/c36-npm/node_modules/npm/bin/npm-cli.js" run test:clone -- --independent

@@ -36,6 +36,8 @@ try {
     assert.equal(tree,run('git',['rev-parse','HEAD^{tree}'],root));
     assert.equal(run('git',['status','--porcelain','--untracked-files=normal'],root),'');
     for(const p of ['node_modules','target','dist'])await assert.rejects(access(join(root,p)));
+    assert.ok(process.env.C36_COLD_NPM_CACHE,'Missing isolated dependency cache');
+    process.env.npm_config_cache=process.env.C36_COLD_NPM_CACHE;
     for(const v of ['CARGO_HOME','npm_config_cache']){assert.ok(process.env[v]);assert.deepEqual(await readdir(process.env[v]),[]);}
     run('python3',['scripts/verify_ci_source.py'],root);
     sourceProof=JSON.parse(await readFile(join(root,'dist/ci/source.json'),'utf8'));
@@ -92,7 +94,7 @@ try {
     let data='';
     server.once('error',e=>{clearTimeout(timer);reject(e);});
     server.once('exit',()=>{clearTimeout(timer);reject(Error('Server exited'));});
-    server.stdout.on('data',chunk=>{data+=chunk.toString();if(data.split('\n').some(l=>l.trim().startsWith('{'))){clearTimeout(timer);try{const state=JSON.parse(data.split('\n').find(l=>l.trim().startsWith('{')));if(!Number.isInteger(state.port)||state.port<1||state.port>65535||state.runtimeReady!==true)throw Error('Invalid launch');port=state.port;ok();}catch(e){reject(e);}}});
+    server.stdout.on('data',chunk=>{data+=chunk.toString();if(data.split('\n').slice(0,-1).some(l=>l.trim().startsWith('{'))){clearTimeout(timer);try{const state=JSON.parse(data.split('\n').slice(0,-1).find(l=>l.trim().startsWith('{')));if(!Number.isInteger(state.port)||state.port<1||state.port>65535||state.runtimeReady!==true)throw Error('Invalid launch');port=state.port;ok();}catch(e){reject(e);}}});
   });
   durations.startup_ms=Math.round(performance.now()-startup);
   const base = 'http://127.0.0.1:' + port;
