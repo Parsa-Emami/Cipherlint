@@ -39,7 +39,9 @@
   ],
   "current_core_ready": true,
   "next_task": "C32",
-  "blockers": [],
+  "blockers": [
+    "C31 final merge and C32 exact CI/evidence pending"
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -73,5 +75,5 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47779977508"
     }
   ],
-  "continuation": "C32 harden loopback, origin, cache and deployment boundaries. Optional private ingress documented only, not hosted API. C35 and C40 review gates remain. C31 candidate checksums are not signature."
+  "continuation": "Exercise direct loopback, malformed framing, cache, actual engine/provider, restart and packaged viewer; no public hosting or TLS verification claim."
 }

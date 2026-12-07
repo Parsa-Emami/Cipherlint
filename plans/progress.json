@@ -285,10 +285,10 @@
     },
     {
       "id": "C32",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Direct loopback network hardening implemented; actual network and browser acceptance, C31 final merge and C32 evidence pending."
     },
     {
       "id": "C33",

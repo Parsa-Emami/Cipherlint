@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "scope": "domain and private TLS ingress decision",
+  "public_domain_required": false,
+  "public_domain_provisioned": false,
+  "private_tls_ingress_verified": false,
+  "supported_profile": "direct loopback HTTP; local CLI, viewer imports only",
+  "c32_evidence": "docs/evidence/C32.json",
+  "status": "candidate_pending",
+  "limitations": [
+    "No external deployment or TLS certificate validation performed; no remote scan admission."
+  ]
+}
