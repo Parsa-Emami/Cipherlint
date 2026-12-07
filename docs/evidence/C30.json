@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C30",
+  "passed": true,
+  "planning_template": false,
+  "scope": "First supported locally usable bounded PHP/Python reference product; actual clean tracked-tree transport clone, setup, CLI scan policy report, JSON/SARIF browser import/export, provider readiness, private store restart and digest-verified restore, baseline re-evaluation, cumulative self-review C01-C30",
+  "tested_commit": "ad0ada762f2fdf4d6d17fc8726b95914640e50cd",
+  "tested_tree": "c94a7cca2bde9f6e032b86e3ab19b3502da9f2a8",
+  "pr_head": "bce01ffdff153433208ebaf220cb97932e26f4f4",
+  "source_identity": "sha256:88d2c0894e58d6ef474b1396fdffccff34e43fba002b9eaf5d0a002abdc79065",
+  "tools": {
+    "node": "v24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04",
+    "python": "3.12.3"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C01/README.md": "8e7468a5e88747594992fbd8b57952771a31f8d0b390ff63d678054ddd28bfa1",
+    "tests/fixtures/cipherlint/C01/invalid.py": "0f3b4303bc229e901356eb7310d86df8f929d3fc0478e228278a140f7b9182d7",
+    "tests/fixtures/cipherlint/C01/safe.php": "20e0ba0f690117ca93cee21275b3e17eecefbc9861d468acf3512f8b78b40872",
+    "tests/fixtures/cipherlint/C01/safe.py": "50c2f0f8170046300d8de4dac536640b048438aa65c61f49a0d53af179448977",
+    "tests/fixtures/cipherlint/C01/unsafe.php": "648db020bc4b0f7ccca410d150beee328c2f36530b0f4090b5b5c653a74a7490",
+    "tests/fixtures/cipherlint/C01/unsafe.py": "9a03fd0bf016e761ccb5be56ea6b98696dd53d005496e801fd9e1e80580db797",
+    "tests/fixtures/cipherlint/C30/README.md": "4fbbf4b46d278d1939c2b14e2fc92177f6887d07ae22ba63264841c07e76e463",
+    "tests/fixtures/cipherlint/C30/expected.json": "97bd84e24ee688e2e81047bb9d4ee00e41f4adf9b4f843fa46de2433c57cd56e",
+    "tests/scenarios/clone-to-value.json": "83ea7fb65555cf608a193f373882bb41f04b50ab1a9a0bd4cc52210c6d546fe8"
+  },
+  "commands": [
+    {
+      "command": "npm run validate:plan; python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891544"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "command": "node --test (runtime integration and lifecycle)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "command": "sh tests/release/security-provider.sh (actual isolated OS provider failure including scan)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "command": "actual ENOSPC recovery and official OASIS SARIF schema regressions",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "command": "npm run test:clone (real transport clone -> npm run setup -> supervised runtime -> browser C30 workflow inside clone)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455"
+    },
+    {
+      "command": "native-package build, separate clean-install and constrained-performance",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891475"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs; python3 scripts/verify-active-lock.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891547"
+    },
+    {
+      "command": "pinned binary separate build and consumer",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891493"
+    }
+  ],
+  "results": {
+    "rust_workspace_tests": 104,
+    "runtime_integration_tests": 38,
+    "runtime_lifecycle_tests": 11,
+    "browser_tests": 30,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47774891584,
+    "ci_runs": [
+      47774891547,
+      47774891544,
+      47774891584,
+      47774891477,
+      47774891493,
+      47774891475,
+      47774891455
+    ],
+    "private_install": "docs/evidence/private-install.json",
+    "clone_job": 146479708541,
+    "runtime_job": 146479707363,
+    "native_acceptance_job": 146480069256,
+    "native_binary_sha256": "bca1cf9417d64d8d0de495b07dba14347f4b049f24dda515d1ef236c232a72d0",
+    "clone": {
+      "source_tree": "c94a7cca2bde9f6e032b86e3ab19b3502da9f2a8",
+      "source_commit": "ad0ada762f2fdf4d6d17fc8726b95914640e50cd",
+      "cloned_commit": "6a3d88049d8d0713bf864eede2b4e872b38eea2b",
+      "workflow": {
+        "fixtures": [
+          {
+            "id": "PY-UNSAFE-RNG",
+            "exit": 1,
+            "status": "complete",
+            "findings": 1,
+            "report_sha256": "cbc3d1ccf28c160a05de73d59ae3f53d46f4a86ca29bcb5633c5aaca3e988717"
+          },
+          {
+            "id": "PY-SAFE-RNG",
+            "exit": 0,
+            "status": "complete",
+            "findings": 0,
+            "report_sha256": "efa7f50e2ed4fdd172b094aaf667e8cb82f117ced1ade737a6c59fe0c17078d0"
+          },
+          {
+            "id": "PHP-UNSAFE-RNG",
+            "exit": 1,
+            "status": "complete",
+            "findings": 1,
+            "report_sha256": "97c2843d13a914e8ea8a7cf4b08a0473f3cec3724300a8975d7fe225e9b5b771"
+          },
+          {
+            "id": "PHP-SAFE-RNG",
+            "exit": 0,
+            "status": "complete",
+            "findings": 0,
+            "report_sha256": "5a816afad1d874b4b275ac750e885ce77d0075e853daef1377e0bff179845cf6"
+          },
+          {
+            "id": "PY-INVALID-SYNTAX",
+            "exit": 3,
+            "status": "failed",
+            "findings": 0,
+            "report_sha256": "e77b168642d828135b7c79154552d5bbf67b3943fd3094d2e9d633e08ee0661b"
+          }
+        ],
+        "restored_sha256": "cbc3d1ccf28c160a05de73d59ae3f53d46f4a86ca29bcb5633c5aaca3e988717",
+        "sarif_sha256": "4678cae3139d23aaa44d3499987db6a4cf2bdaa16ea2816a395e35be49b0d5dc",
+        "stable_sha256": "a1f82195d28339fe446ff03f5f2d7a4e4566c15b12f62a98a6720932f1aecf7e",
+        "baseline_revalidated": true,
+        "negative_uat": true,
+        "no_source_execution": true,
+        "no_browser_upload": true,
+        "storage_restart_restore": true
+      },
+      "scope": "real clean transport clone, setup, local CLI/browser, restart and restore"
+    },
+    "actual_provider_failure": true,
+    "cumulative_review": "docs/reviews/C30.json",
+    "review_dimensions": 8,
+    "review_findings": 8,
+    "resolved_findings": 4,
+    "unresolved_critical_high_identified": 0,
+    "local_core_ready": true,
+    "http_scan_admission": false,
+    "public_release": false
+  },
+  "hardware": "GitHub Actions Ubuntu Linux x86_64, prepared pinned toolchain; C28 measured constrained candidate profile retained separately",
+  "limitations": [
+    "Supported bounded local PHP/Python candidate profile only, not general static analyzer or browser/network scanner. C04 source digest sensitive metadata, local reports untrusted unless independently verified. C28 benchmark detailed candidate path, not new scan projection.",
+    "Clean transport clone of tested tree on CI with prepared toolchain, not independent external install; C36/C40 required. Prior C25 cumulative self-review and current actual layer-level review, not independent exhaustive audit. No public release or market proof."
+  ]
+}

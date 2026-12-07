@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
   "base_commit": "4ef5407f43d8191e43e7325a6b8ec610ec405449",
-  "tested_commit": "f2b17a91078eb491f32280e9e92a7a2ae7eb305c",
-  "tested_tree": "adf20dbbaa226416b341dcc1e15cd8f55862b244",
-  "tested_source_identity": "sha256:86548f64f09062efd9a1f6242a4cb705603ba3fb8288e610cd5776de983473f3",
+  "tested_commit": "ad0ada762f2fdf4d6d17fc8726b95914640e50cd",
+  "tested_tree": "c94a7cca2bde9f6e032b86e3ab19b3502da9f2a8",
+  "tested_source_identity": "sha256:88d2c0894e58d6ef474b1396fdffccff34e43fba002b9eaf5d0a002abdc79065",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -33,60 +33,64 @@
     "C26",
     "C27",
     "C28",
-    "C29"
+    "C29",
+    "C30"
   ],
-  "current_core_ready": false,
-  "next_task": "C30",
-  "blockers": [
-    "C30 clean clone workflow, mandatory eight-dimension review, exact CI and evidence pending"
-  ],
+  "current_core_ready": true,
+  "next_task": "C31",
+  "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
-      "command": "npm run validate:plan",
+      "command": "npm run validate:plan; python3 scripts/plan.py validate",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191638"
-    },
-    {
-      "command": "npm run doctor",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891544"
     },
     {
       "command": "cargo test --workspace --locked --offline",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
     },
     {
-      "command": "node --test --test-reporter=tap tests/web/local-launch.test.mjs tests/web/engine-readiness.test.mjs",
+      "command": "node --test (runtime integration and lifecycle)",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
     },
     {
-      "command": "sh tests/release/security-provider.sh (isolated actual UID/provider failure and readiness)",
+      "command": "sh tests/release/security-provider.sh (actual isolated OS provider failure including scan)",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
-    },
-    {
-      "command": "node --test --test-reporter=tap (runtime integration)",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
     },
     {
       "command": "node $C06_NPM_CLI run test:browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
     },
     {
-      "command": "npm run test:clone; npm run package:web",
+      "command": "actual ENOSPC recovery and official OASIS SARIF schema regressions",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191673"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
     },
     {
-      "command": "native-package clean-install (actual installed diagnose and absent-store rejection); constrained-performance",
+      "command": "npm run test:clone (real transport clone -> npm run setup -> supervised runtime -> browser C30 workflow inside clone)",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191685"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455"
+    },
+    {
+      "command": "native-package build, separate clean-install and constrained-performance",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891475"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs; python3 scripts/verify-active-lock.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891547"
+    },
+    {
+      "command": "pinned binary separate build and consumer",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891493"
     }
   ],
-  "continuation": "Validate actual bounded scan, storage-compatible report, detailed SARIF, baseline restart/restore and clean clone browser. Do not mark core_ready until all acceptance and review evidence pass."
+  "continuation": "C31 complete reproducible OSS source/engine/web/rules package, SBOM/notices/checksums/provenance and actual transaction recovery. C35 and C40 cumulative gates remain; C36 independent install, C39 evidence gate and C40 authorized publication. Local CLI readiness is not browser/network scanner or published release."
 }
