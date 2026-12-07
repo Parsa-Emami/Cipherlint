@@ -15,3 +15,5 @@ In a private report include affected commit/version, minimal synthetic reproduct
 ## Boundaries
 
 The trusted local OS/account and installation are prerequisites. The CLI reads source without executing it; viewer imports typed report metadata without upload. The local HTTP service is not a multi-user authorization boundary; no proxy/tunnel/public binding. Findings and digests are sensitive, imported results are not authenticated, incomplete coverage never means clean. Resource limits are bounded per process/socket; no distributed denial-of-service claim. See [deployment](infra/deployment.md), [user guide](docs/release/USER_GUIDE.md), [support](SUPPORT.md) and [license](LICENSE).
+
+See [local privacy and retention](docs/release/SERVICE_POLICY.md) and [maintenance policy](docs/release/MAINTENANCE.md) for supported data lifecycle, dependency review and best-effort support limits.

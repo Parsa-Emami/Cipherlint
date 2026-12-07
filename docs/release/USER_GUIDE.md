@@ -104,3 +104,5 @@ Choose an owner-private directory, use unique operation/object IDs and retain ac
 | Package checksum mismatch | Reject artifact and retrieve expected bytes/hash from trusted producer |
 
 For ordinary non-sensitive issues see [SUPPORT.md](../../SUPPORT.md); report potential vulnerabilities privately according to [SECURITY.md](../../SECURITY.md).
+
+For data locations, retention, deletion limits and recovery procedures see [local service and privacy policy](SERVICE_POLICY.md); for supported profiles and best-effort dependency maintenance see [maintenance](MAINTENANCE.md).
