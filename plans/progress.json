@@ -303,10 +303,12 @@
     },
     {
       "id": "C34",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Eight CI workflows passed on recorded candidate, including exact guide, 33 browser tests and real clone/recovery. Private reporting remains unconfirmed; see session handoff. Not verified."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C34.json"
+      ],
+      "source_identity": "sha256:a9863655feece54f1cf1917ff3c1829a38d30571404b8a489b415e12e92321aa",
+      "notes": "Actual clean-clone public guide, 33 browser tests, provider outage, inert HTML, keyboard/table, restart/restore and eight successful CI workflows. Private reporting enabled per repository-owner screenshot; no separate reporter account test or advisory submission claimed."
     },
     {
       "id": "C35",
