@@ -249,10 +249,12 @@
     },
     {
       "id": "C28",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C28.json"
+      ],
+      "source_identity": "sha256:23c0c5d63a10f11d23b6705651cc9c43501ebec1fdbfc39a02d9299580a42842",
+      "notes": "Actual constrained Release target and overload benchmark, 40 target and 31 smoke samples, provider failure and deterministic recovery, local viewer and all seven workflows verified."
     },
     {
       "id": "C29",

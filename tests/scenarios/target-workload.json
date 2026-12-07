@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0",
+  "target": {
+    "cpu": 2,
+    "memory_bytes": 2147483648,
+    "min_free_disk_bytes": 4294967296,
+    "swap_bytes": 0
+  },
+  "file_bytes": 4096,
+  "analysis_file_limit": 128,
+  "parser_file_limit": 512,
+  "deadline_ms": 120000,
+  "repetitions": 3,
+  "scales": [
+    2,
+    32,
+    128
+  ],
+  "smoke_scales": [
+    2,
+    8
+  ],
+  "saturation": 2,
+  "overload": {
+    "files": 129,
+    "oversize_bytes": 2097153,
+    "deadline_ms": 1
+  }
+}

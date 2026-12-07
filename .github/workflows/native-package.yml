@@ -20,6 +20,7 @@ jobs:
       rule_digest: ${{ steps.package.outputs.rule_digest }}
       commit: ${{ steps.package.outputs.commit }}
       tree: ${{ steps.package.outputs.tree }}
+      source_identity: ${{ steps.package.outputs.source_identity }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -36,11 +37,11 @@ jobs:
           set -euo pipefail
           sh scripts/package-native.sh --output "$RUNNER_TEMP/c26-package" | tee "$RUNNER_TEMP/c26-build.log"
           cd "$RUNNER_TEMP/c26-package"
-          /usr/bin/python3 -I -B -c 'import json,sys; p=json.loads(open(sys.argv[1]).read().splitlines()[-1]); print("archive_sha256="+p["archive_sha256"]); print("binary_sha256="+p["binary_sha256"]); print("rule_digest="+p["rule_pack_digest"]); print("commit="+p["source_commit"]); print("tree="+p["source_tree"])' "$RUNNER_TEMP/c26-build.log" >> "$GITHUB_OUTPUT"
+          /usr/bin/python3 -I -B -c 'import json,sys; p=json.loads(open(sys.argv[1]).read().splitlines()[-1]); print("archive_sha256="+p["archive_sha256"]); print("binary_sha256="+p["binary_sha256"]); print("rule_digest="+p["rule_pack_digest"]); print("commit="+p["source_commit"]); print("tree="+p["source_tree"]); print("source_identity="+p["source_identity"])' "$RUNNER_TEMP/c26-build.log" >> "$GITHUB_OUTPUT"
           cd "$GITHUB_WORKSPACE"
-          cp --parents tests/release/native-install.py apps/web/src/lib/domain-contract.mjs contracts/*.schema.json "$RUNNER_TEMP/c26-package"
+          cp --parents tests/release/native-install.py apps/web/src/lib/domain-contract.mjs apps/web/src/lib/performance-report.mjs contracts/*.schema.json scripts/benchmark-local.mjs tests/scenarios/target-workload.json tests/fixtures/cipherlint/C28/* "$RUNNER_TEMP/c26-package"
           cd "$RUNNER_TEMP/c26-package"
-          find install-native.py tests apps contracts -type f -print0 | sort -z | xargs -0 sha256sum > SUPPORT-SHA256SUMS.txt
+          find install-native.py tests apps contracts scripts -type f -print0 | sort -z | xargs -0 sha256sum > SUPPORT-SHA256SUMS.txt
           echo "support_sha256=$(sha256sum SUPPORT-SHA256SUMS.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -85,5 +86,61 @@ jobs:
         with:
           name: c26-native-accepted-report
           path: ${{ runner.temp }}/c26-download/report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  constrained-performance:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: c26-native-candidate
+          path: ${{ runner.temp }}/c28-download
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.19.0'
+      - name: Verify release pins and measure constrained native performance
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha256 }}
+          SUPPORT_SHA: ${{ needs.build.outputs.support_sha256 }}
+          BINARY_SHA: ${{ needs.build.outputs.binary_sha256 }}
+          SOURCE_COMMIT: ${{ needs.build.outputs.commit }}
+          SOURCE_TREE: ${{ needs.build.outputs.tree }}
+          SOURCE_IDENTITY: ${{ needs.build.outputs.source_identity }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/c28-download"
+          test "$(sha256sum SUPPORT-SHA256SUMS.txt | cut -d' ' -f1)" = "$SUPPORT_SHA"
+          sha256sum --strict -c SUPPORT-SHA256SUMS.txt
+          archive="$PWD/cipherlint-0.1.0-x86_64-unknown-linux-gnu.zip"
+          test "$(sha256sum "$archive" | cut -d' ' -f1)" = "$ARCHIVE_SHA"
+          volume=$(mktemp -d)
+          image=$(mktemp)
+          trap 'if mountpoint -q "$volume"; then sudo umount "$volume"; fi; rmdir "$volume"; rm -f "$image"' EXIT
+          truncate -s 4608M "$image"
+          /usr/sbin/mkfs.ext4 -q -F -m 0 "$image"
+          sudo mount -o loop,nodev,nosuid "$image" "$volume"
+          sudo chown "$(id -u):$(id -g)" "$volume"
+          chmod 700 "$volume"
+          mkdir -m 700 "$volume/install" "$volume/work"
+          /usr/bin/python3 -I -B install-native.py install --archive "$archive" --sha256 "$ARCHIVE_SHA" --prefix "$volume/install" > "$RUNNER_TEMP/c28-installed.json"
+          exe=$(/usr/bin/python3 -I -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["install_dir"]+"/bin/cipherlint")' "$RUNNER_TEMP/c28-installed.json")
+          test "$(sha256sum "$exe" | cut -d' ' -f1)" = "$BINARY_SHA"
+          cpus=$(/usr/bin/python3 -I -B -c 'import os; a=sorted(os.sched_getaffinity(0)); assert len(a)>=2; print(",".join(map(str,a[:2])))')
+          node_path=$(command -v node)
+          # Enforce aggregate CPU and memory for all descendants, not just one worker.
+          sudo systemd-run --wait --pipe --collect --quiet --service-type=exec --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" --property=CPUAccounting=yes --property=MemoryAccounting=yes --property=CPUQuota=200% --property="AllowedCPUs=$cpus" --property=MemoryMax=2147483648 --property=MemorySwapMax=0 --property=TasksMax=128 --property=RuntimeMaxSec=600 "$node_path" "$PWD/scripts/benchmark-local.mjs" --binary "$exe" --work-dir "$volume/work" --profile target --source-commit "$SOURCE_COMMIT" --source-tree "$SOURCE_TREE" --source-identity "$SOURCE_IDENTITY" --binary-sha256 "$BINARY_SHA" > "$PWD/performance.json"
+          node --input-type=module -e 'import fs from "node:fs";import {validatePerformanceReport} from "./apps/web/src/lib/performance-report.mjs";const r=validatePerformanceReport(fs.readFileSync("performance.json","utf8"));if(r.profile!=="target"||r.binary_sha256!==process.env.BINARY_SHA||r.source_commit!==process.env.SOURCE_COMMIT||r.source_tree!==process.env.SOURCE_TREE||r.source_identity!==process.env.SOURCE_IDENTITY)throw Error("identity mismatch");console.log("C28_PERFORMANCE_MEASURED "+JSON.stringify(r));'
+          # Actual unavailable digest provider isolated to a new mount namespace.
+          if sudo unshare --mount --propagation private /bin/sh -c 'mount --bind /usr/bin/false /usr/bin/sha256sum; exec /usr/bin/setpriv --reuid="$1" --regid="$2" --clear-groups "$3" "$4" --binary "$5" --work-dir "$6" --profile smoke --source-commit "$7" --source-tree "$8" --source-identity "$9"' sh "$(id -u)" "$(id -g)" "$node_path" "$PWD/scripts/benchmark-local.mjs" "$exe" "$volume/work" "$SOURCE_COMMIT" "$SOURCE_TREE" "$SOURCE_IDENTITY" > "$RUNNER_TEMP/c28-provider.out" 2> "$RUNNER_TEMP/c28-provider.err"; then exit 1; fi
+          test ! -s "$RUNNER_TEMP/c28-provider.out"
+          grep -q unexpected_engine_exit "$RUNNER_TEMP/c28-provider.err"
+          echo C28_ACTUAL_PROVIDER_FAILURE_PASS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c28-target-performance
+          path: ${{ runner.temp }}/c28-download/performance.json
           if-no-files-found: error
           retention-days: 7

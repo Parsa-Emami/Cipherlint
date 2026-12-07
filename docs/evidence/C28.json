@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C28",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Measured current Release candidate synthetic PHP/Python target and overload workloads on constrained aggregate cgroup v2 profile, deterministic recovery and local typed viewer; not full scanner capacity",
+  "tested_commit": "99253d76241a4f5f6fb6499c11ac1674474c3d81",
+  "tested_tree": "fb6c235695f2ecfeeb60081a6608723c94deb7af",
+  "pr_head": "e5ebd6769d2a78af9931b90d47417fcac1071a9f",
+  "source_identity": "sha256:23c0c5d63a10f11d23b6705651cc9c43501ebec1fdbfc39a02d9299580a42842",
+  "tools": {
+    "node": "v24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04",
+    "python": "3.12.3"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C28/README.md": "bc30f56ff7d4823926d20f04cfa7d0bd0fb0e47e922836c19956a58da9bdb75e",
+    "tests/fixtures/cipherlint/C28/safe.php": "64cf38f152990201e79cab9ef723f9c91ae47be80f1d64eee689ab74e8f169f7",
+    "tests/fixtures/cipherlint/C28/safe.py": "9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4",
+    "tests/fixtures/cipherlint/C28/unsafe.py": "3bb374ad272ffaf92749fb424b40ab107e9c798a594205ff2c550b22c8a67caf",
+    "tests/scenarios/target-workload.json": "3ac6c8637f0fc467011950e9555f99fd0b4aab69f60b48294d09c791fdce9de0"
+  },
+  "commands": [
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474848"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474640"
+    },
+    {
+      "command": "node --test (runtime suite including performance.test.mjs)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474640"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474640"
+    },
+    {
+      "command": "native-package build and clean-install",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474701"
+    },
+    {
+      "command": "systemd-run constrained target service: node scripts/benchmark-local.mjs --profile target (exact installed Release binary, source and binary pins)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474701"
+    },
+    {
+      "command": "node validatePerformanceReport (actual target report)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474701"
+    },
+    {
+      "command": "isolated mount namespace unavailable hash provider negative acceptance",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474701"
+    }
+  ],
+  "results": {
+    "rust_workspace_tests": 104,
+    "runtime_integration_tests": 38,
+    "browser_tests": 28,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47770474640,
+    "ci_runs": [
+      47770474700,
+      47770474848,
+      47770474611,
+      47770474701,
+      47770474680,
+      47770474640,
+      47770474663
+    ],
+    "native_build_job": 146465472035,
+    "constrained_performance_job": 146465882531,
+    "performance_artifact_id": 16038217585,
+    "performance_report": "docs/evidence/performance.json",
+    "target_samples": 40,
+    "smoke_samples": 31,
+    "hardware": {
+      "os": "Linux",
+      "kernel": "7.0.0-1018-aws",
+      "arch": "x64",
+      "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+      "node": "v24.19.0",
+      "available_cpus": 2,
+      "cpu_quota": 2,
+      "memory_max_bytes": 2147483648,
+      "swap_max_bytes": 0,
+      "free_disk_before_bytes": 4646981632,
+      "free_disk_after_bytes": 4646449152,
+      "fixture_peak_allocated_bytes": 2105344,
+      "cgroup_cpu_usec": 1195292,
+      "cgroup_memory_peak_bytes": 30269440,
+      "cgroup_oom_kills": 0
+    },
+    "binary_sha256": "3e5cce0d4a5066680c93c5854a09b7e5d870e7d913fad5298a597448c0e1ac82",
+    "rule_pack_digest": "0e12d237277d19db7575164b84552c56d9393233e291441e964a8100f38be25e",
+    "summary": {
+      "startup-first": {
+        "runs": 1,
+        "wall_median_ms": 128,
+        "wall_max_ms": 128,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 3308,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": null
+      },
+      "startup-repeat": {
+        "runs": 3,
+        "wall_median_ms": 2,
+        "wall_max_ms": 2,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 3416,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": null
+      },
+      "rule-provider": {
+        "runs": 1,
+        "wall_median_ms": 6,
+        "wall_max_ms": 6,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 3952,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": null
+      },
+      "parser-php-2": {
+        "runs": 3,
+        "wall_median_ms": 5,
+        "wall_max_ms": 5,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 5592,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": 0.781
+      },
+      "parser-python-2": {
+        "runs": 3,
+        "wall_median_ms": 5,
+        "wall_max_ms": 5,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 5332,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": 0.781
+      },
+      "analysis-2": {
+        "runs": 3,
+        "wall_median_ms": 11,
+        "wall_max_ms": 11,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 6148,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": null
+      },
+      "parser-php-32": {
+        "runs": 3,
+        "wall_median_ms": 5,
+        "wall_max_ms": 5,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 5764,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": 12.5
+      },
+      "parser-python-32": {
+        "runs": 3,
+        "wall_median_ms": 7,
+        "wall_max_ms": 7,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 5480,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": 8.929
+      },
+      "analysis-32": {
+        "runs": 3,
+        "wall_median_ms": 38,
+        "wall_max_ms": 39,
+        "cpu_median_ms": 30,
+        "peak_process_rss_kib": 6392,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": null
+      },
+      "parser-php-128": {
+        "runs": 3,
+        "wall_median_ms": 9,
+        "wall_max_ms": 9,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 5852,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": 27.778
+      },
+      "parser-python-128": {
+        "runs": 3,
+        "wall_median_ms": 11,
+        "wall_max_ms": 11,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 5552,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": 22.727
+      },
+      "analysis-128": {
+        "runs": 3,
+        "wall_median_ms": 123,
+        "wall_max_ms": 124,
+        "cpu_median_ms": 120,
+        "peak_process_rss_kib": 6748,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": null
+      },
+      "saturation-128": {
+        "runs": 2,
+        "wall_median_ms": 134,
+        "wall_max_ms": 135,
+        "cpu_median_ms": 120,
+        "peak_process_rss_kib": 6728,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": null
+      },
+      "over-file-count": {
+        "runs": 1,
+        "wall_median_ms": 9,
+        "wall_max_ms": 9,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 5612,
+        "exit_code": 3,
+        "code": "file_limit",
+        "throughput_mib_per_second": null
+      },
+      "over-file-size": {
+        "runs": 1,
+        "wall_median_ms": 7,
+        "wall_max_ms": 7,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 4872,
+        "exit_code": 3,
+        "code": "file_size_limit",
+        "throughput_mib_per_second": null
+      },
+      "deadline": {
+        "runs": 1,
+        "wall_median_ms": 4,
+        "wall_max_ms": 4,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 4968,
+        "exit_code": 4,
+        "code": "deadline_exceeded",
+        "throughput_mib_per_second": null
+      },
+      "cancel": {
+        "runs": 1,
+        "wall_median_ms": 2,
+        "wall_max_ms": 2,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 3392,
+        "exit_code": 4,
+        "code": "cancelled",
+        "throughput_mib_per_second": null
+      },
+      "no-execution": {
+        "runs": 1,
+        "wall_median_ms": 11,
+        "wall_max_ms": 11,
+        "cpu_median_ms": 0,
+        "peak_process_rss_kib": 5604,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": null
+      },
+      "recovery": {
+        "runs": 1,
+        "wall_median_ms": 123,
+        "wall_max_ms": 123,
+        "cpu_median_ms": 120,
+        "peak_process_rss_kib": 6852,
+        "exit_code": 0,
+        "code": null,
+        "throughput_mib_per_second": null
+      }
+    },
+    "saturation_wall_ms": 135,
+    "actual_provider_failure": true,
+    "recovery_sha256": "0310fff33f83184e41a858ebc0d3c6a33fddaa2c35bf41d1e786734a737ea1a4",
+    "observed": [
+      "Exact native release binary measured 2/32/128 files, parser and candidate workloads repeated, concurrent results and recovered output identical; actual 129-file, oversize, deadline, cancellation and provider failure rejected.",
+      "Cgroup 2 CPU affinity/quota, 2 GiB memory, no swap, isolated >=4 GiB free disk; group peak recorded and no OOM kills. Actual local browser import/contradictory target label rejection and smoke prerequisite errors passed.",
+      "No measured need to change engine algorithm in this synthetic workload; no unmeasured optimization or expanded capacity claim. Existing 128-file candidate limit preserved."
+    ],
+    "scanner_ready": false
+  },
+  "hardware": {
+    "os": "Linux",
+    "kernel": "7.0.0-1018-aws",
+    "arch": "x64",
+    "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+    "node": "v24.19.0",
+    "available_cpus": 2,
+    "cpu_quota": 2,
+    "memory_max_bytes": 2147483648,
+    "swap_max_bytes": 0,
+    "free_disk_before_bytes": 4646981632,
+    "free_disk_after_bytes": 4646449152,
+    "fixture_peak_allocated_bytes": 2105344,
+    "cgroup_cpu_usec": 1195292,
+    "cgroup_memory_peak_bytes": 30269440,
+    "cgroup_oom_kills": 0
+  },
+  "limitations": [
+    "Synthetic comment-padded 4 KiB files, three repetitions and two concurrent analyses. No field-scale or full-scanner latency/throughput SLA; no true OS cold-cache measurement. CPU per-command resolution is GNU time centiseconds, RSS largest process; aggregate memory includes harness/descendants/file cache.",
+    "Target imposed by dedicated CI cgroup on Linux x86_64, not whole-machine sizing or arbitrary workload guarantee. Tested 512 KiB per candidate workload; 129 files rejected. C30 full workflow and independent release gates remain."
+  ]
+}
