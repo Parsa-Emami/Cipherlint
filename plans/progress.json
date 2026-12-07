@@ -186,10 +186,10 @@
     },
     {
       "id": "C21",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Analysis worker isolation, Linux process limits, typed fail-closed publication, local recovery and actual regression tests implemented; exact candidate CI pending. No verified evidence claimed."
     },
     {
       "id": "C22",

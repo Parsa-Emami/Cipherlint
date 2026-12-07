@@ -22,6 +22,7 @@ pub fn run(args:&[String],wire:Vec<u8>,duration:Duration,cancel:&AtomicBool)->i3
  if out.code==0&&v["status"]=="incomplete"{return error("analysis_worker_failed",3)}
  if Instant::now()>=deadline{return error("deadline_exceeded",4)}
  if io::stderr().lock().write_all(&out.stderr).is_err(){return error("io_error",3)}
- if io::stdout().lock().write_all(&out.stdout).and_then(|_|io::stdout().lock().flush()).is_err(){return 3}
+ let mut stdout=io::stdout().lock();
+ if stdout.write_all(&out.stdout).and_then(|_|stdout.flush()).is_err(){return 3}
  out.code
 }

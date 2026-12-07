@@ -47,7 +47,8 @@ test('C04 validates actual versioned reports in tab, no uploads, rejects malform
  await expect(page.getByRole('status')).toContainText('CipherLint v1 result contract valid locally');
  await page.getByLabel('Choose JSON file').setInputFiles('tests/fixtures/cipherlint/C04/invalid.json');
  await expect(page.getByRole('alert')).toContainText('invalid_contract');
- await expect(page.getByRole('status')).toHaveCount(0);
+ await expect(page.getByRole('status')).toContainText('result.json');
+ await expect(page.getByRole('alert')).toContainText('Previous preview retained');
  await page.getByLabel('Choose JSON file').setInputFiles('tests/fixtures/cipherlint/C04/partial.json');
  await expect(page.getByRole('status')).toContainText('Findings are not independently verified');
  expect(uploads).toEqual([]);
@@ -227,7 +228,7 @@ test('C21 actual generated budget outcome and failed import preserve previous pr
  await writeFile(file,(await readFile('tests/fixtures/cipherlint/C21/generated-line.py','utf8')).repeat(25000));
  const generated=spawnSync('target/debug/cipherlint',args,{input:JSON.stringify(config),timeout:20000});expect(generated.status).toBe(3);
  const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'generated.json',mimeType:'application/json',buffer:generated.stdout});
- const panel=page.getByTestId('python-syntax-outcome');await expect(panel).toContainText('incomplete');await expect(panel).toContainText('resource_limit');
+ const panel=page.getByTestId('python-syntax-outcome');await expect(panel).toContainText('incomplete');await expect(panel).toContainText('1 resource limits');
  await writeFile(file,await readFile('tests/fixtures/cipherlint/C21/safe.py'));const good=spawnSync('target/debug/cipherlint',args,{input:JSON.stringify(config),timeout:20000});expect(good.status).toBe(0);
  await page.getByLabel('Choose JSON file').setInputFiles({name:'accepted.json',mimeType:'application/json',buffer:good.stdout});await expect(panel).toContainText('parsed · 1/1 parsed');
  await writeFile(file,Buffer.alloc(config.limits.max_file_bytes+1,32));const failed=spawnSync('target/debug/cipherlint',args,{input:JSON.stringify(config),timeout:20000});expect(failed.status).toBe(3);
