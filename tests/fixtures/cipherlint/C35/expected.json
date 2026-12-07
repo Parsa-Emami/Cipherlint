@@ -1,0 +1,9 @@
+{
+  "valid": "signature_verified",
+  "tampered": "archive_mismatch",
+  "wrong_signature": "invalid_signature",
+  "wrong_signer": "untrusted_signer",
+  "replay": "stale_or_replayed_revision",
+  "expired": "expired_or_future_evidence",
+  "malformed": "invalid_evidence"
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "phase": "C35",
+  "passed": true,
+  "status": "verified_local_candidate",
+  "prior_ci": {
+    "head": "ad6b505be91af8b66c5704ad57f9010ab116454c",
+    "run": 47789269445,
+    "all_eight_workflows_passed": true,
+    "real_signed_two_revision_install": true
+  },
+  "pending": [
+    "Final evidence-only CI and merge",
+    "Maintainer production trust provisioning and authorized publication at release gate"
+  ],
+  "observed_failure": {
+    "run": 47792984598,
+    "head": "031b990e93974aa8984403fda7564ca160bb7f2b",
+    "error": "unsafe_output_path during signed prior-source install",
+    "remediation": "explicit private nested mkdir; verify exact directory set, authority permissions, writer lock and actual previous-reader scan"
+  },
+  "tested_commit": "11c19163acdb2b6a451d11bd9e3424cfff29f5c4",
+  "tested_tree": "56ca804f21acbedfd3f73ee209bbad3ee718d90e",
+  "source_identity": "sha256:b9f20b23140f21358007f036670b1718cd3a1605019c807283746ddd9c21f7ea",
+  "phase_evidence": "docs/evidence/C35.json",
+  "review": "docs/reviews/C35.json",
+  "observed_recovery": "C35_INSTALLER_RECOVERY_PASS actual_SIGKILL_staged_generation_authority actual_ENOSPC replay_rejected payload_tamper_rejected private_nested_dirs writer_lock unknown_directory_rejected",
+  "signed_upgrade_rollback": {
+    "archive_sha256": "eb8f280785a989dcd0d5e738968e8090b4ccfa892bd832fd24e91288b8ae2f5b",
+    "prior_archive_sha256": "54931b9d49f72391f80c89319e7a31e81e3031ac0be9723a79574128e84dbbd5",
+    "revision_floor": 4,
+    "source_commit": "11c19163acdb2b6a451d11bd9e3424cfff29f5c4",
+    "source_tree": "56ca804f21acbedfd3f73ee209bbad3ee718d90e",
+    "prior_commit": "ddb76e4c80b37fc11df379b5386efc0aba05213d",
+    "prior_tree": "9ff74fa8e77785ec5574355c0fcb6b17925012e6",
+    "report_sha256": "91094fd1b61b661bd3c9afbc96c2abe3ea01c19226cae54353719dbd77c2d61f",
+    "distinct_source_packages": true,
+    "distinct_engine_binaries": false,
+    "newer_report_preserved": true,
+    "newer_report_sha256": "975ffe958a27a30ed560f91514aecff79788494ef273b930b2533c844bb345cc",
+    "production_key": false
+  }
+}

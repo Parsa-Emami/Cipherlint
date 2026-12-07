@@ -312,10 +312,12 @@
     },
     {
       "id": "C35",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C35.json"
+      ],
+      "source_identity": "sha256:b9f20b23140f21358007f036670b1718cd3a1605019c807283746ddd9c21f7ea",
+      "notes": "All eight workflows passed on exact candidate; actual signed distinct-source packages (same binary), old/new report preservation, forward rollback, SIGKILL/ENOSPC, replay and private payload; cumulative self-review recorded. Production signing identity/publication not claimed."
     },
     {
       "id": "C36",
