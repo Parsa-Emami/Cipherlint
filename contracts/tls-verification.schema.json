@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:parsa:cipherlint:tls-verification:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "exit_code",
+    "scan_performed",
+    "digest",
+    "resolution",
+    "coverage",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "kind": {
+      "const": "tls-verification"
+    },
+    "status": {
+      "enum": [
+        "evaluated",
+        "incomplete"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        3
+      ]
+    },
+    "scan_performed": {
+      "const": false
+    },
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "resolution": {
+      "const": "bounded_explicit_tls_candidates"
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_count",
+        "parsed",
+        "observation_count",
+        "unresolved",
+        "finding_count",
+        "ignored_entries",
+        "unsupported_entries",
+        "suppressed_count",
+        "active_count"
+      ],
+      "properties": {
+        "file_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "parsed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "observation_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6400000
+        },
+        "finding_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "ignored_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "unsupported_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "suppressed_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "active_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "language",
+          "status",
+          "bytes",
+          "observations",
+          "unresolved",
+          "findings"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+          },
+          "language": {
+            "enum": [
+              "php",
+              "python"
+            ]
+          },
+          "status": {
+            "enum": [
+              "parsed",
+              "syntax_error",
+              "unsupported_syntax",
+              "invalid_encoding",
+              "resource_limit"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2097152
+          },
+          "observations": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "api",
+                "option",
+                "state",
+                "span",
+                "test_suppressed"
+              ],
+              "properties": {
+                "api": {
+                  "enum": [
+                    "curl_setopt",
+                    "requests.get",
+                    "requests.post"
+                  ]
+                },
+                "option": {
+                  "enum": [
+                    "peer",
+                    "host",
+                    "verify"
+                  ]
+                },
+                "state": {
+                  "enum": [
+                    "disabled",
+                    "enabled",
+                    "unknown"
+                  ]
+                },
+                "span": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start_byte",
+                    "end_byte",
+                    "start_line",
+                    "start_column",
+                    "end_line",
+                    "end_column"
+                  ],
+                  "properties": {
+                    "start_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "end_byte": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2097152
+                    },
+                    "start_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "start_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    },
+                    "end_column": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2097153
+                    }
+                  }
+                },
+                "test_suppressed": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "unresolved": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "findings": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "observation",
+                "rule_id",
+                "severity",
+                "confidence",
+                "disposition",
+                "remediation"
+              ],
+              "properties": {
+                "observation": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "rule_id": {
+                  "const": "tls-verification-disabled"
+                },
+                "severity": {
+                  "const": "high"
+                },
+                "confidence": {
+                  "const": "medium"
+                },
+                "disposition": {
+                  "enum": [
+                    "active",
+                    "suppressed_test"
+                  ]
+                },
+                "remediation": {
+                  "const": "Enable certificate and hostname verification; configure the appropriate trusted CA bundle for private or test endpoints."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

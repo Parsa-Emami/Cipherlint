@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import input from '../../../../contracts/input.schema.json' with {type:'json'};
 import result from '../../../../contracts/result.schema.json' with {type:'json'};
+import tlsVerification from '../../../../contracts/tls-verification.schema.json' with {type:'json'};
 import hashKdf from '../../../../contracts/hash-kdf.schema.json' with {type:'json'};
 import keyNonce from '../../../../contracts/key-nonce.schema.json' with {type:'json'};
 import weakRandomness from '../../../../contracts/weak-randomness.schema.json' with {type:'json'};
@@ -91,6 +92,17 @@ export function validateDomainContract(kind,text){
  if(o.context==='password_storage'){if(primitive==='fast_hash')expected.push([j,'password-fast-hash']);else if(primitive==='pbkdf2'&&Object.hasOwn(o,'iterations')&&o.iterations<=1000)expected.push([j,'password-low-work-pbkdf2']);}}
  req(f.unresolved>=unknownIterations&&f.findings.length===expected.length&&f.findings.every((x,j)=>x.observation===expected[j][0]&&x.rule_id===expected[j][1]));}
  const c=v.coverage;req(c.file_count===v.files.length&&c.parsed===parsed&&c.observation_count===count&&count<=256&&c.unresolved===unresolved&&c.finding_count===findings&&findings<=256);
+ const complete=parsed>0&&parsed===v.files.length&&unresolved===0;req(v.status===(complete?'evaluated':'incomplete')&&v.exit_code===(complete?0:3));}
+ else if(kind==='tls-verification'){
+ shape(v,tlsVerification);let parsed=0,count=0,unresolved=0,findings=0,suppressed=0;
+ for(let i=0;i<v.files.length;i++){const f=v.files[i];req(pathOk(f.path)&&f.path.split('/').length<=32&&f.path.endsWith(f.language==='php'?'.php':'.py')&&(i===0||v.files[i-1].path<f.path));if(f.status==='parsed')parsed++;else req(f.observations.length===0&&f.findings.length===0&&f.unresolved===0);
+ count+=f.observations.length;unresolved+=f.unresolved;findings+=f.findings.length;const expected=[];let unknown=0;
+ for(let j=0;j<f.observations.length;j++){const o=f.observations[j],s=o.span;req((o.api==='curl_setopt')===(f.language==='php')&&(f.language==='php'?['peer','host'].includes(o.option):o.option==='verify')&&s.start_byte<s.end_byte&&s.end_byte<=f.bytes&&(s.start_line<s.end_line||s.start_line===s.end_line&&s.start_column<=s.end_column));
+ if(o.state==='unknown')unknown++;
+ if(o.test_suppressed)req(o.state==='disabled'&&f.path.split('/').some(p=>p==='test'||p==='tests'));
+ if(o.state==='disabled'){if(o.test_suppressed)suppressed++;expected.push([j,o.test_suppressed?'suppressed_test':'active']);}}
+ req(f.unresolved>=unknown&&f.findings.length===expected.length&&f.findings.every((x,j)=>x.observation===expected[j][0]&&x.disposition===expected[j][1]));}
+ const c=v.coverage;req(c.file_count===v.files.length&&c.parsed===parsed&&c.observation_count===count&&count<=256&&c.unresolved===unresolved&&c.finding_count===findings&&findings<=256&&c.suppressed_count===suppressed&&c.active_count===findings-suppressed);
  const complete=parsed>0&&parsed===v.files.length&&unresolved===0;req(v.status===(complete?'evaluated':'incomplete')&&v.exit_code===(complete?0:3));}
  else if(kind==='cli-error'){shape(v,cliError);const expected=['cancelled','deadline_exceeded'].includes(v.code)?4:['io_error','missing_prerequisite','provider_unavailable','scanner_unavailable','unsafe_source_path','permission_denied','source_changed','file_limit','file_size_limit','total_size_limit'].includes(v.code)?3:2;req(v.exit_code===expected);}
  else fail('invalid_contract');
