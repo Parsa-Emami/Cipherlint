@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "4ef5407f43d8191e43e7325a6b8ec610ec405449",
+  "base_commit": "52632d68cdbc7b4bcba5a5a845d44f10540b692e",
   "tested_commit": "ad0ada762f2fdf4d6d17fc8726b95914640e50cd",
   "tested_tree": "c94a7cca2bde9f6e032b86e3ab19b3502da9f2a8",
   "tested_source_identity": "sha256:88d2c0894e58d6ef474b1396fdffccff34e43fba002b9eaf5d0a002abdc79065",
@@ -38,7 +38,9 @@
   ],
   "current_core_ready": true,
   "next_task": "C31",
-  "blockers": [],
+  "blockers": [
+    "C31 full package CI, independent target builds, actual recovery and installed browser acceptance, source-bound evidence pending"
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -92,5 +94,5 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891493"
     }
   ],
-  "continuation": "C31 complete reproducible OSS source/engine/web/rules package, SBOM/notices/checksums/provenance and actual transaction recovery. C35 and C40 cumulative gates remain; C36 independent install, C39 evidence gate and C40 authorized publication. Local CLI readiness is not browser/network scanner or published release."
+  "continuation": "Validate exact candidate CI and all C31 negative cases; record C31 evidence only after actual success. C30 merged via PR42. C31 is not official OSS publication."
 }

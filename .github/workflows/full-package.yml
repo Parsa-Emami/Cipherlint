@@ -1,0 +1,56 @@
+name: full-package
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: full-package-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  reproducibility-and-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts --no-fund
+      - run: rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
+      - run: cargo +1.99.1 fetch --locked --target x86_64-unknown-linux-gnu
+      - name: Two independent clean target builds
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/c31"
+          sh scripts/package.sh build --output "$RUNNER_TEMP/c31/first"
+          sh scripts/package.sh build --output "$RUNNER_TEMP/c31/second"
+          cd "$RUNNER_TEMP/c31"
+          cmp first/cipherlint-0.1.0-linux-x86_64-full.zip second/cipherlint-0.1.0-linux-x86_64-full.zip
+          cmp first/SHA256SUMS.txt second/SHA256SUMS.txt
+          (cd first && sha256sum --strict -c SHA256SUMS.txt)
+      - name: Actual crash replay, disk failure and installed scanner
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/c31"
+          archive=cipherlint-0.1.0-linux-x86_64-full.zip
+          sha="$(sha256sum "$base/first/$archive" | cut -d' ' -f1)"
+          sh scripts/package.sh verify --archive "$base/first/$archive" --sha256 "$sha"
+          volume=$(mktemp -d)
+          sudo mount -t tmpfs -o size=2m,mode=0700,uid=$(id -u),gid=$(id -g) tmpfs "$volume"
+          trap 'sudo umount "$volume"; rmdir "$volume"' EXIT
+          /usr/bin/python3 -I -B tests/release/full-package.py --archive "$base/first/$archive" --second "$base/second/$archive" --sha256 "$sha" --commit "$(git rev-parse HEAD)" --tree "$(git rev-parse HEAD^{tree})" --disk "$volume" --extract "$base/installed" --report "$base/report.json"
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Actual relocated packaged web viewer without setup or rebuild
+        run: node tests/release/full-package-browser.mjs "$RUNNER_TEMP/c31/installed" "$RUNNER_TEMP/c31/report.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c31-full-local-candidate
+          path: ${{ runner.temp }}/c31/first/
+          if-no-files-found: error
+          retention-days: 7
