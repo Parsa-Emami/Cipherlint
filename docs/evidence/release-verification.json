@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "phase": "C35",
+  "status": "candidate_preflight_only",
+  "passed": false,
+  "trust": "Independent operator-provisioned Ed25519 SPKI SHA-256 fingerprint; no production key enrolled",
+  "revision": "Caller-supplied trusted floor; durable acceptance is not implemented",
+  "verification": "Detached signature over canonical evidence binds archive hash and size, target, source commit/tree, revision and validity window",
+  "pending": [
+    "C34 verified dependency",
+    "actual CI results",
+    "production trust provisioning",
+    "C31 full archive manifest binding and verified installation",
+    "durable revision state and data-safe upgrade/rollback",
+    "actual crash and disk-full recovery",
+    "C01-C35 cumulative review",
+    "source-bound C35 evidence"
+  ]
+}
