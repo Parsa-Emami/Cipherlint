@@ -1,0 +1,12 @@
+{
+  "schema_version": "1",
+  "rules": [
+    {
+      "id": "tls-verification-disabled",
+      "role": "tls",
+      "origin": "literal",
+      "summary": "none",
+      "requires": []
+    }
+  ]
+}

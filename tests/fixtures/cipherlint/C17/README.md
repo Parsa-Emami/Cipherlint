@@ -1,0 +1,1 @@
+Synthetic Apache-2.0 fixtures. Never execute the source. Suppression requires an exact standalone annotation immediately before a direct call in an explicit test directory; suppressed findings remain visible. Positive and negative cases are limited to the supported syntax profile.

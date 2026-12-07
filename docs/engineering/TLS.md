@@ -1,0 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# C17 explicit TLS verification candidates (acceptance pending)
+
+The bounded AST recognizes direct `requests.get` / `requests.post` calls with an explicit literal verify flag after a conservative module import check, and PHP `curl_setopt` with explicit certificate/hostname verification options. Dynamic values, ambiguous arguments, and shadowed APIs are unresolved. A non-finding is not proof of secure TLS. Explicit test suppression requires an exact standalone immediately preceding comment (`# cipherlint: suppress-tls-test` or `// cipherlint: suppress-tls-test`) and a test directory component. Suppressed findings remain visible with remediation; no global suppression. The rules use the existing finite compiler and typed observations. No source execution, no network calls or raw source material in findings. C17 remains unverified until C16 evidence and complete C17 source-bound acceptance are recorded.
