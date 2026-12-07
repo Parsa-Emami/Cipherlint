@@ -6,7 +6,7 @@ On Linux, create a fresh installation authority under an existing owner-private 
 
 Rollback is a forward-authorized activation: obtain a fresh signature for the older compatible archive with a revision above the persistent floor, verify the latest data using its reader in a separate private environment, stop writers, retain the current data, then use `rollback` instead of `install` with `--compatibility-confirmed`. This flag is an explicit operator attestation, not an automated compatibility guarantee. Never restore old authority or old report data. No destructive data migration or automatic process restart.
 
-CI builds the fixed accepted C33 source and the current source, tests both real artifacts with ephemeral signatures, retains a report written after upgrade during rollback, and exercises SIGKILL at three boundaries and actual ENOSPC. Distinct source packages may have identical engine binaries; tests do not certify arbitrary format changes or a production signing identity. New checks remain pending until actual CI results. C34 remains a prerequisite. No source-build path is removed.
+CI builds the fixed accepted C33 source and the current source, tests both real artifacts with ephemeral signatures, retains a report written after upgrade during rollback, and exercises SIGKILL at three boundaries and actual ENOSPC. Distinct source packages may have identical engine binaries; tests do not certify arbitrary format changes or a production signing identity. Actual candidate tests passed on the recorded source tree; see [C35 evidence](../evidence/C35.json) and [cumulative review](../reviews/C35.json). C34 is verified and merged. No source-build path is removed.
 
 ## Offline signing
 
