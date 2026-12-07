@@ -204,3 +204,18 @@ test('C19 browser downloads local JSON and equivalent SARIF without sending repo
  const [sarifDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download SARIF 2.1.0'}).click()]);expect(sarifDownload.suggestedFilename()).toBe('cipherlint.sarif');const actual=JSON.parse(await readFile((await sarifDownload.path())!,'utf8'));const expected=JSON.parse(s.stdout.toString());delete expected.runs[0].tool.driver.version;expect(actual).toEqual(expected);expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('C20 historical baseline shows rationale and rejects inconsistent suppression locally',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c20-browser-'));try{
+ await mkdir(join(root,'src'));await writeFile(join(root,'src','unsafe.py'),await readFile('tests/fixtures/cipherlint/C20/unsafe.py'));
+ const pack=spawnSync('target/debug/cipherlint',['findings-digest'],{timeout:10000});expect(pack.status).toBe(0);const config=JSON.parse(await readFile('tests/fixtures/cipherlint/C20/config.json','utf8'));config.rule_pack_digest=pack.stdout.toString().trim();
+ const args=['check-findings','--config','-','--root',root,'--baseline'];const input={schema_version:'1',config,key:'ab'.repeat(32),entries:[] as object[]};
+ const first=spawnSync('target/debug/cipherlint',args,{input:JSON.stringify(input),timeout:20000});expect(first.status).toBe(0);const v=JSON.parse(first.stdout.toString()),f=v.report.findings[0];
+ input.entries=[{finding_id:f.id,pack_digest:f.pack_digest,content_mac:v.baseline.decisions[0].content_mac,rationale:'Reviewed temporary exception',expires_at:v.baseline.evaluated_at+3600}];
+ const p=spawnSync('target/debug/cipherlint',args,{input:JSON.stringify(input),timeout:20000});expect(p.status).toBe(0);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'baseline.json',mimeType:'application/json',buffer:p.stdout});
+ const panel=page.getByTestId('baseline-outcome');await expect(panel).toContainText('0 active · 1 suppressed');await panel.locator('summary').first().click();await expect(panel).toContainText('Reviewed temporary exception');await expect(panel).toContainText('Historical evaluation');
+ const bad=JSON.parse(p.stdout.toString());bad.baseline.active_count=1;await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
