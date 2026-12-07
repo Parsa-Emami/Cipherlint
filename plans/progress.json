@@ -321,10 +321,12 @@
     },
     {
       "id": "C36",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C36.json"
+      ],
+      "source_identity": "sha256:ebea9ee9be06c4cf1293ebd7a49c0dae64f24a49dbc53c143f13915d1a1ff529",
+      "notes": "Nine successful workflows, dedicated fresh Ubuntu runner with cold application caches and pinned tools, actual public guide and five engine scans, typed browser/SARIF/baseline/restart/restore, missing Rustup and actual provider outage. Observed 39815 ms excluding host prerequisite provisioning; no independent human or public release claim."
     },
     {
       "id": "C37",

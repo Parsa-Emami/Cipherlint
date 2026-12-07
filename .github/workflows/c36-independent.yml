@@ -1,0 +1,45 @@
+name: independent-onboarding
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: c36-independent-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  independent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - name: Install documented pinned host prerequisites only
+        run: |
+          set -eu
+          npm pack npm@11.9.0 --pack-destination "$RUNNER_TEMP"
+          node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";const l=JSON.parse(fs.readFileSync("docs/engineering/toolchain-lock.json"));const a=fs.readFileSync(process.env.RUNNER_TEMP+"/npm-11.9.0.tgz");if("sha512-"+crypto.createHash("sha512").update(a).digest("base64")!==l.npm.integrity)process.exit(1);'
+          npm install --prefix "$RUNNER_TEMP/c36-npm" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/npm-11.9.0.tgz"
+          rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
+          command -v cc
+          python3 --version
+          /usr/bin/sha256sum --version
+      - name: Independent fresh clone through public guide and actual negative acceptance
+        run: |
+          set -euo pipefail
+          export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
+          export PATH="$HOME/.cargo/bin:$PATH"
+          export HOME="$(mktemp -d)"
+          trap 'rm -rf "$HOME"' EXIT
+          export CARGO_HOME="$HOME/cargo"
+          export C36_COLD_NPM_CACHE="$HOME/npm-cache"
+          export npm_config_cache="$HOME/launcher-cache"
+          mkdir -m 700 "$CARGO_HOME" "$C36_COLD_NPM_CACHE" "$npm_config_cache"
+          node "$RUNNER_TEMP/c36-npm/node_modules/npm/bin/npm-cli.js" run test:clone -- --independent

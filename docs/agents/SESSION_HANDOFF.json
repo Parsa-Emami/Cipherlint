@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "c9a78730a0fbebec3ec23f7fd17c8f79589b7d53",
-  "tested_commit": "11c19163acdb2b6a451d11bd9e3424cfff29f5c4",
-  "tested_tree": "56ca804f21acbedfd3f73ee209bbad3ee718d90e",
-  "tested_source_identity": "sha256:b9f20b23140f21358007f036670b1718cd3a1605019c807283746ddd9c21f7ea",
+  "base_commit": "fc6640e43495aa34a3fd25ca4f59cefc0a532104",
+  "tested_commit": "7f6713cf4078747c939dcb8e613082ed2aa406a2",
+  "tested_tree": "09c6ad928818fc9602226a35f631832a4cb3e1d9",
+  "tested_source_identity": "sha256:ebea9ee9be06c4cf1293ebd7a49c0dae64f24a49dbc53c143f13915d1a1ff529",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -39,55 +39,61 @@
     "C32",
     "C33",
     "C34",
-    "C35"
+    "C35",
+    "C36"
   ],
   "current_core_ready": true,
-  "next_task": "C36",
+  "next_task": "C37",
   "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
-      "command": "Pinned binary CI clean checkout and source proof",
+      "command": "Native package acceptance",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746270"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599989"
     },
     {
       "command": "Repository contract validation",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746222"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599979"
     },
     {
-      "command": "npm run validate:plan; Python plan validation",
+      "command": "cargo test --workspace --locked --offline; runtime, storage, real provider, ENOSPC and browser regressions",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746309"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799600008"
     },
     {
-      "command": "Pinned resource and lock validation",
+      "command": "Pinned resource verification",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746208"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599981"
     },
     {
-      "command": "cargo test --workspace --locked --offline; real runtime/storage/provider/ENOSPC/browser integration",
+      "command": "Full reproducible package; C35 signed upgrade rollback and real crash/ENOSPC; packaged browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746266"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599948"
     },
     {
-      "command": "npm test (43 passed); contracts, storage, 33 Chromium tests, clean transport clone and guide walkthrough",
+      "command": "npm run validate:plan and Python plan validation",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746254"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599976"
     },
     {
-      "command": "Native package real installed engine acceptance",
+      "command": "npm test; npm run test:browser (33 passed); npm run test:clone; npm run package:web",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746197"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799600277"
     },
     {
-      "command": "Two independent clean full builds; actual signed old/current install, rollback and recovery, packaged browser",
+      "command": "npm run test:clone -- --independent; cold application caches; exact guide; real engine and browser; actual missing Rustup and provider outage",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47793746274"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599943"
+    },
+    {
+      "command": "Pinned binary CI",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799600011"
     }
   ],
-  "continuation": "C35 source-bound technical acceptance recorded; final evidence/documentation CI required before merge. C36 independent clone-to-value must start from verified merged C35, not the older preparation branch. Production signing key provisioning and public release are later maintainer-authorized release work.",
+  "continuation": "C36 technical acceptance verified on exact tested merge candidate. Final evidence commit CI required before merge; C37 starts from merged C36. No independent human, customer demand, production signing or publication claim.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
@@ -174,5 +180,65 @@
     },
     "installer_recovery_marker": "C35_INSTALLER_RECOVERY_PASS actual_SIGKILL_staged_generation_authority actual_ENOSPC replay_rejected payload_tamper_rejected private_nested_dirs writer_lock unknown_directory_rejected",
     "production_key": false
+  },
+  "c36_observed_ci": {
+    "head": "7936c102a7832e645dd65cc03ff0b414cbccb65f",
+    "tested_commit": "7f6713cf4078747c939dcb8e613082ed2aa406a2",
+    "tested_tree": "09c6ad928818fc9602226a35f631832a4cb3e1d9",
+    "source_identity": "sha256:ebea9ee9be06c4cf1293ebd7a49c0dae64f24a49dbc53c143f13915d1a1ff529",
+    "workflow_runs": [
+      47799599989,
+      47799599979,
+      47799600008,
+      47799599981,
+      47799599948,
+      47799599976,
+      47799600277,
+      47799599943,
+      47799600011
+    ],
+    "independent_job": 146561972646,
+    "durations": {
+      "clone_ms": 77,
+      "setup_ms": 16281,
+      "doctor_ms": 108,
+      "browser_prerequisites_ms": 17807,
+      "guide_ms": 175,
+      "startup_ms": 168,
+      "browser_ms": 4005,
+      "provider_negative_ms": 847,
+      "total_ms": 39815
+    },
+    "negative_cases": [
+      {
+        "case": "missing_rustup",
+        "exit": 1,
+        "diagnostic": "Setup failed at rustup run 1.99.1 cargo build",
+        "marker_absent": true
+      },
+      {
+        "case": "actual_hash_provider_unavailable",
+        "exit": 3,
+        "diagnostic": "provider_unavailable",
+        "browser_not_ready": true,
+        "old_data_preserved": true
+      },
+      {
+        "case": "malformed_source",
+        "exit": 3,
+        "diagnostic": "syntax_error"
+      },
+      {
+        "case": "malformed_config",
+        "exit": 2,
+        "validated_by": "C30 browser assertions"
+      },
+      {
+        "case": "missing_scan_root",
+        "exit": 3,
+        "validated_by": "C30 browser assertions"
+      }
+    ],
+    "scope": "separate dedicated fresh runner; empty application dependency caches; documented source setup and local workflow; not independent human contributor"
   }
 }
