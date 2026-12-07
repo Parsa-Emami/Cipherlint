@@ -37,7 +37,12 @@ try{
  seal(1,archive,'a'.repeat(40));assert.equal(run(flags(),2).code,'source_identity_mismatch');assert.equal(state().floor,0);
  seal(1,priorArchive,priorCommit,priorTree);const first=run(flags(priorArchive));assert.equal(state().floor,1);
  const exe=join(first.payload,'target/debug/cipherlint');
- const b=readFileSync(report,'utf8');
+ const oldRoot=join(d,'old-source');mkdirSync(oldRoot);mkdirSync(join(oldRoot,'src'));
+ writeFileSync(join(oldRoot,'src','case.py'),readFileSync(join(first.payload,'examples','unsafe.py')));
+ const priorScan=call(exe,['scan','--config','-','--root',oldRoot],readFileSync(join(first.payload,'examples','config.json'),'utf8'));
+ assert.equal(priorScan.status,1,priorScan.stderr);
+ const b=priorScan.stdout;assert.equal(JSON.parse(b).findings.length,1);
+ assert.ok(JSON.parse(readFileSync(report,'utf8')).findings.length===1);
  const put=(bin,op,id,bytes=b)=>{const x=call(bin,['storage','put',store,op,id],bytes);assert.equal(x.status,0,x.stderr);};
  const get=(bin,id,bytes=b)=>{const x=call(bin,['storage','get',store,id]);assert.equal(x.status,0,x.stderr);assert.equal(x.stdout,bytes);};
  put(exe,'c35-old-op','c35-old-report');
@@ -53,6 +58,8 @@ try{
  put(newExe,'c35-new-op','c35-new-report',latest);get(exe,'c35-new-report',latest);
  seal(1,priorArchive,priorCommit,priorTree);assert.equal(run(flags(priorArchive),2).code,'stale_or_replayed_revision');assert.equal(state().floor,2);
  seal(3,priorArchive,priorCommit,priorTree);
+ const withoutConfirmation=call('/usr/bin/python3',['-I','-B','scripts/install-release.py',...flags(priorArchive,root,'rollback')]);
+ assert.equal(withoutConfirmation.status,2);assert.equal(state().floor,2);
  const rolled=run([...flags(priorArchive,root,'rollback'),'--compatibility-confirmed']);
  assert.equal(rolled.status,'rollback_candidate');assert.equal(state().floor,3);
  const rolledExe=join(rolled.payload,'target/debug/cipherlint');

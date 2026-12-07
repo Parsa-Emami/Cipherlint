@@ -13,7 +13,8 @@ def locked(root):
     try:
         st=os.fstat(fd)
         need(stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid() and st.st_nlink==1 and not st.st_mode&0o077,"unsafe_lock")
-        fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        try:fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:raise pkg.Failure("writer_busy")
         return fd
     except BaseException:
         os.close(fd);raise
@@ -34,7 +35,9 @@ def initialize(root,fingerprint):
     try:publish_state(root,{"schema_version":1,"signer":fingerprint,"floor":0,"active":None})
     finally:os.close(fd)
 def load(root):
-    v=pkg.decode(pkg.read(root/"state.json",16384))
+    state=root/"state.json";s=state.lstat()
+    need(stat.S_ISREG(s.st_mode) and s.st_uid==os.getuid() and s.st_nlink==1 and stat.S_IMODE(s.st_mode)==0o600,"unsafe_authority")
+    v=pkg.decode(pkg.read(state,16384))
     need(isinstance(v,dict) and set(v)=={"schema_version","signer","floor","active"} and v["schema_version"]==1 and isinstance(v["signer"],str) and re.fullmatch("[a-f0-9]{64}",v["signer"]) and type(v["floor"]) is int and 0<=v["floor"]<=9007199254740991,"invalid_authority")
     a=v["active"]
     if v["floor"]==0:need(a is None,"invalid_authority")
@@ -47,18 +50,34 @@ def load(root):
         need(m["source_commit"]==a["source_commit"] and m["source_tree"]==a["source_tree"],"source_identity_mismatch")
         verify_payload(generation/"payload",data)
     return v
+def private_dir(path):
+    pkg.private(path)
+    need(stat.S_IMODE(path.lstat().st_mode)==0o700,"unsafe_payload_directory")
+def mkdir_payload(payload,parent):
+    # pathlib parents=True applies its mode only to the final directory.
+    current=payload
+    for part in parent.relative_to(payload).parts:
+        current=current/part
+        try:current.mkdir(mode=0o700)
+        except FileExistsError:pass
+        private_dir(current)
+def walk_error(error):raise error
 def verify_payload(payload,data):
-    pkg.private(payload)
+    private_dir(payload)
     actual=set()
-    for directory,dirs,files in os.walk(payload,followlinks=False):
+    expected_dirs={p.as_posix() for name in data for p in Path(name).parents if p!=Path(".")}
+    actual_dirs=set()
+    for directory,dirs,files in os.walk(payload,followlinks=False,onerror=walk_error):
         for name in dirs:
-            p=Path(directory)/name;pkg.private(p)
+            p=Path(directory)/name;private_dir(p)
+            actual_dirs.add(p.relative_to(payload).as_posix())
         for name in files:
             p=Path(directory)/name;rel=p.relative_to(payload).as_posix();actual.add(rel)
             need(rel in data,"unexpected_payload")
             s=p.lstat();mode=0o500 if rel=="target/debug/cipherlint" else 0o400
             need(stat.S_ISREG(s.st_mode) and s.st_uid==os.getuid() and s.st_nlink==1 and stat.S_IMODE(s.st_mode)==mode and pkg.read(p,pkg.LIMIT)==data[rel],"installed_payload_changed")
     need(actual==set(data),"missing_payload")
+    need(actual_dirs==expected_dirs,"unexpected_payload_directory")
 def verify_generation(dest,stage,data):
     pkg.private(dest)
     names={"archive.zip","evidence.json","signature","key.pem","payload"}
@@ -102,7 +121,7 @@ def install(root,archive,evidence,signature,key,checkpoint=lambda _:None,rollbac
         else:
             payload=stage/"payload";payload.mkdir(mode=0o700)
             for name,b in data.items():
-                p=payload/name;p.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+                p=payload/name;mkdir_payload(payload,p.parent)
                 pkg.write(p,b,0o500 if name=="target/debug/cipherlint" else 0o400)
             verify_payload(payload,data)
             for directory,_,_ in os.walk(payload,topdown=False):pkg.sync(Path(directory))

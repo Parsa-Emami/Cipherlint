@@ -2,7 +2,7 @@
   "schema_version": 1,
   "phase": "C35",
   "passed": false,
-  "status": "upgrade_rollback_recovery_candidate_pending_ci",
+  "status": "ci_failure_remediated_pending_retest",
   "prior_ci": {
     "head": "ad6b505be91af8b66c5704ad57f9010ab116454c",
     "run": 47789269445,
@@ -14,5 +14,11 @@
     "new source package build and real rollback/recovery CI",
     "production signing identity",
     "cumulative C01-C35 review and source-bound phase evidence"
-  ]
+  ],
+  "observed_failure": {
+    "run": 47792984598,
+    "head": "031b990e93974aa8984403fda7564ca160bb7f2b",
+    "error": "unsafe_output_path during signed prior-source install",
+    "remediation": "explicit private nested mkdir; verify exact directory set, authority permissions, writer lock and actual previous-reader scan"
+  }
 }

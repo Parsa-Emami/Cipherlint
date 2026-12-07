@@ -43,8 +43,8 @@
   "current_core_ready": true,
   "next_task": "C35",
   "blockers": [
-    "Integrated C35 candidate CI pending; mandatory C01-C35 cumulative review and canonical evidence not yet complete.",
-    "Production release identity not provisioned; CI uses ephemeral test keys."
+    "C35 prior full-package CI failed on unsafe_output_path; remediation committed and requires fresh CI.",
+    "Mandatory C01-C35 cumulative review and exact source-bound evidence pending."
   ],
   "protected_paths_changed": [],
   "commands": [
@@ -89,7 +89,7 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47789047118"
     }
   ],
-  "continuation": "C34 verified and merged. Complete C35 actual distinct-source signed installation, newer report preservation, forward-authorized rollback, crash and disk-full acceptance, and cumulative review before verification. Do not publish a release.",
+  "continuation": "Retest the corrected private installer, real prior/current scanner, newer report rollback, SIGKILL, ENOSPC and all cumulative workflows before C35 acceptance.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
