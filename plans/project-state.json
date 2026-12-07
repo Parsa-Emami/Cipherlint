@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "8020e44a5598b916a0da4cddba9d713033564669",
+  "reviewed_commit": "ba85bc348bd1e6debb8f712cefa23f993aa3fe40",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -62,10 +62,11 @@
     "isolated analysis worker with Linux per-process address-space/CPU limits and supervised wall deadline",
     "bounded worker output, generated AST failure and local preview preservation",
     "dedicated local report viewer with filters, matched facts, coverage and transactional import",
-    "pinned binary CI adapter with exact source build, separate artifact verification and local SARIF policy exits"
+    "pinned binary CI adapter with exact source build, separate artifact verification and local SARIF policy exits",
+    "versioned 56-case synthetic quality benchmark, actual per-rule/language/split metrics and local viewer"
   ],
   "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, rule compiler, RNG, key/nonce, hash/KDF, TLS, stable finding IDs, JSON/SARIF and expiring baseline verified; full scanner pending; bounded Linux analysis worker verified",
-  "next_task": "C24",
+  "next_task": "C25",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }
