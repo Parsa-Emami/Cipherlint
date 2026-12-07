@@ -240,10 +240,12 @@
     },
     {
       "id": "C27",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Direct loopback authority, read admission, environment minimization, security matrix and real negative UAT committed. Exact CI and evidence pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C27.json"
+      ],
+      "source_identity": "sha256:a8d255517cf26a82e133f0613e8ab3eacd721c9018bfb5b2509d2c925119149c",
+      "notes": "Actual C27 negative UAT, UID/provider boundary, grant expiry/replay, browser and all seven cumulative workflows passed."
     },
     {
       "id": "C28",
