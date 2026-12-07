@@ -12,6 +12,7 @@ mod randomness_frontend;
 mod key_nonce_frontend;
 mod hash_kdf_frontend;
 mod tls_frontend;
+mod findings_frontend;
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
@@ -85,14 +86,15 @@ fn serve() -> Result<(), String> {
 fn main() {
     let os_args: Vec<_> = std::env::args_os().skip(1).collect();
     let args: Vec<String> = match os_args.into_iter().map(|a|a.into_string()).collect::<Result<_,_>>() {Ok(a)=>a,Err(_)=>std::process::exit(scan_cli::invalid_arguments())};
-    if matches!(args.first().map(String::as_str),Some("discover"|"parse-php"|"parse-python"|"crypto-ir"|"data-flow"|"evaluate-rules"|"check-randomness"|"check-key-nonce"|"check-hash-kdf"|"check-tls")){std::process::exit(discovery::run(&args));}
+    if matches!(args.first().map(String::as_str),Some("discover"|"parse-php"|"parse-python"|"crypto-ir"|"data-flow"|"evaluate-rules"|"check-randomness"|"check-key-nonce"|"check-hash-kdf"|"check-tls"|"check-findings")){std::process::exit(discovery::run(&args));}
+    if args.first().map(String::as_str)==Some("findings-digest"){std::process::exit(findings_frontend::digest_cli(&args));}
     if args.first().map(String::as_str)==Some("tls-digest"){std::process::exit(tls_frontend::digest_cli(&args));}
     if args.first().map(String::as_str)==Some("hash-kdf-digest"){std::process::exit(hash_kdf_frontend::digest_cli(&args));}
     if args.first().map(String::as_str)==Some("compile-rules"){std::process::exit(rule_frontend::compile_cli(&args));}
     if matches!(args.first().map(String::as_str),Some("scan"|"policy")){std::process::exit(scan_cli::run(&args));}
     let result = match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["--version"] => { println!("cipherlint {VERSION}"); Ok(()) }
-        ["--help"] => { println!("CipherLint {VERSION}\nUsage: cipherlint --version | --help | serve | validate input|result | storage put ROOT OP OBJECT | storage get ROOT OBJECT | scan --config - --root DIR [--fail-on LEVEL] [--cancel] | discover --config - --root DIR [--ignore PREFIX] [--cancel] | parse-php --config - --root DIR [--ignore PREFIX] [--cancel] | parse-python --config - --root DIR [--ignore PREFIX] [--cancel] | crypto-ir --config - --root DIR [--ignore PREFIX] [--cancel] | data-flow --config - --root DIR [--ignore PREFIX] [--cancel] | compile-rules --pack -|builtin|randomness|key-nonce [--cancel] | evaluate-rules --config - --root DIR [--ignore PREFIX] [--cancel] | check-randomness --config - --root DIR [--ignore PREFIX] [--cancel] | check-key-nonce --config - --root DIR [--ignore PREFIX] [--cancel] | tls-digest | check-tls --config - --root DIR [--ignore PREFIX] [--cancel] | hash-kdf-digest | check-hash-kdf --config - --root DIR [--ignore PREFIX] [--cancel] | policy --report - [--fail-on LEVEL] [--cancel]\nValidation reads bounded JSON metadata from stdin; scanning is not available. Policy evaluates imported reports only; no source execution."); Ok(()) }
+        ["--help"] => { println!("CipherLint {VERSION}\nUsage: cipherlint --version | --help | serve | validate input|result | storage put ROOT OP OBJECT | storage get ROOT OBJECT | scan --config - --root DIR [--fail-on LEVEL] [--cancel] | discover --config - --root DIR [--ignore PREFIX] [--cancel] | parse-php --config - --root DIR [--ignore PREFIX] [--cancel] | parse-python --config - --root DIR [--ignore PREFIX] [--cancel] | crypto-ir --config - --root DIR [--ignore PREFIX] [--cancel] | data-flow --config - --root DIR [--ignore PREFIX] [--cancel] | compile-rules --pack -|builtin|randomness|key-nonce [--cancel] | evaluate-rules --config - --root DIR [--ignore PREFIX] [--cancel] | check-randomness --config - --root DIR [--ignore PREFIX] [--cancel] | check-key-nonce --config - --root DIR [--ignore PREFIX] [--cancel] | findings-digest | check-findings --config - --root DIR [--ignore PREFIX] [--cancel] | tls-digest | check-tls --config - --root DIR [--ignore PREFIX] [--cancel] | hash-kdf-digest | check-hash-kdf --config - --root DIR [--ignore PREFIX] [--cancel] | policy --report - [--fail-on LEVEL] [--cancel]\nValidation reads bounded JSON metadata from stdin; scanning is not available. Policy evaluates imported reports only; no source execution."); Ok(()) }
         ["serve"] => serve(),
         ["storage", "put", root, op, object] => std::process::exit(storage::put(root, op, object)),
         ["storage", "get", root, object] => std::process::exit(storage::get(root, object)),
