@@ -57,7 +57,7 @@ await suite('rust',()=>{
  const log=run('cargo',['test','--workspace','--locked','--offline']);
  const counts=[...log.matchAll(/test result: ok\. (\d+) passed; 0 failed; 0 ignored/g)].map(m=>+m[1]);
  assert(counts.reduce((a,b)=>a+b,0)>=104&&counts.filter(n=>n>0).length>=6,'Missing Rust suites');
- const fuzz=run('cargo',['test','-p','cipherlint-core','--locked','--offline','--test','regressions','--','--nocapture']);assert(fuzz.includes('C25_PARSER_FUZZ_PASS seed=25c1202612070001 cases=768'),'Missing C25 actual fuzz campaign');return log+fuzz;
+ const fuzz=run('cargo',['test','-p','cipherlint-core','--locked','--offline','--test','regressions','--','--nocapture']);assert(fuzz.includes('C25_PARSER_FUZZ_PASS seed=25c1202612070001 cases=768'),'Missing C25 actual fuzz campaign');const c38=run('cargo',['test','-p','cipherlint-core','--locked','--offline','--lib','portable::tests::c38_','--','--nocapture']);for(const phase of ['staged','blob_published','manifest_staged','manifest_published','lost_ack'])assert(c38.includes('C38_SIGKILL_BOUNDARY_PASS phase='+phase+' '),'Missing actual C38 SIGKILL phase '+phase);for(const kind of ['records','bytes'])assert(c38.includes('C38_LOGICAL_QUOTA_PASS kind='+kind+' '),'Missing actual C38 quota '+kind);return log+fuzz+c38;
 });
 await suite('runtime-lifecycle',()=>{const log=tap(['tests/web/local-launch.test.mjs','tests/web/engine-readiness.test.mjs','tests/web/network-boundaries.test.mjs'],13);assert(log.includes('C32_REAL_HTTP_RESTART_PASS')&&log.includes('C32_REAL_NON_LOOPBACK_DENIAL_PASS'),'Missing C32 real socket acceptance');assert(log.includes('C29_ACTUAL_READINESS_STORAGE_RESTART_PASS')&&log.includes('C29_WEB_BOUNDARY_PASS'),'Missing C29 actual readiness');return log;});
 await suite('contracts',async()=>{
@@ -83,7 +83,7 @@ await suite('browser',()=>{
  assert(Number(log.match(/(?:^|\n)\s*(\d+) passed \(/)?.[1])  >=33,'Missing browser domain tests');assert(log.includes('C34_REAL_ENGINE_UNAVAILABLE_INERT_TABLE_PASS'),'Missing C34 actual unavailable-engine inert table');assert(log.includes('C33_VIEWPORT_COMPATIBILITY_PASS')&&log.includes('"width":360')&&log.includes('"width":1440'),'Missing C33 actual viewport acceptance');assert(log.includes('C30_CLONE_TO_VALUE_PASS'),'Missing C30 actual local workflow');assert(log.includes('C22 actual findings stay local')&&log.includes('C22 rejects invalid imports')&&log.includes('C22 cancelled and superseded'),'Missing C22 privacy tests');return log;
 });
 const fixtures=new Map();
-for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15','C16','C17','C18','C19','C20','C21','C22','C23','C24','C25','C26','C27','C28','C29','C30','C31','C32','C33','C34']){
+for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15','C16','C17','C18','C19','C20','C21','C22','C23','C24','C25','C26','C27','C28','C29','C30','C31','C32','C33','C34','C35','C36','C37','C38']){
  const dir='tests/fixtures/cipherlint/'+phase;
  for(const name of (await readdir(resolve(root,dir))).sort())fixtures.set(dir+'/'+name,await readFile(resolve(root,dir,name)));
 }

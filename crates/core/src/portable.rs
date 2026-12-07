@@ -241,4 +241,72 @@ mod tests{
    assert_eq!(s.get(&mut Grant::local("new",false).unwrap(),"new").unwrap(),b"new bytes");}
   fs::remove_dir_all(dir).unwrap();
  }}
+
+ // C38: actual SIGKILL of the test writer at production transaction
+ // checkpoints (no production fault-injection or user-controlled execution).
+ fn c38_fixture()->serde_json::Value{serde_json::from_str(include_str!("../../../tests/fixtures/cipherlint/C38/expected.json")).unwrap()}
+ #[test]fn c38_sigkill_child(){
+  let Ok(root)=std::env::var("C38_TEST_ROOT")else{return};
+  let phase=std::env::var("C38_TEST_PHASE").unwrap();let f=c38_fixture();
+  let mut store=Store::open(Path::new(&root)).unwrap();
+  let kill=||{
+   let _=Command::new("/bin/kill").args(["-KILL",&std::process::id().to_string()]).status();
+   panic!("SIGKILL did not terminate the test writer");
+  };
+  let mut grant=Grant::local("new",true).unwrap();
+  let receipt=store.put_with(&mut grant,"new-op","new",f["new_bytes"].as_str().unwrap().as_bytes(),|p|{if p==phase{kill()}}).unwrap();
+  assert_eq!(receipt.generation,2);
+  if phase=="lost_ack"{kill()}
+  panic!("checkpoint missed");
+ }
+ #[test]fn c38_actual_sigkill_and_lost_ack(){
+  use std::os::unix::process::ExitStatusExt;
+  let f=c38_fixture();let old=f["old_bytes"].as_str().unwrap().as_bytes();let new=f["new_bytes"].as_str().unwrap().as_bytes();
+  for case in f["checkpoints"].as_array().unwrap(){
+   let phase=case["id"].as_str().unwrap();let expected=case["generation"].as_u64().unwrap();
+   let dir=std::env::temp_dir().join(format!("cipherlint-c38-{}-{phase}",std::process::id()));
+   let prior;{let mut s=Store::open(&dir).unwrap();prior=s.put(&mut Grant::local("old",true).unwrap(),"old-op","old",old).unwrap();}
+   let mut child=Command::new(std::env::current_exe().unwrap()).args(["--exact","portable::tests::c38_sigkill_child","--nocapture"]).env("C38_TEST_ROOT",&dir).env("C38_TEST_PHASE",phase).spawn().unwrap();
+   let deadline=Instant::now()+Duration::from_secs(15);
+   let status=loop{if let Some(s)=child.try_wait().unwrap(){break s}if Instant::now()>=deadline{let _=child.kill();let _=child.wait();panic!("C38 child deadline")};std::thread::sleep(Duration::from_millis(10));};
+   assert_eq!(status.signal(),Some(f["kill_signal"].as_i64().unwrap() as i32));
+   let before=fs::read(dir.join("manifest.json")).unwrap();
+   let m:Manifest=serde_json::from_slice(&before).unwrap();assert_eq!(m.generation,expected);assert_eq!(m.records.len(),expected as usize);assert_eq!(m.records.get("old-op"),Some(&prior));
+   let readiness=Store::readiness(&dir);
+   assert_eq!(fs::read(dir.join("manifest.json")).unwrap(),before);
+   if expected==1{assert_eq!(readiness,Err(Error::CommitUncertain));}else{assert_eq!(readiness,Ok((2,(old.len()+new.len()) as u64)));}
+   {let mut s=Store::open(&dir).unwrap();
+    assert_eq!(s.get(&mut Grant::local("old",false).unwrap(),"old").unwrap(),old);
+    let pre=s.get(&mut Grant::local("new",false).unwrap(),"new");
+    if expected==1{assert_eq!(pre,Err(Error::Unauthorized));}else{assert_eq!(pre.unwrap(),new);}
+    let receipt=s.put(&mut Grant::local("new",true).unwrap(),"new-op","new",new).unwrap();
+    assert_eq!(receipt.generation,f["final_generation"].as_u64().unwrap());
+    let accepted=fs::read(dir.join("manifest.json")).unwrap();
+    assert_eq!(s.put(&mut Grant::local("new",true).unwrap(),"new-op","new",new).unwrap(),receipt);
+    assert_eq!(s.put(&mut Grant::local("new",true).unwrap(),"new-op","new",old),Err(Error::Conflict));
+    assert_eq!(fs::read(dir.join("manifest.json")).unwrap(),accepted);
+    assert!(!dir.join("blob.stage").exists()&&!dir.join("manifest.stage").exists());
+   }
+   {let s=Store::open_existing(&dir).unwrap();assert_eq!(s.manifest.generation,2);assert_eq!(s.manifest.records.len(),2);assert_eq!(s.get(&mut Grant::local("new",false).unwrap(),"new").unwrap(),new);}
+   fs::remove_dir_all(dir).unwrap();
+   println!("C38_SIGKILL_BOUNDARY_PASS phase={phase} observed_generation={expected} final_generation=2 no_duplicate=true");
+  }
+ }
+ #[test]fn c38_actual_logical_quota(){
+  let f=c38_fixture();assert_eq!(MAX_BYTES,f["limits"]["report_bytes"].as_u64().unwrap() as usize);assert_eq!(MAX_TOTAL,f["limits"]["logical_total_bytes"].as_u64().unwrap());assert_eq!(MAX_RECORDS,f["limits"]["records"].as_u64().unwrap() as usize);assert_eq!(MAX_MANIFEST,f["limits"]["manifest_bytes"].as_u64().unwrap() as usize);
+  for (label,count,size) in [("records",MAX_RECORDS,1),("bytes",(MAX_TOTAL/MAX_BYTES as u64) as usize,MAX_BYTES)]{
+   let dir=std::env::temp_dir().join(format!("cipherlint-c38-quota-{}-{label}",std::process::id()));
+   let bytes=vec![b'x';size];
+   {let mut s=Store::open(&dir).unwrap();let mut first=None;
+    for n in 0..count{let id=format!("item-{n}");let receipt=s.put(&mut Grant::local(&id,true).unwrap(),&id,&id,&bytes).unwrap();if n==0{first=Some(receipt);}}
+    let accepted=fs::read(dir.join("manifest.json")).unwrap();
+    assert_eq!(s.put(&mut Grant::local("extra",true).unwrap(),"extra","extra",b"x"),Err(Error::Limit));
+    assert_eq!(s.put(&mut Grant::local("item-0",true).unwrap(),"item-0","item-0",&bytes).unwrap(),first.unwrap());
+    assert_eq!(fs::read(dir.join("manifest.json")).unwrap(),accepted);
+   }
+   assert_eq!(Store::readiness(&dir),Err(Error::Limit));
+   {let s=Store::open_existing(&dir).unwrap();assert_eq!(s.manifest.records.len(),count);assert_eq!(s.get(&mut Grant::local("item-0",false).unwrap(),"item-0").unwrap(),bytes);}
+   fs::remove_dir_all(dir).unwrap();println!("C38_LOGICAL_QUOTA_PASS kind={label} count={count} bytes_per_record={size}");
+  }
+ }
 }

@@ -24,6 +24,7 @@ Open the exact loopback URL printed by the supervisor. Use another terminal at t
 - [User guide and CLI reference](docs/release/USER_GUIDE.md) — scan, findings, SARIF, policy, baseline, storage, recovery.
 - [Full package candidate](docs/release/ARTIFACTS.md) — engine and viewer, checksums, source, SBOM, notices; unsigned until C35.
 - [Architecture and trust boundary](docs/architecture/ADR-0003-open-source-local-first.md) · [deployment](infra/deployment.md) · [limits](docs/engineering/BUDGETS.md) · [UX compatibility](docs/engineering/UX_COMPATIBILITY.md).
+- [Local privacy, data lifecycle and recovery](docs/release/SERVICE_POLICY.md) · [Maintenance and supported profiles](docs/release/MAINTENANCE.md).
 - [Security and vulnerability reporting](SECURITY.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Open-source contract](OPEN_SOURCE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md).
 - [CI integrity](docs/engineering/CI_SOURCE_INTEGRITY.md) · [release definition of done](docs/release/DEFINITION_OF_DONE.md) · [فارسی](docs/ROADMAP_FA.md).
 

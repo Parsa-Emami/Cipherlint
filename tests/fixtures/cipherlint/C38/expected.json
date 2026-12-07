@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "old_bytes": "c38 original accepted bytes",
+  "new_bytes": "c38 next accepted bytes",
+  "checkpoints": [
+    {
+      "id": "staged",
+      "generation": 1
+    },
+    {
+      "id": "blob_published",
+      "generation": 1
+    },
+    {
+      "id": "manifest_staged",
+      "generation": 1
+    },
+    {
+      "id": "manifest_published",
+      "generation": 2
+    },
+    {
+      "id": "lost_ack",
+      "generation": 2
+    }
+  ],
+  "kill_signal": 9,
+  "final_generation": 2,
+  "limits": {
+    "report_bytes": 1048576,
+    "logical_total_bytes": 16777216,
+    "records": 128,
+    "manifest_bytes": 262144
+  },
+  "errors": {
+    "limit": "storage_limit",
+    "conflict": "operation_conflict",
+    "uncertain": "commit_uncertain"
+  },
+  "no_source_execution": true
+}

@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "9418e15e5ed53a65c57fd825567e53493e1f83c6",
+  "base_commit": "29c63c0e2d2353ec1be931e95b8e9d8868a1a17c",
   "tested_commit": "9b680130cf0b7abc31100f428735952577598af0",
   "tested_tree": "d5ce6962a5da55507a8347a08c39b6b13c7c95bd",
   "tested_source_identity": "sha256:9be2d488f4f4deb919682fe57afd7e53aa44b55af2b4b4d7418791f1d669e097",
@@ -46,7 +46,7 @@
   "current_core_ready": true,
   "next_task": "C38",
   "blockers": [
-    "Final C37 nine-workflow merge gate pending."
+    "C37 final CI/merge pending at branch creation; C38 actual new test results and canonical evidence pending."
   ],
   "protected_paths_changed": [],
   "commands": [
@@ -91,7 +91,7 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376369"
     }
   ],
-  "continuation": "C36 verified and merged. C37 contractual evidence passed and source-bound; do not merge until all nine final workflows complete successfully. C38 begins only after merged C37.",
+  "continuation": "C38 policy and real storage regressions implemented; verify SIGKILL boundaries, lost ACK, quota, actual ENOSPC and no source execution plus all current CI before official C38 acceptance. No destructive operation on real user data.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",

@@ -339,10 +339,10 @@
     },
     {
       "id": "C38",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Local privacy/retention/export/deletion/recovery and maintenance policies grounded in actual implementation; real SIGKILL at four store checkpoints plus lost ACK and logical quota tests; final C37 merge and C38 CI/evidence pending."
     },
     {
       "id": "C39",
