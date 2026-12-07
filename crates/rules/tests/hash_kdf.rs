@@ -50,3 +50,9 @@ fn run(lang:Language,bytes:&[u8])->(context::Analysis,Vec<hash_kdf::Finding>){
  assert!(context::analyze(&s,d,&AtomicBool::new(true)).is_err());
  assert!(context::analyze(&s,Instant::now(),&AtomicBool::new(false)).is_err());
 }
+
+#[test]fn hash_kdf_alias_escape_and_loop_rebinding_are_unresolved(){
+ for src in [b"import hashlib\nalias = hashlib\npassword_hash = hashlib.sha256(password)\n".as_slice(),b"import hashlib\nfor hashlib in modules:\n    pass\npassword_hash = hashlib.sha256(password)\n",b"import hashlib\nmutate(hashlib)\npassword_hash = hashlib.sha256(password)\n"]{
+  let(a,f)=run(Language::Python,src);assert!(f.is_empty());assert!(a.unresolved>0);
+ }
+}

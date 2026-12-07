@@ -99,6 +99,18 @@ pub fn analyze(source:&SourceFile,d:Instant,c:&AtomicBool)->Result<Analysis,Fail
   if source.language==Language::Python{
    if n.kind=="import_statement"&&n.parent==Some(0)&&ast.text(i)=="import hashlib"{import_end=Some(n.span.end_byte);}
    else if matches!(n.kind,"import_statement"|"import_from_statement")&&ast.text(i).split(|ch:char|!ch.is_ascii_alphanumeric()&&ch!='_').any(|w|w=="hashlib"){shadowed=true;}
+   // A direct import or direct supported receiver is the only accepted use of
+   // the module identifier. Alias escape, tuple/loop rebinding, passing the
+   // module to another call, and other lexical uses invalidate the candidate.
+   if n.kind=="identifier"&&ast.text(i)=="hashlib"{
+    let allowed=n.parent.is_some_and(|p|{
+     let parent=&ast.nodes[p];
+     if parent.kind=="dotted_name"{return parent.parent.is_some_and(|j|ast.nodes[j].kind=="import_statement"&&ast.nodes[j].parent==Some(0)&&ast.text(j)=="import hashlib")}
+     if parent.kind!="attribute"||n.field!=Some("object"){return false}
+     parent.parent.is_some_and(|j|ast.nodes[j].kind=="call"&&parent.field==Some("function")&&matches!(ast.text(p),"hashlib.md5"|"hashlib.sha1"|"hashlib.sha256"|"hashlib.sha512"|"hashlib.new"|"hashlib.pbkdf2_hmac"))
+    });
+    if !allowed{shadowed=true}
+   }
    if matches!(n.kind,"assignment"|"augmented_assignment")&&ast.field(i,"left").is_some_and(|j|{let x=ast.text(j);x=="hashlib"||x.starts_with("hashlib.")}){shadowed=true}
    if n.kind=="function_definition"&&ast.field(i,"name").is_some_and(|j|ast.text(j)=="hashlib"){shadowed=true}
   }else if n.kind=="function_definition"&&ast.field(i,"name").is_some_and(|j|matches!(ast.text(j).to_ascii_lowercase().as_str(),"md5"|"sha1"|"hash"|"hash_hmac"|"hash_pbkdf2"|"password_hash")){shadowed=true}

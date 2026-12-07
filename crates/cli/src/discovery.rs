@@ -37,7 +37,8 @@ pub fn run(args:&[String])->i32{
  if hash_kdf{if let Err(code)=crate::hash_kdf_frontend::admit(&cfg.rule_pack_digest,deadline,&flag){return code}}
  let tls_pack=if tls{match crate::tls_frontend::admit(&cfg.rule_pack_digest,deadline,&flag){Ok(p)=>Some(p),Err(code)=>return code}}else{None};
  let finding_packs=if findings{match crate::findings_frontend::admit(&cfg.rule_pack_digest,deadline,&flag){Ok(p)=>Some(p),Err(code)=>return code}}else{None};
- let limits=Limits{max_file_bytes:cfg.limits.max_file_bytes,max_total_bytes:cfg.limits.max_total_bytes,max_files:cfg.limits.max_files as usize,deadline:Duration::from_millis(cfg.limits.deadline_ms)};
+ let remaining=deadline.saturating_duration_since(Instant::now());
+ let limits=Limits{max_file_bytes:cfg.limits.max_file_bytes,max_total_bytes:cfg.limits.max_total_bytes,max_files:cfg.limits.max_files as usize,deadline:remaining};
  match files::discover(&root,&cfg.targets,&langs,&ignores,limits,&flag){
  Ok(v) if findings=>crate::findings_frontend::run(v,finding_packs.unwrap(),deadline,&flag,format.unwrap_or(false),baseline),
  Ok(v) if tls=>crate::tls_frontend::run(v,tls_pack.unwrap(),deadline,&flag),
