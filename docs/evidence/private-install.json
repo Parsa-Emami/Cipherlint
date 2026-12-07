@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C30",
+  "passed": true,
+  "scope": "real clean transport clone, setup, local CLI/browser, restart and restore",
+  "tested_commit": "ad0ada762f2fdf4d6d17fc8726b95914640e50cd",
+  "tested_tree": "c94a7cca2bde9f6e032b86e3ab19b3502da9f2a8",
+  "source_identity": "sha256:88d2c0894e58d6ef474b1396fdffccff34e43fba002b9eaf5d0a002abdc79065",
+  "clone": {
+    "source_tree": "c94a7cca2bde9f6e032b86e3ab19b3502da9f2a8",
+    "source_commit": "ad0ada762f2fdf4d6d17fc8726b95914640e50cd",
+    "cloned_commit": "6a3d88049d8d0713bf864eede2b4e872b38eea2b",
+    "workflow": {
+      "fixtures": [
+        {
+          "id": "PY-UNSAFE-RNG",
+          "exit": 1,
+          "status": "complete",
+          "findings": 1,
+          "report_sha256": "cbc3d1ccf28c160a05de73d59ae3f53d46f4a86ca29bcb5633c5aaca3e988717"
+        },
+        {
+          "id": "PY-SAFE-RNG",
+          "exit": 0,
+          "status": "complete",
+          "findings": 0,
+          "report_sha256": "efa7f50e2ed4fdd172b094aaf667e8cb82f117ced1ade737a6c59fe0c17078d0"
+        },
+        {
+          "id": "PHP-UNSAFE-RNG",
+          "exit": 1,
+          "status": "complete",
+          "findings": 1,
+          "report_sha256": "97c2843d13a914e8ea8a7cf4b08a0473f3cec3724300a8975d7fe225e9b5b771"
+        },
+        {
+          "id": "PHP-SAFE-RNG",
+          "exit": 0,
+          "status": "complete",
+          "findings": 0,
+          "report_sha256": "5a816afad1d874b4b275ac750e885ce77d0075e853daef1377e0bff179845cf6"
+        },
+        {
+          "id": "PY-INVALID-SYNTAX",
+          "exit": 3,
+          "status": "failed",
+          "findings": 0,
+          "report_sha256": "e77b168642d828135b7c79154552d5bbf67b3943fd3094d2e9d633e08ee0661b"
+        }
+      ],
+      "restored_sha256": "cbc3d1ccf28c160a05de73d59ae3f53d46f4a86ca29bcb5633c5aaca3e988717",
+      "sarif_sha256": "4678cae3139d23aaa44d3499987db6a4cf2bdaa16ea2816a395e35be49b0d5dc",
+      "stable_sha256": "a1f82195d28339fe446ff03f5f2d7a4e4566c15b12f62a98a6720932f1aecf7e",
+      "baseline_revalidated": true,
+      "negative_uat": true,
+      "no_source_execution": true,
+      "no_browser_upload": true,
+      "storage_restart_restore": true
+    },
+    "scope": "real clean transport clone, setup, local CLI/browser, restart and restore"
+  },
+  "ci_run": 47774891455,
+  "ci_job": 146479708541,
+  "commands": [
+    {
+      "command": "npm run test:clone (real transport clone -> npm run setup -> supervised runtime -> browser C30 workflow inside clone)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455"
+    }
+  ],
+  "limitations": [
+    "Actual fresh transport clone from staged source tree using supported CI host and prepared toolchain; no independent third-party consumer or published release. No hosted scan API."
+  ]
+}

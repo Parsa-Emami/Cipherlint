@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "CipherLint",
-  "readiness": "LOCAL_RUNTIME_FOUNDATION",
+  "readiness": "LOCAL_PRODUCT_USABLE",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -267,10 +267,12 @@
     },
     {
       "id": "C30",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C30.json"
+      ],
+      "source_identity": "sha256:88d2c0894e58d6ef474b1396fdffccff34e43fba002b9eaf5d0a002abdc79065",
+      "notes": "Actual clean clone-to-value five C01 cases, real scanner policy report, JSON/SARIF, local browser, persistent storage restart/restore, baseline revalidation and actual provider failure. Mandatory C01-C30 review completed; all seven candidate workflows passed."
     },
     {
       "id": "C31",

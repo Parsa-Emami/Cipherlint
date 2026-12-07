@@ -1,8 +1,8 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "f2b17a91078eb491f32280e9e92a7a2ae7eb305c",
-  "readiness": "LOCAL_RUNTIME_FOUNDATION",
-  "core_ready": false,
+  "reviewed_commit": "ad0ada762f2fdf4d6d17fc8726b95914640e50cd",
+  "readiness": "LOCAL_PRODUCT_USABLE",
+  "core_ready": true,
   "implemented": [
     "responsive web shell",
     "roadmap browser",
@@ -72,10 +72,13 @@
     "actual local security UAT including cross-UID provider failure, expiry/replay, browser XSS/import and native regression",
     "measured bounded native Release candidate workload on 2 CPU/2 GiB cgroup, actual overload and recovery, typed local performance viewer",
     "separate live web/engine/provider/resource and observational authoritative storage diagnostics",
-    "bounded redacted local doctor, manual readiness viewer and actual failure/restart/native acceptance"
+    "bounded redacted local doctor, manual readiness viewer and actual failure/restart/native acceptance",
+    "actual bounded scan command with C04 result and policy exits, explicit parser diagnostics and stable finding correlation",
+    "actual clean clone-to-value acceptance, private report persistence, restart and restore, baseline revalidation",
+    "C01–C30 mandatory cumulative layer-level review"
   ],
-  "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, rule compiler, RNG, key/nonce, hash/KDF, TLS, stable finding IDs, JSON/SARIF and expiring baseline verified; full scanner pending; bounded Linux analysis worker verified",
-  "next_task": "C30",
+  "engine": "bounded local PHP/Python reference scanner, seven candidate rules, policy exits, private C04 result storage, detailed JSON/SARIF, baseline and local viewer verified; no remote/browser scan admission or general security guarantee",
+  "next_task": "C31",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

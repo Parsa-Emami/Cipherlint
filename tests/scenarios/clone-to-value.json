@@ -181,5 +181,14 @@
     ],
     "sarif_version": "2.1.0",
     "zero_findings_means_secure": false
+  },
+  "c30_acceptance": {
+    "version": 1,
+    "fixture": "tests/fixtures/cipherlint/C30/expected.json",
+    "scan": "scan --config - --root DIR",
+    "detail": "check-findings --config - --root DIR",
+    "storage": "storage put/get C04 result",
+    "restore": "new private store from digest-verified report; baseline input re-evaluated with original private key",
+    "scope": "bounded local PHP/Python reference workflow; no network scan admission"
   }
 }

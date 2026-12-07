@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "rule_id": "weak-rng-key-generation",
+  "unsafe_exit": 1,
+  "safe_exit": 0,
+  "invalid_exit": 3,
+  "invalid_status": "failed",
+  "invalid_diagnostic": "syntax_error",
+  "policy_critical_exit": 0,
+  "cancel_exit": 4,
+  "malformed_exit": 2,
+  "missing_exit": 3
+}

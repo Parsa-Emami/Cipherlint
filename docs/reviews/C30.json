@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C30",
+  "passed": true,
+  "coverage_from": "C01",
+  "coverage_through": "C30",
+  "reviewer_type": "implementation-agent cumulative layer-level self-review; prior source-bound C25 review and C26-C29 evidence revisited, not independent approval or exhaustive line-by-line audit",
+  "source_identity": "sha256:88d2c0894e58d6ef474b1396fdffccff34e43fba002b9eaf5d0a002abdc79065",
+  "tested_commit": "ad0ada762f2fdf4d6d17fc8726b95914640e50cd",
+  "tested_tree": "c94a7cca2bde9f6e032b86e3ab19b3502da9f2a8",
+  "scope": [
+    "C01–C02 reference specification and pinned resource/toolchain inventory; C03–C07 runtime, contracts, store, proof and policy",
+    "C08–C13 descriptor inventory, bounded PHP/Python AST, IR/flow, declarative compiler",
+    "C14–C20 seven candidate rules, stable IDs, SARIF and keyed expiring baseline; previous reviews and actual active entrypoints",
+    "C21–C25 bounded worker, local import, pinned CI, quality and seeded mutation campaigns; historical C25 review",
+    "C26–C29 actual native packaging, enabled local security UAT, constrained performance and observational diagnostics",
+    "C30 actual scan projection, clean clone/browser, durable storage and baseline restore, real provider failure; eight cumulative dimensions"
+  ],
+  "checks": [
+    {
+      "id": "architecture-boundaries",
+      "status": "passed",
+      "evidence": "Inspected Cargo workspace, ADR-0003, main.rs, discovery.rs, findings_frontend.rs, budget_frontend.rs, scan_cli.rs, storage.rs, local web supervisor and typed import. Replaced unreachable placeholder scan with shared analysis, separate policy and no HTTP scan admission. Actual clean clone: https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455"
+    },
+    {
+      "id": "domain-correctness",
+      "status": "documented_limitation",
+      "evidence": "Reviewed active files.rs, parsers frontend, IR/flow, rule compiler and seven rules, findings identity, SARIF, baseline and prior C25 findings. C01 five fixtures all matched unchanged labels, two findings correlated with SARIF, malformed syntax explicit, report validation and repeated hashes. C04 projection has bounded coverage and conservative test-marked candidates; no general security claim. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455"
+    },
+    {
+      "id": "security-privacy",
+      "status": "documented_limitation",
+      "evidence": "Revisited C03 token/loopback, C04 strict parsing, C05 UID and private paths, C21 worker, C22 import, C23 pinned binary, C27 authority, C29 diagnostics. Worker environment cleared, old proxy guidance corrected; actual source nonexecution, browser no upload, cross-UID/provider denial, actual scan provider failure. Trusted local OS/account; source digest sensitive metadata. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "id": "data-integrity-recovery",
+      "status": "passed",
+      "evidence": "Inspected portable.rs manifest and immutable digest, storage validation, C20 baseline, C26 staged install, C29 observational readiness. Actual scan result persisted, restarted, restored digest-identical into new private store; malformed and corrupted backup rejected, old manifest preserved; separate baseline copy revalidated. Actual ENOSPC and native install regression. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891475"
+    },
+    {
+      "id": "concurrency-resource-bounds",
+      "status": "documented_limitation",
+      "evidence": "Reviewed descriptor traversal, AST/IR/flow caps, C21 process-group/CPU/AS/wall constraints, C25 deterministic mutations, C28 constrained benchmark and C29 diagnostic cache. C30 source hashing runs under worker deadline and output limit; C28 candidate path benchmark not new scan projection benchmark. No global quota for arbitrary concurrent calls or hostile OS guarantee. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891475"
+    },
+    {
+      "id": "dependencies-licenses",
+      "status": "documented_limitation",
+      "evidence": "Revisited C02 resource and active lock validation, pinned native build and CI scripts, no new registry dependency, original Apache-2.0 synthetic corpus unchanged. C31 complete package notices/SBOM and C35 signed trust remain pending. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891547; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891493"
+    },
+    {
+      "id": "tests-ci-regressions",
+      "status": "passed",
+      "evidence": "Actual seven workflows on exact candidate, 104 Rust, 38 runtime integration, 11 lifecycle, 30 browser, C30 real clean transport clone and provider failure, retained cumulative C19 official SARIF schema and ENOSPC. Ephemeral proof binds exact source/tree and fixture hashes. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584; https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455"
+    },
+    {
+      "id": "documentation-release-claims",
+      "status": "documented_limitation",
+      "evidence": "Reviewed reference contract, C30 local product guide, C29 diagnostics and WEB_RUNBOOK. C30 accepts bounded local CLI/viewer reference product, not public release, network scanner, general source analyzer, independent security audit or market validation. C31–C40 remain required. https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C30-R01",
+      "severity": "high",
+      "path": "crates/cli/src/scan_cli.rs; crates/cli/src/discovery.rs; crates/cli/src/findings_frontend.rs",
+      "issue": "Public scan command was preflight only, could not complete reference workflow or persist actual result.",
+      "remediation": "Route scan through actual bounded worker and shared rule engine; emit C04 compatible result with policy exit and stable ID correlation; real five-fixture clone acceptance.",
+      "status": "resolved",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455"
+    },
+    {
+      "id": "C30-R02",
+      "severity": "medium",
+      "path": "crates/cli/src/findings_frontend.rs; crates/cli/src/budget_frontend.rs",
+      "issue": "Compatibility projection needs explicit invalid syntax/resource/unresolved diagnostics and validated result before publication.",
+      "remediation": "Capture real parser status, fail incomplete, validate emitted C04 contract in worker and parent; retain original detailed report wire.",
+      "status": "resolved",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "id": "C30-R03",
+      "severity": "medium",
+      "path": "crates/cli/src/budget_frontend.rs",
+      "issue": "Analysis worker inherited unnecessary parent environment.",
+      "remediation": "Clear environment and set only fixed PATH/LANG; preserve actual credential and no-execution regressions.",
+      "status": "resolved",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "id": "C30-R04",
+      "severity": "medium",
+      "path": "docs/engineering/WEB_RUNBOOK.md",
+      "issue": "Historical reverse-proxy instructions contradicted C27 supported direct-loopback boundary.",
+      "remediation": "Replace with local-only guidance; no hosted deployment assertion.",
+      "status": "resolved",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "id": "C30-R05",
+      "severity": "medium",
+      "path": "crates/core/src/flow.rs; crates/cli/src/findings_frontend.rs; benchmarks/corpus-manifest.json",
+      "issue": "Candidate rule coverage is bounded, synthetic dataset is not representative; C04 source digest is unkeyed sensitive metadata and simplified report omits rich facts.",
+      "remediation": "Retain explicit incomplete coverage, all candidates, separate detailed JSON/SARIF/baseline, local-only source digest guidance, no generalized accuracy/security claim.",
+      "status": "documented limitation",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "id": "C30-R06",
+      "severity": "medium",
+      "path": "crates/core/src/budget.rs; scripts/benchmark-local.mjs; scripts/readiness.mjs",
+      "issue": "Per-worker resource limits, measured C28 cgroup and observational readiness are not global host quota or write guarantee.",
+      "remediation": "Maintain existing bounds and real overload/recovery regressions; document trusted host and limited measured workload; do not extrapolate to scan projection.",
+      "status": "documented limitation",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891475"
+    },
+    {
+      "id": "C30-R07",
+      "severity": "medium",
+      "path": "scripts/native-package.py; scripts/pinned-ci.py; scripts/runtime-proof.mjs; THIRD_PARTY_NOTICES.md",
+      "issue": "Current build hashes and ephemeral proof are not independent signed release provenance or complete redistribution inventory.",
+      "remediation": "Keep source/build artifact pins and documented C31 SBOM/notices, C35 signed recovery, C36 independent install, C39/C40 release gates.",
+      "status": "documented limitation",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891475"
+    },
+    {
+      "id": "C30-R08",
+      "severity": "medium",
+      "path": "tests/browser/clone-to-value.spec.ts; scripts/clone-smoke.mjs",
+      "issue": "Clean clone from tracked tree on CI with local transport and prepared toolchain is not independent external installation or arbitrary host certification.",
+      "remediation": "Exact tree equality, actual fresh checkout setup and browser/restart/restore acceptance; C36 separate independent consumer and C40 installed published artifacts remain required.",
+      "status": "documented limitation",
+      "verification": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455"
+    }
+  ],
+  "commands": [
+    {
+      "command": "npm run validate:plan; python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891544"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "command": "node --test (runtime integration and lifecycle)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "command": "sh tests/release/security-provider.sh (actual isolated OS provider failure including scan)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "command": "actual ENOSPC recovery and official OASIS SARIF schema regressions",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891584"
+    },
+    {
+      "command": "npm run test:clone (real transport clone -> npm run setup -> supervised runtime -> browser C30 workflow inside clone)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891455"
+    },
+    {
+      "command": "native-package build, separate clean-install and constrained-performance",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891475"
+    },
+    {
+      "command": "node scripts/verify-resources.mjs; python3 scripts/verify-active-lock.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891547"
+    },
+    {
+      "command": "pinned binary separate build and consumer",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47774891493"
+    }
+  ]
+}

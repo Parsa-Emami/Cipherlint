@@ -15,7 +15,7 @@ test('C07 actual CLI policy envelopes match browser contract and exit codes',asy
  }
 });
 test('C07 actual typed errors match browser validation and cannot claim success',async()=>{
- for(const [args,wire,exit] of [[['scan','--config','-','--root','.'],await fixture('config'),3],[['policy','--report','-'],Buffer.from('{'),2],[['policy','--report','-','--cancel'],Buffer.alloc(0),4]]){
+ for(const [args,wire,exit] of [[['scan','--config','-','--root','.'],await fixture('config'),2],[['policy','--report','-'],Buffer.from('{'),2],[['policy','--report','-','--cancel'],Buffer.alloc(0),4]]){
   const {p,raw,value}=run(args,wire);assert.equal(p.status,exit);assert.equal(validateDomainContract('cli-error',raw).status,'valid');
   assert.throws(()=>validateDomainContract('cli-error',JSON.stringify({...value,exit_code:exit===2?3:2})),e=>e.code==='invalid_contract');
  }

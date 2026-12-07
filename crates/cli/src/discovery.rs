@@ -4,7 +4,8 @@ use cipherlint_core::files::{self,Language,Limits,Error};
 use serde_json::json;
 use std::{path::PathBuf,sync::{Arc,atomic::AtomicBool},time::{Duration,Instant}};
 pub fn run(args:&[String],worker:bool)->i32{
- let findings=args.first().map(String::as_str)==Some("check-findings");
+ let scan=args.first().map(String::as_str)==Some("scan");
+ let findings=scan||args.first().map(String::as_str)==Some("check-findings");
  let tls=args.first().map(String::as_str)==Some("check-tls");
  let hash_kdf=args.first().map(String::as_str)==Some("check-hash-kdf");
  let key_nonce=args.first().map(String::as_str)==Some("check-key-nonce");
@@ -13,14 +14,15 @@ pub fn run(args:&[String],worker:bool)->i32{
  let flow=args.first().map(String::as_str)==Some("data-flow");
  let crypto=args.first().map(String::as_str)==Some("crypto-ir");
  let syntax=match args.first().map(String::as_str){Some("parse-php")=>Some(Language::Php),Some("parse-python")=>Some(Language::Python),_=>None};
- if args.len()==2&&args[1]=="--help"{println!("Usage: cipherlint {} --config - --root DIR {}[--ignore PREFIX] [--cancel]\nRead-only candidate metadata; no full scan performed.",args[0],if findings{"[--format json|sarif] [--baseline] "}else{""});return 0}
- let(mut config,mut root,mut cancel,mut ignores,mut format,mut baseline)=(false,None,false,Vec::new(),None,false);let mut i=1;
+ if args.len()==2&&args[1]=="--help"{println!("Usage: cipherlint {} --config - --root DIR {}[--ignore PREFIX] [--cancel]\nBounded local PHP/Python analysis; no source execution.",args[0],if scan{"[--fail-on info|low|medium|high|critical] "}else if findings{"[--format json|sarif] [--baseline] "}else{""});return 0}
+ let(mut config,mut root,mut cancel,mut ignores,mut format,mut baseline)=(false,None,false,Vec::new(),None,false);let mut i=1;let mut threshold=None;
  while i<args.len(){match args[i].as_str(){
  "--config" if !config&&args.get(i+1).map(String::as_str)==Some("-")=>{config=true;i+=2},
  "--root" if root.is_none()=>{let Some(v)=args.get(i+1)else{return invalid_arguments()};if v.is_empty()||v.starts_with('-'){return invalid_arguments()}root=Some(PathBuf::from(v));i+=2},
  "--ignore" if ignores.len()<128=>{let Some(v)=args.get(i+1)else{return invalid_arguments()};if v.starts_with('-'){return invalid_arguments()}ignores.push(v.clone());i+=2},
- "--format" if findings&&format.is_none()=>{match args.get(i+1).map(String::as_str){Some("json")=>format=Some(false),Some("sarif")=>format=Some(true),_=>return invalid_arguments()}i+=2},
- "--baseline" if findings&&!baseline=>{baseline=true;i+=1},
+ "--fail-on" if scan&&threshold.is_none()=>{match args.get(i+1).map(String::as_str){Some(v @ ("info"|"low"|"medium"|"high"|"critical"))=>threshold=Some(v),_=>return invalid_arguments()}i+=2},
+ "--format" if findings&&!scan&&format.is_none()=>{match args.get(i+1).map(String::as_str){Some("json")=>format=Some(false),Some("sarif")=>format=Some(true),_=>return invalid_arguments()}i+=2},
+ "--baseline" if findings&&!scan&&!baseline=>{baseline=true;i+=1},
  "--cancel" if !cancel=>{cancel=true;i+=1},
  _=>return invalid_arguments()
  }}
@@ -45,11 +47,12 @@ pub fn run(args:&[String],worker:bool)->i32{
  let compiled=if rules||randomness||key_nonce{match crate::rule_frontend::admit(&cfg.rule_pack_digest,deadline,&flag,randomness,key_nonce){Ok(p)=>Some(p),Err(code)=>return code}}else{None};
  if hash_kdf{if let Err(code)=crate::hash_kdf_frontend::admit(&cfg.rule_pack_digest,deadline,&flag){return code}}
  let tls_pack=if tls{match crate::tls_frontend::admit(&cfg.rule_pack_digest,deadline,&flag){Ok(p)=>Some(p),Err(code)=>return code}}else{None};
+ if scan&&!std::fs::symlink_metadata(&root).is_ok_and(|m|m.is_dir()&&!m.file_type().is_symlink()){return error("missing_prerequisite",3)}
  let finding_packs=if findings{match crate::findings_frontend::admit(&cfg.rule_pack_digest,deadline,&flag){Ok(p)=>Some(p),Err(code)=>return code}}else{None};
  let remaining=deadline.saturating_duration_since(Instant::now());
  let limits=Limits{max_file_bytes:cfg.limits.max_file_bytes,max_total_bytes:cfg.limits.max_total_bytes,max_files:cfg.limits.max_files as usize,deadline:remaining};
  match files::discover(&root,&cfg.targets,&langs,&ignores,limits,&flag){
- Ok(v) if findings=>crate::findings_frontend::run(v,finding_packs.unwrap(),deadline,&flag,format.unwrap_or(false),baseline),
+ Ok(v) if findings=>crate::findings_frontend::run(v,finding_packs.unwrap(),deadline,&flag,format.unwrap_or(false),baseline,if scan{Some((&cfg.request_id,threshold.unwrap_or("high")))}else{None}),
  Ok(v) if tls=>crate::tls_frontend::run(v,tls_pack.unwrap(),deadline,&flag),
  Ok(v) if hash_kdf=>crate::hash_kdf_frontend::run(v,&cfg.rule_pack_digest,deadline,&flag),
  Ok(v) if key_nonce=>crate::key_nonce_frontend::run(v,compiled.unwrap(),deadline,&flag),

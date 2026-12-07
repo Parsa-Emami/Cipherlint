@@ -10,9 +10,9 @@ for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>end());
 function options(args){
   const out={port:4173,storeRoot:undefined};const seen=new Set();
   for(let i=0;i<args.length;i+=2){const k=args[i],v=args[i+1];if(seen.has(k)||!v)throw Error('invalid_arguments');seen.add(k);
-   if(k==='--port'&&/^\d+$/.test(v)&&+v>=1&&+v<=65535)out.port=+v;
+   if(k==='--port'&&/^\d+$/.test(v)&&+v>=0&&+v<=65535)out.port=+v;
    else if(k==='--store'&&v.startsWith('/')&&resolve(v)===v)out.storeRoot=v;
-   else throw Error('Usage: npm start -- [--port 1..65535] [--store ABSOLUTE_ROOT]');
+   else throw Error('Usage: npm start -- [--port 0..65535 (0 selects a free port)] [--store ABSOLUTE_ROOT]');
   }return out;
 }
 async function closeWeb(){
@@ -31,7 +31,7 @@ try{
   await new Promise((accept,reject)=>{web.once('error',reject);web.listen(port,'127.0.0.1',()=>{web.removeListener('error',reject);accept();});});
   web.on('error',()=>{console.error('Local web server failed');end(true);});
   if(shutdownRequested)throw Error('Startup cancelled');
-  console.log(JSON.stringify({service:'cipherlint-local',host:'127.0.0.1',port,enginePid:engine.child.pid,enginePort:await engine.ready,runtimeReady:health.runtimeReady,scannerReady:false}));
+  console.log(JSON.stringify({service:'cipherlint-local',host:'127.0.0.1',port:web.address().port,enginePid:engine.child.pid,enginePort:await engine.ready,runtimeReady:health.runtimeReady,scannerReady:false}));
   await stop;
 }catch(e){if(!shutdownRequested||failure){console.error(e.code==='EADDRINUSE'?'EADDRINUSE':e.message==='Local setup incomplete; run npm run setup.'?'Local setup incomplete; run npm run setup.':'Local startup failed; run npm run doctor.');failure=true;}}
 finally{

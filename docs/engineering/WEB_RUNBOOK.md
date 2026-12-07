@@ -27,9 +27,9 @@ Built URL: http://127.0.0.1:4306. Browser routing uses hashes and hosting at the
 
 For unified local setup/start and runtime tests, see [ENGINE_LAUNCH.md](ENGINE_LAUNCH.md). The packaged static shell remains separate.
 
-The responsive React workspace, forty-step product roadmap, local bounded JSON structure preview, Node static server and its health endpoints are implemented. Preview uses tab memory, does not persist files and does not send them to the server. Reload clears the preview. This is not a domain import or a security assessment. The PWA manifest supplies install metadata; there is no service worker or offline claim. Cache rules retain only fingerprinted static assets; HTML and runtime configuration are no-store.
+The responsive React workspace, forty-step product roadmap, local bounded JSON structure preview, Node static server and its health endpoints are implemented. Preview uses tab memory, does not persist files and does not send them to the server. Reload clears the preview. Typed domain report import is supported; imported evidence is not authenticated and browser import is not source analysis. The PWA manifest supplies install metadata; there is no service worker or offline claim. Cache rules retain only fingerprinted static assets; HTML and runtime configuration are no-store.
 
-`GET /healthz` covers the web process; `GET /readyz` covers web assets and valid startup configuration. In standalone web mode neither proves engine health. In supervised source mode, `/readyz` checks live runtime readiness and `/api/v1/engine/health` returns the validated health response. All scan admission remains disabled; the web-only artifact has no engine. No upload endpoint or authentication service is created. Engine admission cannot be enabled by a public config flag.
+`GET /healthz` covers the web process; `GET /readyz` covers web assets and valid startup configuration. In standalone web mode neither proves engine health. In supervised source mode, `/readyz` checks live runtime readiness and `/api/v1/engine/health` returns the validated health response. HTTP scan admission remains disabled; the web-only artifact has no engine. The supervised checkout provides a separate bounded local CLI analysis command. No upload endpoint or authentication service is created. Engine admission cannot be enabled by a public config flag.
 
 ## Build an artifact
 
@@ -42,21 +42,9 @@ node scripts/serve-web.mjs --root web --port 4306 --config ops/web/runtime-confi
 
 Package after build. `release.json` records the source commit and whether the working tree was dirty; build from a clean commit for a releasable provenance record. Node production serving needs no installed npm dependencies. CI uploads the web package; it does not publish a host or modify repository settings. Copy the complete `dist/release` tree to the chosen immutable release directory.
 
-## Private Linux host
+## Supported local Linux host
 
-Prerequisites: operator-owned domain/DNS, valid TLS certificate/key, installed Node 24.19.0, Nginx, systemd, and an unprivileged `cipherlint-web` account. Reserve port 4306 for this project. Keep certificates outside the artifact and never commit a private key. Install releases under `/srv/cipherlint/releases/<source-commit>` and point `/srv/cipherlint/current` to the selected verified release. Ensure the service user has read/execute access to artifact directories. Match the actual Node binary path in the service file.
-
-Use `ops/web/service.systemd` and render `ops/web/nginx.conf.template` with the real owned domain, TLS paths and reviewed operator network ranges. The proxy passes the trusted local upstream authority in the `Host` header (`$proxy_host`), not an arbitrary external authority. The Node server rejects untrusted `Host` values, including on health endpoints, to reduce DNS-rebinding exposure. Keep the upstream on loopback; do not replace this with `$host` or publish its port. The proxy initially denies external traffic. Keep the deny-all default until private admission is configured and tested; do not treat an IP range as per-user authentication. Runtime APIs remain blocked until W06/W07. Validate the rendered Nginx configuration with `nginx -t` before reload. Install the service under `/etc/systemd/system/cipherlint-web.service`, then run:
-
-```sh
-sudo systemctl daemon-reload
-sudo systemctl enable --now cipherlint-web
-curl --fail http://127.0.0.1:4306/healthz
-curl --fail http://127.0.0.1:4306/readyz
-sudo journalctl -u cipherlint-web --since '10 minutes ago'
-```
-
-Test HTTPS access from an allowed operator and rejection from a disallowed network. Test that `/api/v1/not-implemented` stays unavailable. No domain, certificate, host or credentials were provisioned by the source commit.
+C27 supersedes historical proxy/deployment instructions. Use direct loopback HTTP only, under a trusted single local OS account. Do not deploy the historical Nginx/systemd templates or expose this runtime through a reverse proxy or public listener. The static artifact is web-only. The supervised source checkout exposes read-only health and diagnostics, never a remote scan or storage API. Use local CLI for analysis and private storage. See [local product candidate](LOCAL_PRODUCT.md) and [diagnostics](../../ops/diagnostics.md).
 
 ## Update and rollback
 
