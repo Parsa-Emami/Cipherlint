@@ -339,10 +339,12 @@
     },
     {
       "id": "C38",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Local privacy/retention/export/deletion/recovery and maintenance policies grounded in actual implementation; real SIGKILL at four store checkpoints plus lost ACK and logical quota tests; final C37 merge and C38 CI/evidence pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C38.json"
+      ],
+      "source_identity": "sha256:b002595134b8e8e1605e3beda0416c212d2cd7b85fa84d8c4553ebcdde25a184",
+      "notes": "Contractual actual C38 SIGKILL at 5 boundaries incl lost ACK, logical quotas, real ENOSPC, 33 browser tests, independent install and signed different-engine rollback passed. 3/9 workflows at capture; final nine-workflow gate pending."
     },
     {
       "id": "C39",

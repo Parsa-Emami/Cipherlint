@@ -33,3 +33,7 @@ The local store publishes one canonical manifest after staged/hash-checked bytes
 ## Support and limits
 
 Supported profile and maintenance: [MAINTENANCE.md](MAINTENANCE.md). Ordinary issues: [SUPPORT.md](../../SUPPORT.md); vulnerabilities: [SECURITY.md](../../SECURITY.md). Share only synthetic/redacted reproductions, never private reports or keys. Support, fixes and maintenance are best effort; no SLA, guaranteed availability, guaranteed response time, security warranty or promised physical deletion.
+
+## C38 observed acceptance
+
+Actual SIGKILL at staged, blob-published, manifest-staged, manifest-published and lost-ACK boundaries passed with exact prior/new generations and no duplicate. Record quota 128 and 16 MiB logical quota passed; isolated real ENOSPC and all 33 browser regressions passed in runtime-engine. Signed different-engine rollback preserved the newer report. See [C38 source-bound evidence](../evidence/C38.json); final repository-wide CI/merge remains separate.
