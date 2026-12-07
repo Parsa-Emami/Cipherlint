@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "fc6640e43495aa34a3fd25ca4f59cefc0a532104",
-  "tested_commit": "7f6713cf4078747c939dcb8e613082ed2aa406a2",
-  "tested_tree": "09c6ad928818fc9602226a35f631832a4cb3e1d9",
-  "tested_source_identity": "sha256:ebea9ee9be06c4cf1293ebd7a49c0dae64f24a49dbc53c143f13915d1a1ff529",
+  "base_commit": "9418e15e5ed53a65c57fd825567e53493e1f83c6",
+  "tested_commit": "9b680130cf0b7abc31100f428735952577598af0",
+  "tested_tree": "d5ce6962a5da55507a8347a08c39b6b13c7c95bd",
+  "tested_source_identity": "sha256:9be2d488f4f4deb919682fe57afd7e53aa44b55af2b4b4d7418791f1d669e097",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -40,60 +40,58 @@
     "C33",
     "C34",
     "C35",
-    "C36"
+    "C36",
+    "C37"
   ],
   "current_core_ready": true,
-  "next_task": "C37",
-  "blockers": [],
+  "next_task": "C38",
+  "blockers": [
+    "Final C37 nine-workflow merge gate pending."
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
-      "command": "Native package acceptance",
+      "command": "Pinned resource verification",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599989"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376418"
+    },
+    {
+      "command": "npm run test:clone -- --independent; pinned cold clone, actual provider failure and guide",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376426"
+    },
+    {
+      "command": "Actual full package, signed upgrade rollback, SIGKILL, ENOSPC, packaged browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376541"
     },
     {
       "command": "Repository contract validation",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599979"
-    },
-    {
-      "command": "cargo test --workspace --locked --offline; runtime, storage, real provider, ENOSPC and browser regressions",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799600008"
-    },
-    {
-      "command": "Pinned resource verification",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599981"
-    },
-    {
-      "command": "Full reproducible package; C35 signed upgrade rollback and real crash/ENOSPC; packaged browser",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599948"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376353"
     },
     {
       "command": "npm run validate:plan and Python plan validation",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599976"
-    },
-    {
-      "command": "npm test; npm run test:browser (33 passed); npm run test:clone; npm run package:web",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799600277"
-    },
-    {
-      "command": "npm run test:clone -- --independent; cold application caches; exact guide; real engine and browser; actual missing Rustup and provider outage",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799599943"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376358"
     },
     {
       "command": "Pinned binary CI",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799600011"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376386"
+    },
+    {
+      "command": "npm test (46 passed); npm run test:browser (33 passed); C37_PINNED_CLONE=1 npm run test:clone; web package",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376396"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline; real runtime/provider/storage/ENOSPC/browser regressions",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376369"
     }
   ],
-  "continuation": "C36 technical acceptance verified on exact tested merge candidate. Final evidence commit CI required before merge; C37 starts from merged C36. No independent human, customer demand, production signing or publication claim.",
+  "continuation": "C36 verified and merged. C37 contractual evidence passed and source-bound; do not merge until all nine final workflows complete successfully. C38 begins only after merged C37.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
@@ -240,5 +238,70 @@
       }
     ],
     "scope": "separate dedicated fresh runner; empty application dependency caches; documented source setup and local workflow; not independent human contributor"
+  },
+  "c37_observed_ci": {
+    "head": "f3b764ffa5ec6b5d38e6b457598c5d7e6c4bd2fd",
+    "tested_commit": "9b680130cf0b7abc31100f428735952577598af0",
+    "tested_tree": "d5ce6962a5da55507a8347a08c39b6b13c7c95bd",
+    "source_identity": "sha256:9be2d488f4f4deb919682fe57afd7e53aa44b55af2b4b4d7418791f1d669e097",
+    "workflows": [
+      {
+        "name": "native-package",
+        "id": 47801376459,
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "name": "c02-resources",
+        "id": 47801376418,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "independent-onboarding",
+        "id": 47801376426,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "full-package",
+        "id": 47801376541,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "contracts",
+        "id": 47801376353,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "plan-consistency",
+        "id": 47801376358,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pinned-binary-ci",
+        "id": 47801376386,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "web-foundation",
+        "id": 47801376396,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "runtime-engine",
+        "id": 47801376369,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "npm_cold": "11.9.0",
+    "npm_warm": "11.9.0",
+    "independent_duration_ms": 44007
   }
 }

@@ -203,5 +203,10 @@
       "observed durations and failures"
     ],
     "customer_demand_required": false
+  },
+  "c37_acceptance": {
+    "version": 1,
+    "fixture": "tests/fixtures/cipherlint/C37/expected.json",
+    "scope": "Repeat actual C30/C33/C35/C36 regressions; lock both clone paths to npm 11.9.0; bounded complete startup record; no fabricated user feedback"
   }
 }

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "npm": "11.9.0",
+  "required_invariants": [
+    "baseline_revalidated",
+    "negative_uat",
+    "no_source_execution",
+    "no_browser_upload",
+    "storage_restart_restore"
+  ],
+  "invalid_exit": 3,
+  "cancel_exit": 4,
+  "startup": {
+    "service": "cipherlint-local",
+    "host": "127.0.0.1",
+    "port": 4173,
+    "enginePid": 12345,
+    "enginePort": 12346,
+    "runtimeReady": true,
+    "scannerReady": false
+  },
+  "negative": [
+    "invalid_startup_record",
+    "startup_output_limit",
+    "startup_process_exited",
+    "startup_deadline"
+  ],
+  "historical_regressions": [
+    "C35 private nested directories and writer lock",
+    "C36 npm version drift and cold cache isolation",
+    "C30 and C33 real provider outage, malformed input and restore"
+  ]
+}

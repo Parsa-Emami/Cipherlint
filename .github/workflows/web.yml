@@ -21,6 +21,14 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Pin npm to the verified lock instead of the runner default
+        run: |
+          set -eu
+          npm pack npm@11.9.0 --pack-destination "$RUNNER_TEMP"
+          node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";const l=JSON.parse(fs.readFileSync("docs/engineering/toolchain-lock.json"));const a=fs.readFileSync(process.env.RUNNER_TEMP+"/npm-11.9.0.tgz");if("sha512-"+crypto.createHash("sha512").update(a).digest("base64")!==l.npm.integrity)process.exit(1);'
+          npm install --prefix "$RUNNER_TEMP/c37-npm" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/npm-11.9.0.tgz"
+          echo "$RUNNER_TEMP/c37-npm/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: test "$(npm --version)" = 11.9.0
       - run: npm ci --ignore-scripts
       - run: npm run validate:plan
       - run: rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
@@ -66,7 +74,7 @@ jobs:
         run: sha256sum tests/fixtures/cipherlint/C04/*
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:browser
-      - run: npm run test:clone
+      - run: C37_PINNED_CLONE=1 npm run test:clone
       - run: npm run package:web
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
