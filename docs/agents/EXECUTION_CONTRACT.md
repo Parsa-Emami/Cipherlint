@@ -12,4 +12,6 @@ For verified Cxx, retain actual commit_id, source_identity, tool/provider versio
 
 C30 requires full clean clone, core workflow, restart and restore. C39 checks C01-C38 and complete source/engine/license/recovery proof; C40 needs maintainer-authorized actual release and installed artifact workflow. No paid account, public domain or invented customer pilots. Actual user authorization controls remote/destructive actions, not a title in a future roadmap.
 
-Mandatory cumulative review checkpoints: C05, C10, C15, C20, C25, C30, C35. Follow REVIEW_GATES.md and record a source-bound review in docs/reviews/Cxx.json before verification. The plan validators reject missing/failed review evidence at these gates.
+Mandatory cumulative review checkpoints: C05, C10, C15, C20, C25, C30, C35, C40. Follow REVIEW_GATES.md and record a source-bound review in docs/reviews/Cxx.json before verification. The plan validators reject missing/failed review evidence at these gates.
+
+For C20 through C40 review checkpoints, the strict machine-readable cumulative coverage and eight dimension records are required; do not mark review complete on documentation or CI alone. C40 review gates publication of the candidate and final phase verification.

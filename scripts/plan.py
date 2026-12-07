@@ -4,7 +4,15 @@ from pathlib import Path
 import json,sys,re
 ROOT=Path(__file__).resolve().parents[1]
 def read(p): return json.loads((ROOT/p).read_text(encoding='utf-8'))
+REVIEW_GATES=["C05","C10","C15","C20","C25","C30","C35","C40"]
+REVIEW_DIMENSIONS=["architecture-boundaries","domain-correctness","security-privacy","data-integrity-recovery","concurrency-resource-bounds","dependencies-licenses","tests-ci-regressions","documentation-release-claims"]
+def enhanced_review(review,state):
+    if state['id'] not in REVIEW_GATES[3:]:return True
+    if not isinstance(review,dict):return False
+    checks=review.get('checks')
+    return review.get('coverage_from')=='C01' and review.get('coverage_through')==state['id'] and isinstance(checks,list) and len(checks)==len(REVIEW_DIMENSIONS) and all(isinstance(x,dict) and x.get('id') in REVIEW_DIMENSIONS and x.get('status') in ('passed','documented_limitation') and isinstance(x.get('evidence'),str) and bool(x['evidence'].strip()) for x in checks) and len({x['id'] for x in checks})==len(REVIEW_DIMENSIONS)
 def valid_review(review,state,proof=None):
+    if not enhanced_review(review,state):return False
     nonempty=lambda x:isinstance(x,str) and bool(x.strip())
     if not isinstance(review,dict) or review.get('commit_id')!=state['id'] or review.get('source_identity')!=state.get('source_identity') or review.get('passed') is not True:return False
     if not all(isinstance(review.get(k),str) and re.fullmatch('[0-9a-f]{40}',review[k]) for k in ('tested_commit','tested_tree')) or not nonempty(review.get('reviewer_type')):return False
@@ -37,6 +45,11 @@ def validate():
         for requirement in requirements:
             matches=[r for r in rows if requirement['id'] in r['requirements']]
             if not matches or matches[0]['id']!=requirement['planned_commit']: errors.append('Requirement target mismatch')
+        gates=read('plans/release-gates.json')
+        if gates.get('mandatory_cumulative_reviews')!=REVIEW_GATES or gates.get('cumulative_review_dimensions')!=REVIEW_DIMENSIONS:errors.append('Missing mandatory cumulative review gates')
+        for id in REVIEW_GATES[3:]:
+            task=next((r for r in rows if r['id']==id),{})
+            if 'docs/reviews/'+id+'.json' not in task.get('deliverables',[]) or 'docs/agents/REVIEW_GATES.md' not in task.get('read_before',[]):errors.append(id+': missing cumulative review contract')
         allowed={'planned','in_progress','blocked','verified'}
         for s in states:
             if s['status'] not in allowed: errors.append(s['id']+': invalid progress state')
@@ -44,7 +57,7 @@ def validate():
                 row=next(r for r in rows if r['id']==s['id'])
                 if any(states_by_id[d]['status']!='verified' for d in row['depends_on']): errors.append(s['id']+': unmet verified dependency')
                 if not s.get('source_identity') or not s.get('evidence'): errors.append(s['id']+': verified without source/evidence')
-                if s['id'] in {'C05','C10','C15','C20','C25','C30','C35'}:
+                if s['id'] in REVIEW_GATES:
                     try:
                         review=read('docs/reviews/'+s['id']+'.json')
                         path='docs/evidence/'+s['id']+'.json'; proof=read(path)

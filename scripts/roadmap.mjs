@@ -4,6 +4,13 @@ import { resolve, isAbsolute } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = async path => JSON.parse(await readFile(resolve(root, path), 'utf8'));
 const safe = path => typeof path === 'string' && path.length > 0 && !isAbsolute(path) && !path.split(/[\\/]/).includes('..');
+export const REVIEW_GATES=["C05","C10","C15","C20","C25","C30","C35","C40"];
+export const REVIEW_DIMENSIONS=["architecture-boundaries","domain-correctness","security-privacy","data-integrity-recovery","concurrency-resource-bounds","dependencies-licenses","tests-ci-regressions","documentation-release-claims"];
+export function enhancedReview(review,state){
+ if(!REVIEW_GATES.slice(3).includes(state.id))return true;
+ const checks=review?.checks;
+ return review?.coverage_from==='C01'&&review.coverage_through===state.id&&Array.isArray(checks)&&checks.length===REVIEW_DIMENSIONS.length&&new Set(checks.map(x=>x?.id)).size===REVIEW_DIMENSIONS.length&&checks.every(x=>x&&REVIEW_DIMENSIONS.includes(x.id)&&['passed','documented_limitation'].includes(x.status)&&typeof x.evidence==='string'&&x.evidence.trim().length>0);
+}
 export function validate(plan, progress, requirements, gates) {
   const errors = []; const seen = new Set(); const covered = new Set();
   const states = new Map(progress.commits.map(task => [task.id, task]));
@@ -33,11 +40,13 @@ export function validate(plan, progress, requirements, gates) {
   for (const req of requirements.requirements) if (plan.commits.find(task => task.requirements.includes(req.id))?.id !== req.planned_commit) errors.push(req.id + ': wrong requirement owner');
   if (gates.usable_at !== 'C30' || gates.oss_v1_at !== 'C40' || typeof gates.core_ready !== 'boolean') errors.push('Missing explicit release gates');
   if (gates.core_ready && progress.commits.slice(0, 30).some(t => t.status !== 'verified')) errors.push('Core readiness requires C01-C30 proof');
+  if(JSON.stringify(gates.mandatory_cumulative_reviews)!==JSON.stringify(REVIEW_GATES)||JSON.stringify(gates.cumulative_review_dimensions)!==JSON.stringify(REVIEW_DIMENSIONS))errors.push('Missing mandatory cumulative review gates');
+  for(const id of REVIEW_GATES.slice(3)){const t=plan.commits.find(x=>x.id===id);if(!t?.deliverables.includes('docs/reviews/'+id+'.json')||!t?.read_before.includes('docs/agents/REVIEW_GATES.md'))errors.push(id+': missing cumulative review contract');}
   return errors;
 }
 export function validReview(review,state,proof=undefined) {
   const nonempty=x=>typeof x==='string'&&x.trim().length>0;
-  return !!(review&&(proof===undefined||(proof?.passed===true&&proof.commit_id===state.id&&proof.source_identity===state.source_identity&&proof.tested_commit===review.tested_commit&&proof.tested_tree===review.tested_tree))&&review.commit_id===state.id&&review.source_identity===state.source_identity&&review.passed===true&&/^[0-9a-f]{40}$/.test(review.tested_commit??'')&&/^[0-9a-f]{40}$/.test(review.tested_tree??'')&&nonempty(review.reviewer_type)&&Array.isArray(review.scope)&&review.scope.length&&review.scope.every(nonempty)&&Array.isArray(review.findings)&&review.findings.every(f=>f&&nonempty(f.id)&&nonempty(f.path)&&nonempty(f.issue)&&nonempty(f.remediation)&&['critical','high','medium','low'].includes(f.severity)&&(f.status==='resolved'||(['medium','low'].includes(f.severity)&&['documented limitation','deferred to actual scanner','deferred'].includes(f.status))))&&new Set(review.findings.map(f=>f.id)).size===review.findings.length&&Array.isArray(review.commands)&&review.commands.length&&review.commands.every(c=>c.exit_code===0&&nonempty(c.command)&&nonempty(c.output)));
+  return !!(review&&enhancedReview(review,state)&&(proof===undefined||(proof?.passed===true&&proof.commit_id===state.id&&proof.source_identity===state.source_identity&&proof.tested_commit===review.tested_commit&&proof.tested_tree===review.tested_tree))&&review.commit_id===state.id&&review.source_identity===state.source_identity&&review.passed===true&&/^[0-9a-f]{40}$/.test(review.tested_commit??'')&&/^[0-9a-f]{40}$/.test(review.tested_tree??'')&&nonempty(review.reviewer_type)&&Array.isArray(review.scope)&&review.scope.length&&review.scope.every(nonempty)&&Array.isArray(review.findings)&&review.findings.every(f=>f&&nonempty(f.id)&&nonempty(f.path)&&nonempty(f.issue)&&nonempty(f.remediation)&&['critical','high','medium','low'].includes(f.severity)&&(f.status==='resolved'||(['medium','low'].includes(f.severity)&&['documented limitation','deferred to actual scanner','deferred'].includes(f.status))))&&new Set(review.findings.map(f=>f.id)).size===review.findings.length&&Array.isArray(review.commands)&&review.commands.length&&review.commands.every(c=>c.exit_code===0&&nonempty(c.command)&&nonempty(c.output)));
 }
 export async function load() {
   const [plan, progress, requirements, gates, web] = await Promise.all(['plans/roadmap.json', 'plans/progress.json', 'plans/requirements.json', 'plans/release-gates.json', 'plans/web-roadmap.json'].map(read));
@@ -50,7 +59,7 @@ export async function load() {
       try { const proof = await read(path); if (!proof.passed || proof.planning_template || proof.commit_id !== task.id || proof.source_identity !== state.source_identity || !proof.commands?.length || proof.commands.some(c => c.exit_code !== 0)) errors.push(task.id + ': invalid evidence'); } catch { errors.push(task.id + ': missing evidence'); }
     }
   }
-  for (const state of progress.commits) if (state.status === 'verified' && ['C05','C10','C15','C20','C25','C30','C35'].includes(state.id)) {
+  for (const state of progress.commits) if (state.status === 'verified' && REVIEW_GATES.includes(state.id)) {
     try { const review = await read('docs/reviews/' + state.id + '.json');
       const path='docs/evidence/'+state.id+'.json';const proof=await read(path);
       if (!state.evidence.includes(path)||!validReview(review,state,proof)) errors.push(state.id + ': invalid mandatory review');

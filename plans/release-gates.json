@@ -77,6 +77,7 @@
   ],
   "publish_requires": [
     "C39",
+    "C40 cumulative source-bound review and no unresolved critical/high findings before publication",
     "maintainer-authorized actual publication",
     "clean install of published artifacts and full core task"
   ],
@@ -86,5 +87,25 @@
     "sibling clone",
     "customer pilot count",
     "app-store launch"
+  ],
+  "mandatory_cumulative_reviews": [
+    "C05",
+    "C10",
+    "C15",
+    "C20",
+    "C25",
+    "C30",
+    "C35",
+    "C40"
+  ],
+  "cumulative_review_dimensions": [
+    "architecture-boundaries",
+    "domain-correctness",
+    "security-privacy",
+    "data-integrity-recovery",
+    "concurrency-resource-bounds",
+    "dependencies-licenses",
+    "tests-ci-regressions",
+    "documentation-release-claims"
   ]
 }

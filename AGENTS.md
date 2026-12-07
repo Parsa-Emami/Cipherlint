@@ -15,4 +15,6 @@ All core features remain open source with no required paid/cloud account, public
 
 ## Mandatory five-phase review checkpoints
 
-Before verifying C05, C10, C15, C20, C25, C30 and C35, review the cumulative active implementation and tests, dependency/resource integrity, architecture, security/privacy, data integrity/recovery, CI and documentation. Record source-bound findings, severity, remediation and test evidence in `docs/reviews/Cxx.json`; unresolved critical/high findings block verification. See `docs/agents/REVIEW_GATES.md`. Self-review must not be represented as independent approval.
+Before verifying C05, C10, C15, C20, C25, C30, C35 and C40, review the cumulative active implementation and tests, dependency/resource integrity, architecture, security/privacy, data integrity/recovery, CI and documentation. Record source-bound findings, severity, remediation and test evidence in `docs/reviews/Cxx.json`; unresolved critical/high findings block verification. See `docs/agents/REVIEW_GATES.md`. Self-review must not be represented as independent approval.
+
+For C20/C25/C30/C35/C40, every review dimension and cumulative coverage C01 through the checkpoint must be explicitly evidenced. C40 release-candidate review precedes authorized publication.
