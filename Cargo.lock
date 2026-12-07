@@ -26,6 +26,7 @@ name = "cipherlint-cli"
 version = "0.1.0"
 dependencies = [
  "cipherlint-core",
+ "cipherlint-output",
  "cipherlint-parsers",
  "cipherlint-rules",
  "regex",
@@ -42,6 +43,15 @@ version = "0.1.0"
 dependencies = [
  "cipherlint-parsers",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "cipherlint-output"
+version = "0.1.0"
+dependencies = [
+ "cipherlint-core",
+ "cipherlint-parsers",
  "serde_json",
 ]
 

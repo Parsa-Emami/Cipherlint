@@ -15,7 +15,7 @@ def verify(lock_path, inventory_path):
     for pkg in lock['package']:
         name, version = pkg['name'], pkg['version']
         if 'source' not in pkg:
-            if name not in {'cipherlint-cli','cipherlint-core','cipherlint-parsers','cipherlint-rules'} or name in local or version != '0.1.0':
+            if name not in {'cipherlint-cli','cipherlint-core','cipherlint-parsers','cipherlint-rules','cipherlint-output'} or name in local or version != '0.1.0':
                 raise ValueError('unapproved local workspace package: ' + name)
             local.add(name)
             continue
@@ -23,7 +23,7 @@ def verify(lock_path, inventory_path):
         if key in seen or pkg['source'] != 'registry+https://github.com/rust-lang/crates.io-index' or key not in pinned or pkg.get('checksum') != pinned[key]:
             raise ValueError('active dependency not inventoried: ' + name)
         seen.add(key)
-    if local != {'cipherlint-cli','cipherlint-core','cipherlint-parsers','cipherlint-rules'}:
+    if local != {'cipherlint-cli','cipherlint-core','cipherlint-parsers','cipherlint-rules','cipherlint-output'}:
         raise ValueError('workspace package inventory mismatch')
     if seen != set(pinned):
         raise ValueError('active registry inventory mismatch')

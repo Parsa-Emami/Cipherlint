@@ -69,7 +69,7 @@ fn file(s:&SourceFile,p:&Packs,v:&mut Vec<Candidate>,d:Instant,c:&AtomicBool)->R
  }
  Ok((true,unresolved))
 }
-pub fn run(inventory:Inventory,p:Packs,d:Instant,c:&AtomicBool)->i32{
+pub fn run(inventory:Inventory,p:Packs,d:Instant,c:&AtomicBool,sarif:bool)->i32{
  if inventory.files.len()>128{return error("file_limit",3)}
  let mut candidates=Vec::new();let mut files=Vec::new();let(mut parsed,mut unresolved)=(0usize,0usize);
  for s in inventory.files{
@@ -80,7 +80,8 @@ pub fn run(inventory:Inventory,p:Packs,d:Instant,c:&AtomicBool)->i32{
  if let Err(e)=check(d,c){return e}
  let complete=parsed>0&&parsed==files.len()&&unresolved==0;let exit=if complete{0}else{3};
  let suppressed=findings.iter().filter(|x|x.candidate.disposition=="suppressed_test").count();
- let value=json!({"schema_version":"1","kind":"stable-findings","identity_version":"1","status":if complete{"evaluated"}else{"incomplete"},"exit_code":exit,"scan_performed":false,"digest":p.digest,"packs":{"randomness":p.random.digest(),"key_nonce":p.key.digest(),"hash_kdf":p.hash,"tls":p.tls.digest()},"coverage":{"file_count":files.len(),"parsed":parsed,"unresolved":unresolved,"finding_count":findings.len(),"suppressed_count":suppressed,"ignored_entries":inventory.ignored_entries,"unsupported_entries":inventory.unsupported_entries},"files":files,"findings":findings});
+ let value=json!({"schema_version":"1","kind":"stable-findings","identity_version":"1","status":if complete{"evaluated"}else{"incomplete"},"exit_code":exit,"scan_performed":false,"digest":p.digest,"packs":{"randomness":p.random.digest(),"key_nonce":p.key.digest(),"hash_kdf":p.hash,"tls":p.tls.digest()},"coverage":{"file_count":files.len(),"parsed":parsed,"unresolved":unresolved,"finding_count":findings.len(),"suppressed_count":suppressed,"ignored_entries":inventory.ignored_entries,"unsupported_entries":inventory.unsupported_entries},"files":files,"findings":&findings});
+ let value=if sarif{match cipherlint_output::sarif::render(&value,&findings,env!("CARGO_PKG_VERSION"),d,c){Ok(v)=>v,Err(e)=>return match e{cipherlint_output::sarif::Error::Cancelled=>error("cancelled",4),cipherlint_output::sarif::Error::Deadline=>error("deadline_exceeded",4),cipherlint_output::sarif::Error::Limit=>error("size_limit",2),cipherlint_output::sarif::Error::Invalid=>error("invalid_contract",2)}}}else{value};
  if value.to_string().len()+1>contracts::MAX_BYTES{return error("size_limit",2)}
  if !complete{eprintln!("CipherLint: incomplete_stable_findings")}
  emit(value,exit)
