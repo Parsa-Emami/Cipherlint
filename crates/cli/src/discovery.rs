@@ -4,6 +4,7 @@ use cipherlint_core::files::{self,Language,Limits,Error};
 use serde_json::json;
 use std::{path::PathBuf,sync::{Arc,atomic::AtomicBool},time::{Duration,Instant}};
 pub fn run(args:&[String])->i32{
+ let hash_kdf=args.first().map(String::as_str)==Some("check-hash-kdf");
  let key_nonce=args.first().map(String::as_str)==Some("check-key-nonce");
  let randomness=args.first().map(String::as_str)==Some("check-randomness");
  let rules=args.first().map(String::as_str)==Some("evaluate-rules");
@@ -28,8 +29,10 @@ pub fn run(args:&[String])->i32{
  if syntax.is_some_and(|lang|langs.len()!=1||langs[0]!=lang){return error("invalid_contract",2)}
  let deadline=Instant::now()+Duration::from_millis(cfg.limits.deadline_ms);
  let compiled=if rules||randomness||key_nonce{match crate::rule_frontend::admit(&cfg.rule_pack_digest,deadline,&flag,randomness,key_nonce){Ok(p)=>Some(p),Err(code)=>return code}}else{None};
+ if hash_kdf{if let Err(code)=crate::hash_kdf_frontend::admit(&cfg.rule_pack_digest,deadline,&flag){return code}}
  let limits=Limits{max_file_bytes:cfg.limits.max_file_bytes,max_total_bytes:cfg.limits.max_total_bytes,max_files:cfg.limits.max_files as usize,deadline:Duration::from_millis(cfg.limits.deadline_ms)};
  match files::discover(&root,&cfg.targets,&langs,&ignores,limits,&flag){
+ Ok(v) if hash_kdf=>crate::hash_kdf_frontend::run(v,&cfg.rule_pack_digest,deadline,&flag),
  Ok(v) if key_nonce=>crate::key_nonce_frontend::run(v,compiled.unwrap(),deadline,&flag),
  Ok(v) if randomness=>crate::randomness_frontend::run(v,compiled.unwrap(),deadline,&flag),
  Ok(v) if rules=>crate::rule_frontend::evaluate(v,compiled.unwrap(),deadline,&flag),

@@ -3,9 +3,27 @@
 //! detection floor, not a recommended production KDF parameter or completeness claim.
 use cipherlint_core::hash_kdf::{Analysis,Context,Primitive};
 use crate::compiler::Error;
-use serde::Serialize;
+use serde::{Serialize,Deserialize};
 use std::{sync::atomic::{AtomicBool,Ordering},time::Instant};
 pub const PACK:&[u8]=include_bytes!("../../../rules/hash-kdf.yaml");
+#[derive(Debug,Clone,PartialEq,Eq,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PolicyRule{id:String,context:String,primitive:String,#[serde(default,skip_serializing_if="Option::is_none")]max_iterations:Option<u32>}
+#[derive(Debug,Clone,PartialEq,Eq,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PolicyPack{schema_version:String,rules:Vec<PolicyRule>}
+pub fn digest(bytes:&[u8],d:Instant,c:&AtomicBool)->Result<String,Error>{
+ check(d,c)?;if bytes.len()>65536{return Err(Error::Limit)}
+ let mut p:PolicyPack=serde_json::from_slice(bytes).map_err(|_|Error::Invalid)?;
+ if p.schema_version!="1"{return Err(Error::Version)}
+ if p.rules.len()!=2{return Err(Error::Invalid)}
+ p.rules.sort_by(|a,b|a.id.cmp(&b.id));
+ let expected:PolicyPack=serde_json::from_slice(PACK).map_err(|_|Error::Invalid)?;
+ if p!=expected{return Err(Error::Invalid)}
+ let canonical=serde_json::to_vec(&p).map_err(|_|Error::Invalid)?;
+ let result=cipherlint_core::portable::digest(&canonical).map_err(|_|Error::Provider)?;
+ check(d,c)?;Ok(result)
+}
 #[derive(Debug,Clone,PartialEq,Eq,Serialize)]
 pub struct Finding{pub observation:usize,pub rule_id:&'static str,pub severity:&'static str,pub confidence:&'static str}
 fn check(d:Instant,c:&AtomicBool)->Result<(),Error>{if c.load(Ordering::Acquire){Err(Error::Cancelled)}else if Instant::now()>=d{Err(Error::Deadline)}else{Ok(())}}

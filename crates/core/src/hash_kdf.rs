@@ -14,7 +14,7 @@ pub enum Context { PasswordStorage, FileChecksum, Unknown }
 #[serde(rename_all="snake_case")]
 pub enum Primitive { FastHash, Pbkdf2, PasswordKdf }
 #[derive(Debug,Clone,PartialEq,Eq,Serialize)]
-pub struct Observation { pub context:Context, pub primitive:Primitive, pub api:&'static str, pub span:Span, pub iterations:Option<u32> }
+pub struct Observation { pub context:Context, pub primitive:Primitive, pub api:&'static str, pub span:Span, #[serde(skip_serializing_if="Option::is_none")] pub iterations:Option<u32> }
 #[derive(Debug,Clone,PartialEq,Eq,Serialize)]
 pub struct Analysis { pub status:Status, pub observations:Vec<Observation>, pub unresolved:usize }
 fn check(d:Instant,c:&AtomicBool)->Result<(),Failure>{
@@ -106,14 +106,14 @@ pub fn analyze(source:&SourceFile,d:Instant,c:&AtomicBool)->Result<Analysis,Fail
  let mut observations=Vec::new();let mut unresolved=0;
  for(i,n)in ast.nodes.iter().enumerate(){check(d,c)?;
   if !matches!(n.kind,"assignment"|"assignment_expression"){continue}
-  // Only direct module-level statements are within this initial scope.
-  if !n.parent.is_some_and(|p|ast.nodes[p].kind=="expression_statement"&&ast.nodes[p].parent==Some(0)){continue}
   let (Some(l),Some(r))=(ast.field(i,"left"),ast.field(i,"right"))else{continue};
   let context=ast.context(l);if context==Context::Unknown{continue}
+  // Explicit targets outside the direct module-level subset are unresolved.
+  if !n.parent.is_some_and(|p|ast.nodes[p].kind=="expression_statement"&&ast.nodes[p].parent==Some(0)){unresolved+=1;continue}
   let Some((api,primitive,arg,iterations))=ast.candidate(r)else{unresolved+=1;continue};
   if shadowed||source.language==Language::Python&&!import_end.is_some_and(|end|end<=n.span.start_byte){unresolved+=1;continue}
   // Names are contextual hints, never proof of password database persistence.
-  if context==Context::PasswordStorage&&!ast.password_input(arg){unresolved+=1;continue}
+  if context==Context::PasswordStorage&&!ast.password_input(arg)||context==Context::FileChecksum&&ast.password_input(arg){unresolved+=1;continue}
   let iterations=iterations.and_then(|j|if ast.nodes[j].kind=="integer"{ast.text(j).parse::<u32>().ok()}else{None});
   if primitive==Primitive::Pbkdf2&&iterations.is_none(){unresolved+=1;}
   if observations.len()>=MAX_OBSERVATIONS{return Ok(Analysis{status:Status::ResourceLimit,observations:vec![],unresolved:0})}
