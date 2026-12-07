@@ -166,3 +166,15 @@ test('C16 actual hash KDF findings import locally and reject altered matches',as
  const bad=JSON.parse(p.stdout.toString());bad.files.find((f:{path:string})=>f.path.endsWith('unsafe.php')).findings.pop();await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('C17 actual TLS findings and explicit suppression import locally',async({page})=>{
+ const {spawnSync}=await import('node:child_process');const {readFile,mkdtemp,mkdir,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'c17-browser-'));try{
+ await mkdir(join(root,'src','tests'),{recursive:true});for(const n of ['unsafe.php','unsafe.py','safe.php','safe.py','suppressed.py'])await writeFile(join(root,'src',n==='suppressed.py'?'tests':'',n),await readFile('tests/fixtures/cipherlint/C17/'+n));
+ const pack=spawnSync('target/debug/cipherlint',['tls-digest'],{timeout:10000});expect(pack.status).toBe(0);const cfg=JSON.parse(await readFile('tests/fixtures/cipherlint/C17/config.json','utf8'));cfg.rule_pack_digest=pack.stdout.toString().trim();
+ const p=spawnSync('target/debug/cipherlint',['check-tls','--config','-','--root',root],{input:JSON.stringify(cfg),timeout:10000});expect(p.status).toBe(0);
+ const uploads:string[]=[];page.on('request',r=>{if(r.method()!=='GET')uploads.push(r.url())});await page.goto('/');await page.getByLabel('Choose JSON file').setInputFiles({name:'tls.json',mimeType:'application/json',buffer:p.stdout});
+ await expect(page.getByTestId('tls-verification-outcome')).toContainText('evaluated · 5/5 parsed · 4 active · 1 suppressed test findings · 0 unresolved');await expect(page.getByTestId('tls-verification-outcome')).toContainText('Enable certificate and hostname verification');await expect(page.getByTestId('tls-verification-outcome')).toContainText('imported evidence is not authenticated');
+ const bad=JSON.parse(p.stdout.toString());bad.files.find((f:{path:string})=>f.path.endsWith('unsafe.php')).findings[0].disposition='suppressed_test';await page.getByLabel('Choose JSON file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await expect(page.getByRole('alert')).toContainText('invalid_contract');expect(uploads).toEqual([]);
+ }finally{await rm(root,{recursive:true,force:true})}
+});

@@ -150,10 +150,12 @@
     },
     {
       "id": "C17",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C17.json"
+      ],
+      "source_identity": "sha256:f48606c4a0048271a7d820a5b18c4a57e8087bc1895db9e962b27c24a5376394",
+      "notes": "Actual TLS candidate, remediation, explicit suppression, runtime/browser and source-bound evidence verified within documented bounds."
     },
     {
       "id": "C18",

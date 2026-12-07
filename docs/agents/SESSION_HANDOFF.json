@@ -1,8 +1,8 @@
 {
   "project": "CipherLint",
-  "base_commit": "383e76ae14997997117e7ceb20b33f9adbaa6b25",
-  "tested_commit": "8723fb101c002d2e26e04a5c77d881a43a9ad585",
-  "tested_source_identity": "sha256:197fc3dc95bbe3fa0cd9f9015575488df99152e377945960a635db7fdbcaf372",
+  "base_commit": "df0a444db48a59888f327cff013fe34220a2616b",
+  "tested_commit": "1a10164b0a61dbd2aadee37c9e9fd8a19702f7d2",
+  "tested_source_identity": "sha256:f48606c4a0048271a7d820a5b18c4a57e8087bc1895db9e962b27c24a5376394",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -19,98 +19,44 @@
     "C13",
     "C14",
     "C15",
-    "C16"
+    "C16",
+    "C17"
   ],
   "current_core_ready": false,
-  "next_task": "C17",
+  "next_task": "C18",
   "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
       "command": "python3 scripts/verify_ci_source.py",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "node --version",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "node $C06_NPM_CLI --version",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "rustc --version",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "cargo --version",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "/usr/bin/sha256sum --version",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "node scripts/verify-resources.mjs",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "python3 scripts/verify-active-lock.py",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "node scripts/verify-reference.mjs",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "node $C06_NPM_CLI run setup -- --skip-install",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "node $C06_NPM_CLI run doctor",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "node $C06_NPM_CLI run setup -- --skip-install --offline",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025461"
     },
     {
       "command": "cargo test --workspace --locked --offline -- --list",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025461"
     },
     {
       "command": "cargo test --workspace --locked --offline",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025461"
     },
     {
-      "command": "node --test --test-reporter=tap tests/runtime/hash-kdf.test.mjs (within collected runtime integration suite)",
+      "command": "node --test --test-reporter=tap (collected runtime integration suite including tests/runtime/tls.test.mjs)",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
-    },
-    {
-      "command": "cargo test -p cipherlint-core --locked --offline --test portable actual_disk_full_recovery -- --exact --nocapture",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025461"
     },
     {
       "command": "node $C06_NPM_CLI run test:browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47751357314"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025461"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47752025525"
     }
   ],
-  "continuation": "C17 depends on this verified evidence. Preserve C16 bounded context semantics; do not claim full scanner."
+  "continuation": "C18 stable explainable finding identities; preserve prior typed outcomes and evidence."
 }
