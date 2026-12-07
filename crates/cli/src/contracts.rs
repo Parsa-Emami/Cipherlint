@@ -128,10 +128,10 @@ pub fn validate_value(kind:&str,bytes:&[u8],b:&Budget)->Result<Value,Error>{
  bound(&v,0,&mut 0,b)?;
  if v.get("schema_version").is_none(){return Err(Error::InvalidContract);}
  if v["schema_version"]!="1"{return Err(Error::UnsupportedVersion);}
- let raw=match kind{"input"=>include_str!("../../../contracts/input.schema.json"),"result"=>include_str!("../../../contracts/result.schema.json"),_=>return Err(Error::InvalidContract)};
+ let raw=match kind{"input"=>include_str!("../../../contracts/input.schema.json"),"result"=>include_str!("../../../contracts/result.schema.json"),"baseline-input"=>include_str!("../../../contracts/baseline-input.schema.json"),_=>return Err(Error::InvalidContract)};
  let s:Value=serde_json::from_str(raw).map_err(|_|Error::InvalidContract)?;
  schema(&v,&s,b,&mut HashMap::new())?;
- match kind{"input"=>input_semantics(&serde_json::from_value(v.clone()).map_err(|_|Error::InvalidContract)?)?,"result"=>result_semantics(&serde_json::from_value(v.clone()).map_err(|_|Error::InvalidContract)?,b)?,_=>unreachable!()}
+ match kind{"input"=>input_semantics(&serde_json::from_value(v.clone()).map_err(|_|Error::InvalidContract)?)?,"result"=>result_semantics(&serde_json::from_value(v.clone()).map_err(|_|Error::InvalidContract)?,b)?,"baseline-input"=>input_semantics(&serde_json::from_value(v["config"].clone()).map_err(|_|Error::InvalidContract)?)?,_=>unreachable!()}
  b.check()?;Ok(v)
 }
 pub fn validate(kind:&str,bytes:&[u8],b:&Budget)->Result<(),Error>{validate_value(kind,bytes,b).map(|_|())}
