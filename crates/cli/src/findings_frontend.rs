@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Unified read-only candidate report over the four already implemented rule families.
+use cipherlint_core::{files::{Inventory,Language,SourceFile},flow,hash_kdf as hash_context,tls as tls_context,findings::{self,Candidate},portable};
+use cipherlint_parsers::php::{Failure,Span,Status};
+use cipherlint_rules::{compiler::{self,Compiled,Error},randomness,key_nonce,hash_kdf,tls};
+use crate::{contracts,scan_cli::{emit,error,invalid_arguments},rule_frontend::fail};
+use serde_json::json;
+use std::{sync::atomic::{AtomicBool,Ordering},time::{Duration,Instant}};
+pub struct Packs{random:Compiled,key:Compiled,hash:String,tls:Compiled,digest:String}
+fn check(d:Instant,c:&AtomicBool)->Result<(),i32>{if c.load(Ordering::Acquire){Err(error("cancelled",4))}else if Instant::now()>=d{Err(error("deadline_exceeded",4))}else{Ok(())}}
+fn packs(d:Instant,c:&AtomicBool)->Result<Packs,i32>{
+ let random=compiler::compile(compiler::RANDOMNESS,d,c).map_err(fail)?;
+ let key=compiler::compile(compiler::KEY_NONCE,d,c).map_err(fail)?;
+ let hash=hash_kdf::digest(hash_kdf::PACK,d,c).map_err(fail)?;
+ let tls=compiler::compile(tls::PACK,d,c).map_err(fail)?;
+ let wire=serde_json::to_vec(&["cipherlint-findings-v1",random.digest(),key.digest(),&hash,tls.digest()]).map_err(|_|error("invalid_contract",2))?;
+ let digest=portable::digest(&wire).map_err(|_|error("provider_unavailable",3))?;check(d,c)?;
+ Ok(Packs{random,key,hash,tls,digest})
+}
+pub fn digest_cli(args:&[String])->i32{
+ if args.len()!=1{return invalid_arguments()}
+ match packs(Instant::now()+Duration::from_secs(2),&AtomicBool::new(false)){Ok(p)=>{println!("{}",p.digest);0},Err(e)=>e}
+}
+pub fn admit(digest:&str,d:Instant,c:&AtomicBool)->Result<Packs,i32>{let p=packs(d,c)?;if digest!=p.digest{return Err(error("invalid_contract",2))}Ok(p)}
+fn parser_fail(e:Failure)->i32{error(e.code(),if e==Failure::Provider{3}else{4})}
+fn identity_fail(e:findings::Error)->i32{match e{
+ findings::Error::Provider=>error("provider_unavailable",3),findings::Error::Cancelled=>error("cancelled",4),findings::Error::Deadline=>error("deadline_exceeded",4),
+ findings::Error::Limit=>error("size_limit",2),findings::Error::Collision|findings::Error::Invalid=>error("invalid_contract",2)
+}}
+fn language(s:&SourceFile)->&'static str{match s.language{Language::Php=>"php",Language::Python=>"python"}}
+fn candidate(s:&SourceFile,rule:&str,digest:&str,api:&'static str,category:&'static str,span:Span,extra:&[Span],explanation:&'static str,remediation:&'static str,limitation:&'static str,disposition:&'static str)->Candidate{
+ let mut matched_facts=vec![span];for x in extra{if !matched_facts.contains(x){matched_facts.push(*x)}}
+ Candidate{path:s.path.clone(),language:language(s),rule_id:rule.into(),rule_version:findings::VERSION,pack_digest:digest.into(),api,category,span,matched_facts,explanation,remediation,limitation,disposition}
+}
+fn push(v:&mut Vec<Candidate>,x:Candidate)->Result<(),i32>{if v.len()>=findings::MAX_FINDINGS{return Err(error("size_limit",2))}v.push(x);Ok(())}
+fn file(s:&SourceFile,p:&Packs,v:&mut Vec<Candidate>,d:Instant,c:&AtomicBool)->Result<(bool,usize),i32>{
+ check(d,c)?;
+ let rng=flow::analyze_keys(s,d,c).map_err(parser_fail)?;
+ let key=flow::analyze_key_nonce(s,d,c).map_err(parser_fail)?;
+ let hash=hash_context::analyze(s,d,c).map_err(parser_fail)?;
+ let tls=tls_context::analyze(s,d,c).map_err(parser_fail)?;
+ let parsed=[rng.status,key.status,hash.status,tls.status].iter().all(|x|*x==Status::Parsed);
+ if !parsed{return Ok((false,0))}
+ let observed=randomness::candidates(&rng.facts);
+ let mut unresolved=observed.iter().filter(|x|randomness::quality(x)=="unknown").count()+key.unresolved_aead+hash.unresolved+tls.unresolved;
+ for f in randomness::findings(&p.random,&rng.facts,s.language,0,256-v.len(),d,c).map_err(fail)?{
+  let x=observed.get(f.key_index).ok_or_else(||fail(Error::Invalid))?;
+  push(v,candidate(s,f.rule_id,p.random.digest(),x.fact.api,x.origin.entropy_api.ok_or_else(||fail(Error::Invalid))?,x.fact.span,&x.origin.spans,f.explanation,f.remediation,"Bounded candidate key provenance; not a complete data-flow analysis.","active"))?;
+ }
+ let (obs,kf)=key_nonce::evaluate(s,&key,&p.key,256-v.len(),d,c).map_err(fail)?;
+ unresolved+=obs.iter().filter(|x|x.origin=="unknown").count();
+ for f in kf{
+  let x=obs.get(f.observation).ok_or_else(||fail(Error::Invalid))?;
+  let mut extra=x.fact.origin.spans.clone();for &prior in &x.reuse_of{extra.push(obs.get(prior).ok_or_else(||fail(Error::Invalid))?.fact.fact.span)}
+  push(v,candidate(s,&f.rule_id,p.key.digest(),x.sink,x.role,x.fact.fact.span,&extra,f.explanation,f.remediation,"Bounded key and nonce origin tracking; no interprocedural proof.","active"))?;
+ }
+ for f in hash_kdf::evaluate(&hash,256-v.len(),d,c).map_err(fail)?{
+  let x=hash.observations.get(f.observation).ok_or_else(||fail(Error::Invalid))?;
+  let (category,explanation,remediation)=match f.rule_id{
+   "password-fast-hash"=>("fast-hash","Fast hashing in a candidate password storage context.","Use a dedicated salted password KDF with current approved parameters."),
+   "password-low-work-pbkdf2"=>("low-work-pbkdf2","PBKDF2 uses a very low literal work factor in a candidate password storage context.","Use a dedicated password KDF and a current approved work factor."),
+   _=>return Err(fail(Error::Invalid))
+  };
+  push(v,candidate(s,f.rule_id,&p.hash,x.api,category,x.span,&[],explanation,remediation,"Direct assignment context only; the low-work floor is not a safe-parameter recommendation.","active"))?;
+ }
+ for f in tls::evaluate(&tls,&p.tls,256-v.len(),d,c).map_err(fail)?{
+  let x=tls.observations.get(f.observation).ok_or_else(||fail(Error::Invalid))?;
+  push(v,candidate(s,&f.rule_id,p.tls.digest(),x.api,x.option,x.span,&[],"Explicit candidate TLS verification disablement.",f.remediation,"Direct known TLS APIs only; test suppression is not authenticated authorization.",f.disposition))?;
+ }
+ Ok((true,unresolved))
+}
+pub fn run(inventory:Inventory,p:Packs,d:Instant,c:&AtomicBool)->i32{
+ if inventory.files.len()>128{return error("file_limit",3)}
+ let mut candidates=Vec::new();let mut files=Vec::new();let(mut parsed,mut unresolved)=(0usize,0usize);
+ for s in inventory.files{
+  let (ok,u)=match file(&s,&p,&mut candidates,d,c){Ok(x)=>x,Err(e)=>return e};
+  if ok{parsed+=1}unresolved+=u;files.push(json!({"path":s.path,"language":language(&s),"bytes":s.bytes.len(),"parsed":ok,"unresolved":u}));
+ }
+ let findings=match findings::assign(candidates,d,c){Ok(v)=>v,Err(e)=>return identity_fail(e)};
+ if let Err(e)=check(d,c){return e}
+ let complete=parsed>0&&parsed==files.len()&&unresolved==0;let exit=if complete{0}else{3};
+ let suppressed=findings.iter().filter(|x|x.candidate.disposition=="suppressed_test").count();
+ let value=json!({"schema_version":"1","kind":"stable-findings","identity_version":"1","status":if complete{"evaluated"}else{"incomplete"},"exit_code":exit,"scan_performed":false,"digest":p.digest,"packs":{"randomness":p.random.digest(),"key_nonce":p.key.digest(),"hash_kdf":p.hash,"tls":p.tls.digest()},"coverage":{"file_count":files.len(),"parsed":parsed,"unresolved":unresolved,"finding_count":findings.len(),"suppressed_count":suppressed,"ignored_entries":inventory.ignored_entries,"unsupported_entries":inventory.unsupported_entries},"files":files,"findings":findings});
+ if value.to_string().len()+1>contracts::MAX_BYTES{return error("size_limit",2)}
+ if !complete{eprintln!("CipherLint: incomplete_stable_findings")}
+ emit(value,exit)
+}

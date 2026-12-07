@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import input from '../../../../contracts/input.schema.json' with {type:'json'};
 import result from '../../../../contracts/result.schema.json' with {type:'json'};
+import stableFindings from '../../../../contracts/stable-findings.schema.json' with {type:'json'};
 import tlsVerification from '../../../../contracts/tls-verification.schema.json' with {type:'json'};
 import hashKdf from '../../../../contracts/hash-kdf.schema.json' with {type:'json'};
 import keyNonce from '../../../../contracts/key-nonce.schema.json' with {type:'json'};
@@ -104,7 +105,30 @@ export function validateDomainContract(kind,text){
  req(f.unresolved>=unknown&&f.findings.length===expected.length&&f.findings.every((x,j)=>x.observation===expected[j][0]&&x.disposition===expected[j][1]));}
  const c=v.coverage;req(c.file_count===v.files.length&&c.parsed===parsed&&c.observation_count===count&&count<=256&&c.unresolved===unresolved&&c.finding_count===findings&&findings<=256&&c.suppressed_count===suppressed&&c.active_count===findings-suppressed);
  const complete=parsed>0&&parsed===v.files.length&&unresolved===0;req(v.status===(complete?'evaluated':'incomplete')&&v.exit_code===(complete?0:3));}
+ else if(kind==='stable-findings'){
+ shape(v,stableFindings);let parsed=0,unresolved=0,suppressed=0;const files=new Map(),ids=new Set(),packFor={'weak-rng-key-generation':'randomness','hardcoded-key':'key_nonce','fixed-aead-nonce':'key_nonce','reused-aead-nonce':'key_nonce','password-fast-hash':'hash_kdf','password-low-work-pbkdf2':'hash_kdf','tls-verification-disabled':'tls'};
+ const sameSpan=(a,b)=>['start_byte','end_byte','start_line','end_line','start_column','end_column'].every(k=>a[k]===b[k]);
+ const spanOk=(s,b)=>s.start_byte<s.end_byte&&s.end_byte<=b&&(s.start_line<s.end_line||s.start_line===s.end_line&&s.start_column<=s.end_column);
+ const group=f=>[f.path,f.language,f.rule_id,f.rule_version,f.api,f.category];
+ const cmp=(a,b)=>{for(let i=0;i<a.length;i++){if(a[i]<b[i])return -1;if(a[i]>b[i])return 1}return 0};
+ for(let i=0;i<v.files.length;i++){const f=v.files[i];req(pathOk(f.path)&&f.path.split('/').length<=32&&f.path.endsWith(f.language==='php'?'.php':'.py')&&(i===0||v.files[i-1].path<f.path));if(f.parsed)parsed++;else req(f.unresolved===0);unresolved+=f.unresolved;files.set(f.path,f);}
+ for(let i=0;i<v.findings.length;i++){const f=v.findings[i],file=files.get(f.path);req(file&&file.parsed&&file.language===f.language&&f.pack_digest===v.packs[packFor[f.rule_id]]&&!ids.has(f.id)&&spanOk(f.span,file.bytes)&&sameSpan(f.matched_facts[0],f.span)&&f.matched_facts.every(s=>spanOk(s,file.bytes)));ids.add(f.id);
+ if(f.rule_id==='tls-verification-disabled')req(f.language==='php'?f.api==='curl_setopt'&&['peer','host'].includes(f.category):['requests.get','requests.post'].includes(f.api)&&f.category==='verify');
+ if(f.disposition==='suppressed_test'){req(f.rule_id==='tls-verification-disabled'&&f.path.split('/').some(p=>p==='test'||p==='tests'));suppressed++;}
+ const prior=v.findings[i-1],order=prior?cmp(group(prior),group(f)):-1;req(order<=0);if(order===0){req(f.occurrence===prior.occurrence+1&&(prior.span.start_byte<f.span.start_byte||prior.span.start_byte===f.span.start_byte&&prior.span.end_byte<f.span.end_byte));}else req(f.occurrence===0);}
+ const c=v.coverage;req(c.file_count===v.files.length&&c.parsed===parsed&&c.unresolved===unresolved&&c.finding_count===v.findings.length&&c.suppressed_count===suppressed);
+ const complete=parsed>0&&parsed===v.files.length&&unresolved===0;req(v.status===(complete?'evaluated':'incomplete')&&v.exit_code===(complete?0:3));}
  else if(kind==='cli-error'){shape(v,cliError);const expected=['cancelled','deadline_exceeded'].includes(v.code)?4:['io_error','missing_prerequisite','provider_unavailable','scanner_unavailable','unsafe_source_path','permission_denied','source_changed','file_limit','file_size_limit','total_size_limit'].includes(v.code)?3:2;req(v.exit_code===expected);}
  else fail('invalid_contract');
  return {schema_version:'1',status:'valid',kind};
+}
+
+/** Verify public categorical identities and bundle binding; not authentication. */
+export async function validateFindingIdentities(text){
+ validateDomainContract('stable-findings',text);const v=parseContractJson(text);
+ if(!globalThis.crypto?.subtle)fail('provider_unavailable');
+ const sha=async parts=>Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(parts))))).map(x=>x.toString(16).padStart(2,'0')).join('');
+ req(v.digest===await sha(['cipherlint-findings-v1',v.packs.randomness,v.packs.key_nonce,v.packs.hash_kdf,v.packs.tls]));
+ for(const f of v.findings)req(f.id==='cl1-'+await sha(['cipherlint-finding','1',f.path,f.language,f.rule_id,f.rule_version,f.api,f.category,f.occurrence]));
+ return {schema_version:'1',status:'valid',kind:'stable-findings'};
 }

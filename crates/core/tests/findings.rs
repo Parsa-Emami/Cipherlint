@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+use cipherlint_core::findings::{self,Candidate,Error,VERSION};
+use cipherlint_parsers::php::Span;
+use std::{sync::atomic::AtomicBool,time::{Duration,Instant}};
+fn item(start:usize)->Candidate{let span=Span{start_byte:start,end_byte:start+1,start_line:1,end_line:1,start_column:start+1,end_column:start+2};Candidate{path:"src/a.py".into(),language:"python",rule_id:"tls-verification-disabled".into(),rule_version:VERSION,pack_digest:"a".repeat(64),api:"requests.get",category:"verify",span,matched_facts:vec![span],explanation:"disabled",remediation:"enable verification",limitation:"bounded",disposition:"active"}}
+fn ids(v:Vec<Candidate>)->Vec<String>{findings::assign(v,Instant::now()+Duration::from_secs(5),&AtomicBool::new(false)).unwrap().into_iter().map(|f|f.id).collect()}
+#[test]fn finding_stability_order_and_location(){let a=ids(vec![item(2),item(8)]);assert_eq!(a,ids(vec![item(18),item(12)]));assert_ne!(a[0],a[1]);assert_eq!(a[0],ids(vec![item(102)])[0]);let mut b=item(2);b.category="peer";assert_ne!(a[0],ids(vec![b])[0]);}
+#[test]fn finding_exact_duplicates_and_invalid_inputs(){let a=item(2);assert_eq!(ids(vec![a.clone(),a.clone()]).len(),1);let d=Instant::now()+Duration::from_secs(5);let c=AtomicBool::new(false);let mut b=a.clone();b.remediation="different";assert_eq!(findings::assign(vec![a.clone(),b],d,&c),Err(Error::Invalid));let mut b=a.clone();b.path="../a.py".into();assert_eq!(findings::assign(vec![b],d,&c),Err(Error::Invalid));assert_eq!(findings::assign(vec![a.clone();257],d,&c),Err(Error::Limit));assert_eq!(findings::assign(vec![a.clone()],d,&AtomicBool::new(true)),Err(Error::Cancelled));assert_eq!(findings::assign(vec![a],Instant::now(),&c),Err(Error::Deadline));}

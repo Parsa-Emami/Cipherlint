@@ -1,0 +1,10 @@
+{
+  "required_rule_ids": [
+    "password-fast-hash",
+    "tls-verification-disabled",
+    "hardcoded-key",
+    "fixed-aead-nonce",
+    "weak-rng-key-generation"
+  ],
+  "identity_version": "1"
+}

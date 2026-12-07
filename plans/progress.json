@@ -159,10 +159,12 @@
     },
     {
       "id": "C18",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C18.json"
+      ],
+      "source_identity": "sha256:d83aff5c72fedf9fec2db3055c769615f605a09949bc10d4a13fd0635cdf7c62",
+      "notes": "Actual versioned finding identity engine, four-family CLI, local WebCrypto validation and restart/line-edit tests verified within documented scope."
     },
     {
       "id": "C19",
