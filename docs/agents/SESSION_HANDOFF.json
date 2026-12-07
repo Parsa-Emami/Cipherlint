@@ -1,8 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "853f91ca989da8d4e97eaab8a9f24ab7277d645d",
-  "tested_commit": "aafe8d106e9a69291becebf4d73e977be2000edc",
-  "tested_source_identity": "sha256:d83aff5c72fedf9fec2db3055c769615f605a09949bc10d4a13fd0635cdf7c62",
+  "base_commit": "099db10078c610a8796117b0c17b101a70fb5f1b",
+  "tested_commit": "8278a8a11e5e7d144d7a78fa419d20f7506c3dce",
+  "tested_tree": "4abf49f631fe14d8ca04350de55c2e1832efb8e8",
+  "tested_source_identity": "sha256:f06a8c3341e3fd077816c890c2aadbb84c3cdf94a7cbc972687d491d646fc85f",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -21,43 +22,69 @@
     "C15",
     "C16",
     "C17",
-    "C18"
+    "C18",
+    "C19"
   ],
   "current_core_ready": false,
-  "next_task": "C19",
+  "next_task": "C20",
   "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989241"
+    },
+    {
+      "command": "npm run build; npm test (web-foundation CI)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989243"
+    },
+    {
       "command": "python3 scripts/verify_ci_source.py",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071085"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "python3 scripts/verify-active-lock.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
     },
     {
       "command": "cargo test --workspace --locked --offline -- --list",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071085"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
     },
     {
       "command": "cargo test --workspace --locked --offline",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071085"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
     },
     {
-      "command": "node --test --test-reporter=tap (collected runtime integration suite including tests/runtime/findings.test.mjs)",
+      "command": "/usr/bin/python3 scripts/validate-sarif.py --fetch <temporary-schema-path>",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071085"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "node --test --test-reporter=tap (collected runtime integration suite including tests/runtime/sarif.test.mjs)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "/usr/bin/python3 scripts/validate-sarif.py --schema <temporary-schema-path> (invoked on actual emitted SARIF in runtime integration)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
+    },
+    {
+      "command": "cargo test -p cipherlint-core --locked --offline --test portable actual_disk_full_recovery -- --exact --nocapture",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
     },
     {
       "command": "node $C06_NPM_CLI run test:browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071085"
-    },
-    {
-      "command": "npm run validate:plan",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071118"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47755989265"
     }
   ],
-  "continuation": "C19 export integration; preserve finding identity version, scope, typed report compatibility and C18 evidence."
+  "continuation": "C20 baseline and suppression expiry plus mandatory comprehensive cumulative C01–C20 review. Read REVIEW_GATES.md, inspect all active source and tests, remediate critical/high findings, run regressions, and bind docs/reviews/C20.json to exact tested commit/tree and C20 evidence. Review schema requires eight dimensions and cumulative scope. Preserve C19 stable fingerprints and SARIF semantics; do not claim independent review."
 }
