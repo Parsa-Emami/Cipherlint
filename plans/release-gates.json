@@ -126,6 +126,7 @@
       "release-gate"
     ],
     "publication_authorized": false,
-    "scope": "Historical Git source/fixture/review audit plus actual current candidate runtime, independent onboarding and full-package CI. C40 separately authorizes publication."
+    "scope": "Historical Git source/fixture/review audit plus actual current candidate runtime, independent onboarding and full-package CI. C40 separately authorizes publication.",
+    "active_cargo_lock_sha256": "5b9164bf15efb349dda5242dbc53ba0ea4dd6c3b2de1c64bfb6685c87acc429b"
   }
 }

@@ -131,8 +131,12 @@ def audit(root, fetch_missing=False):
     claims=capabilities(proofs)
     lock=read(root,"docs/engineering/toolchain-lock.json")
     require(lock.get("project")=="CipherLint","resource_lock_identity")
-    for field,path in [("cargo_lock_sha256","Cargo.lock"),("npm_lock_sha256","package-lock.json")]:
-        require(lock.get(field)==hashlib.sha256((root/path).read_bytes()).hexdigest(),"active_lock_digest_mismatch:"+path)
+    # C02 pins its probe lock, not the expanded active Rust workspace.
+    require(lock.get("cargo_lock_sha256")==hashlib.sha256((root/"tools/c02-probe/Cargo.lock").read_bytes()).hexdigest(),"probe_lock_digest_mismatch")
+    require(lock.get("npm_lock_sha256")==hashlib.sha256((root/"package-lock.json").read_bytes()).hexdigest(),"active_lock_digest_mismatch:package-lock.json")
+    require(gates.get("c39_gate",{}).get("active_cargo_lock_sha256")==hashlib.sha256((root/"Cargo.lock").read_bytes()).hexdigest(),"active_lock_digest_mismatch:Cargo.lock")
+    active=subprocess.run([sys.executable,"-B",str(root/"scripts/verify-active-lock.py")],cwd=root,capture_output=True,text=True,timeout=30)
+    require(active.returncode==0 and active.stdout.startswith("C15_ACTIVE_LOCK_VERIFIED "),"active_dependency_inventory_mismatch")
     # The resource CI performs actual upstream archive and license validation.
     # Here require the actual audited inventory and its associated lock bytes.
     return {"schema_version":1,"status":"historical_prerequisites_passed","passed":True,"project":"CipherLint","current_commit":head,"current_tree":current["git_tree"],"current_source_identity":current["current_source_identity"],"verified_phases":len(records),"records":records,"capabilities":claims,"publication_authorized":False,"current_runtime_certified_by_this_command":False,"scope":"Historical source-bound evidence and active lock identity only; current C39 full runtime/package CI and C40 review/publication remain separate."}

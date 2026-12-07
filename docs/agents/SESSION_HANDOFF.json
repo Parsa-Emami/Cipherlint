@@ -48,7 +48,7 @@
   "next_task": "C39",
   "blockers": [
     "C38 final nine-workflow merge gate pending.",
-    "C39 historical audit and all ten candidate workflows require actual success."
+    "C39 historical gate run 47808289664 failed because C02 probe lock digest was compared with active workspace Cargo.lock; corrected independent active digest and actual dependency inventory verification require new CI."
   ],
   "protected_paths_changed": [],
   "commands": [
@@ -68,7 +68,7 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47806386910"
     }
   ],
-  "continuation": "C38 actual acceptance evidence integrated into C39 candidate. Check historical source/tree/fixture/command/review chain and current engine, independent clone, package, security and recovery CI. C38 must merge first; no C39 verification or publication before all gates.",
+  "continuation": "C39 checks probe and active Cargo.lock separately, preserves historical pins and validates the complete active workspace dependency inventory. Six gate regression tests passed before historical gate failed on the incorrect path; no release readiness claimed until fresh actual CI.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
