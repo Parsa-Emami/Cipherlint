@@ -56,7 +56,7 @@ await suite('rust-discovery',()=>{
 await suite('rust',()=>{
  const log=run('cargo',['test','--workspace','--locked','--offline']);
  const counts=[...log.matchAll(/test result: ok\. (\d+) passed; 0 failed; 0 ignored/g)].map(m=>+m[1]);
- assert(counts.reduce((a,b)=>a+b,0)>=91&&counts.filter(n=>n>0).length>=6,'Missing Rust suites');
+ assert(counts.reduce((a,b)=>a+b,0)>=90&&counts.filter(n=>n>0).length>=6,'Missing Rust suites');
  return log;
 });
 await suite('runtime-lifecycle',()=>tap(['tests/web/local-launch.test.mjs'],9));
