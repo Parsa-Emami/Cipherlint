@@ -1,0 +1,10 @@
+{
+  "page_size": 25,
+  "generated_result_rows": 30,
+  "allowed_post_load_request": "/api/v1/engine/health",
+  "report_types": [
+    "result",
+    "stable-findings",
+    "baseline-evaluation"
+  ]
+}

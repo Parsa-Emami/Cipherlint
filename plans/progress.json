@@ -195,10 +195,10 @@
     },
     {
       "id": "C22",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Typed local findings viewer, filters, pagination, transactional imports and privacy browser regressions implemented; exact candidate CI pending."
     },
     {
       "id": "C23",

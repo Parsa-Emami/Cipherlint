@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "0585c536e87a4aab5d9eb0a83b0492cfadd75902",
+  "base_commit": "7f77391b89e1e100404f86f1ab7fbce2d5193494",
   "tested_commit": "1adcd023547c0a87b42c00029f77900857c910cc",
   "tested_tree": "16aaa2b5777425a69fdf93ac1a21d8a77140c8b5",
   "tested_source_identity": "sha256:262d8bb40d025ffe3ba33be91787b5ab58fcaaa4ee9f4aca30ba7bb9fd49b92c",
@@ -29,7 +29,9 @@
   ],
   "current_core_ready": false,
   "next_task": "C22",
-  "blockers": [],
+  "blockers": [
+    "C22 final exact candidate CI and source-bound evidence pending"
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -68,5 +70,7 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660846"
     }
   ],
-  "continuation": "C22 local report viewer; preserve typed imports, incomplete status and previous accepted preview, do not upload or fetch source. Next cumulative review C25."
+  "continuation": "C22 viewer implemented; verify all browser privacy tests and cumulative CI before C22 evidence. C21 verified and merged. C25 cumulative review remains required.",
+  "candidate_commit": "38641e474cbd07ab9a81ff6a94cb756b0f522505",
+  "candidate_tree": "70f0d48b8ad3e09b942bf16ba524c050242b975f"
 }
