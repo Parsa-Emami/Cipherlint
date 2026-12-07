@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C18",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Versioned categorical SHA-256 identities, duplicate/collision handling, matched fact and rule linkage, real C14-C17 unified CLI, local browser hash recomputation and restart/line-edit regressions",
+  "tested_commit": "aafe8d106e9a69291becebf4d73e977be2000edc",
+  "tested_tree": "13bfeba00b1123dca4f69df43403dadb2a79f9df",
+  "pr_head": "4aa0701f82061f07f534933b7be2e5b04ec040fb",
+  "source_identity": "sha256:d83aff5c72fedf9fec2db3055c769615f605a09949bc10d4a13fd0635cdf7c62",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C18/README.md": "3741232db351d6de8a2cdcd09767cbd61d2417291855b6e0541a41ed40f4cd7a",
+    "tests/fixtures/cipherlint/C18/config.json": "d8ccb1d8af36f5734d6921627b2aeccfd73951db0dde6f950ce98283a8cc2af7",
+    "tests/fixtures/cipherlint/C18/expected.json": "aa7de5ecb26b7afa8b0b1c49e24d33f89e7412e6e39fa5b6cc43956656a8f499",
+    "tests/fixtures/cipherlint/C18/unsafe.php": "14cdceac09a5bbfdec691f37e01a9c7d01e7651605277d45640c69e3db4a6f59",
+    "tests/fixtures/cipherlint/C18/unsafe.py": "65b006626ac4a147aa75ab9f4643609e40810bfc1ebd4718e75c8f524de1e658",
+    "tests/fixtures/cipherlint/C18/weak.py": "539cd76754eef3a09462d6c423c0ac5e0aab20ff2df2f3ffd662fb91465a4ee6"
+  },
+  "commands": [
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071085"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline -- --list",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071085"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071085"
+    },
+    {
+      "command": "node --test --test-reporter=tap (collected runtime integration suite including tests/runtime/findings.test.mjs)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071085"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071085"
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47753071118"
+    }
+  ],
+  "results": {
+    "rust_test_executions": 88,
+    "c18_rust_tests": 3,
+    "runtime_integration_tests": 29,
+    "browser_tests": 17,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47753071085,
+    "ci_runs": [
+      47753071085,
+      47753071118,
+      47753071101,
+      47753071078,
+      47753071068
+    ],
+    "scanner_ready": false,
+    "observed": [
+      "Four rule families produced actual findings; IDs remained equal across separate process runs, runtime restarts and line offsets.",
+      "Duplicate, collision and provider-error mapping tested; malformed config, missing root and cancellation rejected; accepted report bytes unchanged.",
+      "Browser recomputed categorical SHA-256 identities and rejected altered report ID; source not executed."
+    ]
+  },
+  "limitations": [
+    "Identity is stable within unchanged relative path, rule version, API, category and occurrence; file renames or insertion of an earlier equivalent occurrence can change IDs.",
+    "Categorical identity does not fingerprint source or secrets and does not authenticate imported findings; collision and hash-provider failure paths exercised through injected unit-test provider, not removal of the system executable.",
+    "Existing bounded rule-family semantics remain; no general scanner or release readiness claim. Ephemeral CI proof is not independent audit or release signing."
+  ]
+}
