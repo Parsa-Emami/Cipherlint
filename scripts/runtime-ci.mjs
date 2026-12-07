@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import {spawnSync} from 'node:child_process';
-import {mkdir,readFile,readdir,writeFile,rm} from 'node:fs/promises';
+import {mkdir,mkdtemp,readFile,readdir,writeFile,rm} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
+import {tmpdir} from 'node:os';
 import {generateKeyPairSync} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {digest,signProof,verifyProof,requiredSuites} from './runtime-proof.mjs';
@@ -66,8 +67,12 @@ await suite('contracts',async()=>{
 await suite('storage',()=>tap(['tests/contracts/storage.test.mjs'],2));
 await suite('runtime-integration',async()=>{
  const files=await collect('tests/runtime');assert(files.includes('tests/runtime/runtime-ci.test.mjs')&&files.includes('tests/runtime/cli-contract.test.mjs'),'Required runtime integration absent');assert(files.includes('tests/runtime/discovery.test.mjs'),'Missing C08 runtime integration');assert(files.includes('tests/runtime/php-frontend.test.mjs'),'Missing C09 PHP frontend integration');assert(files.includes('tests/runtime/python-frontend.test.mjs'),'Missing C10 Python frontend integration');assert(files.includes('tests/runtime/crypto-ir.test.mjs'),'Missing C11 IR integration');assert(files.includes('tests/runtime/data-flow.test.mjs'),'Missing C12 flow integration');assert(files.includes('tests/runtime/rule-compiler.test.mjs'),'Missing C13 rule integration');assert(files.includes('tests/runtime/randomness.test.mjs'),'Missing C14 RNG integration');assert(files.includes('tests/runtime/key-nonce.test.mjs'),'Missing C15 key nonce integration');assert(files.includes('tests/runtime/hash-kdf.test.mjs'),'Missing C16 hash KDF integration');assert(files.includes('tests/runtime/tls.test.mjs'),'Missing C17 TLS integration');assert(files.includes('tests/runtime/findings.test.mjs'),'Missing C18 findings integration');assert(files.includes('tests/runtime/sarif.test.mjs'),'Missing C19 SARIF integration');
- const schema=join(out,'sarif-schema-2.1.0.json');const provenance=run('/usr/bin/python3',['scripts/validate-sarif.py','--fetch',schema]);
- process.env.C19_SARIF_SCHEMA=schema;const log=tap(files,30);assert(log.includes('C19_OFFICIAL_SARIF_SCHEMA_PASS'),'Missing actual upstream schema validation');return provenance+log;
+ const previous=process.env.C19_SARIF_SCHEMA,dir=await mkdtemp(join(tmpdir(),'cipherlint-c19-schema-'));
+ try{
+  const schema=previous??join(dir,'sarif-schema-2.1.0.json');
+  const provenance=run('/usr/bin/python3',['scripts/validate-sarif.py',previous?'--check-schema':'--fetch',schema]);
+  process.env.C19_SARIF_SCHEMA=schema;const log=tap(files,30);assert(log.includes('C19_OFFICIAL_SARIF_SCHEMA_PASS'),'Missing actual upstream schema validation');return provenance+log;
+ }finally{if(previous===undefined)delete process.env.C19_SARIF_SCHEMA;else process.env.C19_SARIF_SCHEMA=previous;await rm(dir,{recursive:true,force:true});}
 });
 await suite('enospc',()=>{
  const log=run('cargo',['test','-p','cipherlint-core','--locked','--offline','--test','portable','actual_disk_full_recovery','--','--exact','--nocapture']);

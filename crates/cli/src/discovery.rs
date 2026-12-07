@@ -13,7 +13,7 @@ pub fn run(args:&[String])->i32{
  let flow=args.first().map(String::as_str)==Some("data-flow");
  let crypto=args.first().map(String::as_str)==Some("crypto-ir");
  let syntax=match args.first().map(String::as_str){Some("parse-php")=>Some(Language::Php),Some("parse-python")=>Some(Language::Python),_=>None};
- if args.len()==2&&args[1]=="--help"{println!("Usage: cipherlint {} --config - --root DIR [--ignore PREFIX] [--cancel]\nRead-only source metadata; no scan performed.",args[0]);return 0}
+ if args.len()==2&&args[1]=="--help"{println!("Usage: cipherlint {} --config - --root DIR {}[--ignore PREFIX] [--cancel]\nRead-only candidate metadata; no full scan performed.",args[0],if findings{"[--format json|sarif] "}else{""});return 0}
  let(mut config,mut root,mut cancel,mut ignores,mut format)=(false,None,false,Vec::new(),None);let mut i=1;
  while i<args.len(){match args[i].as_str(){
  "--config" if !config&&args.get(i+1).map(String::as_str)==Some("-")=>{config=true;i+=2},

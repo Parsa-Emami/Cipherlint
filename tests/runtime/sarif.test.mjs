@@ -8,7 +8,7 @@ import {exportFindings} from '../../apps/web/src/lib/export-findings.mjs';
 import {invokeWithInput} from './process-input.mjs';
 const fixture=name=>readFile(new URL('../fixtures/cipherlint/C19/'+name,import.meta.url));
 const call=(args,input)=>{const p=invokeWithInput(binary,args,input,20000);assert.ifError(p.error);return p;};
-const schema=process.env.C19_SARIF_SCHEMA??resolve('dist/runtime-ci/sarif-schema-2.1.0.json');
+const schema=process.env.C19_SARIF_SCHEMA??resolve('dist/c19-external-schema/sarif-schema-2.1.0.json');
 function validate(wire,path=schema){const p=spawnSync('/usr/bin/python3',['scripts/validate-sarif.py','--schema',path],{input:wire,timeout:20000,maxBuffer:1048576,encoding:'utf8'});assert.ifError(p.error);return p;}
 function official(wire){const p=validate(wire);assert.equal(p.status,0,p.stderr);assert.match(p.stdout,/C19_OFFICIAL_SARIF_SCHEMA_PASS/);process.stdout.write(p.stdout);}
 test('C19 actual JSON and SARIF output pass official schema and browser parity across restart',async()=>{

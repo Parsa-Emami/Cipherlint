@@ -41,8 +41,8 @@ def provider():
     return Draft4Validator, FormatChecker, importlib.metadata.version("jsonschema")
 
 def main():
-    if len(sys.argv)!=3 or sys.argv[1] not in ("--fetch","--schema"):
-        raise ValueError("usage: validate-sarif.py --fetch SCHEMA_PATH | --schema SCHEMA_PATH (SARIF stdin)")
+    if len(sys.argv)!=3 or sys.argv[1] not in ("--fetch","--check-schema","--schema"):
+        raise ValueError("usage: validate-sarif.py --fetch SCHEMA_PATH | --check-schema SCHEMA_PATH | --schema SCHEMA_PATH (SARIF stdin)")
     path = Path(sys.argv[2])
     Validator, Formats, version = provider()
     if sys.argv[1]=="--fetch":
@@ -58,6 +58,10 @@ def main():
         print(json.dumps({"marker":"C19_UPSTREAM_SCHEMA_READY","schema_commit":COMMIT,"sha256":SHA256,"validator":"python-jsonschema","validator_version":version}))
         return
     schema=schema_bytes(path)
+    if sys.argv[1]=="--check-schema":
+        Validator.check_schema(schema)
+        print(json.dumps({"marker":"C19_UPSTREAM_SCHEMA_READY","schema_commit":COMMIT,"sha256":SHA256,"validator":"python-jsonschema","validator_version":version}))
+        return
     raw=sys.stdin.buffer.read(MAX_REPORT+1)
     if len(raw)>MAX_REPORT: raise ValueError("SARIF size limit")
     value=load_json(raw)

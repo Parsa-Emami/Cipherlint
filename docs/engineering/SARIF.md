@@ -12,3 +12,5 @@ The official OASIS SARIF 2.1.0 Errata 01 Draft-04 schema is pinned to upstream c
 `/usr/bin/python3 scripts/validate-sarif.py --schema /tmp/cipherlint-sarif-schema.json < report.sarif`
 
 The independent schema validator tests actual CLI and browser-equivalent emitted logs, including negative schema mutations. Runtime export uses the bounded typed profile and does not claim to be a general SARIF validator. GitHub Code Scanning structural compatibility is tested locally; no real upload, live GitHub fingerprint reconciliation, or independent security certification is claimed. Custom fingerprints preserve CipherLint IDs; GitHub may compute its own alert fingerprints. Core scanner readiness remains false.
+
+CI uses a temporary schema directory outside the uploaded evidence artifact and removes it after validation. For offline developer runs supply a previously checksum-verified upstream file with `C19_SARIF_SCHEMA=/absolute/path npm run test:runtime`; validation itself is offline. The upstream file is not packaged or published by CipherLint.
