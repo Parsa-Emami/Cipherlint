@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import input from '../../../../contracts/input.schema.json' with {type:'json'};
 import result from '../../../../contracts/result.schema.json' with {type:'json'};
+import baselineEvaluation from '../../../../contracts/baseline-evaluation.schema.json' with {type:'json'};
 import stableFindings from '../../../../contracts/stable-findings.schema.json' with {type:'json'};
 import tlsVerification from '../../../../contracts/tls-verification.schema.json' with {type:'json'};
 import hashKdf from '../../../../contracts/hash-kdf.schema.json' with {type:'json'};
@@ -131,4 +132,22 @@ export async function validateFindingIdentities(text){
  req(v.digest===await sha(['cipherlint-findings-v1',v.packs.randomness,v.packs.key_nonce,v.packs.hash_kdf,v.packs.tls]));
  for(const f of v.findings)req(f.id==='cl1-'+await sha(['cipherlint-finding','1',f.path,f.language,f.rule_id,f.rule_version,f.api,f.category,f.occurrence]));
  return {schema_version:'1',status:'valid',kind:'stable-findings'};
+}
+
+/** Historical, structurally consistent local overlay; no source/key authentication. */
+export async function validateBaselineEvaluation(text){
+ const v=parseContractJson(text);shape(v,baselineEvaluation);await validateFindingIdentities(JSON.stringify(v.report));
+ const b=v.baseline,report=v.report;
+ req(v.status===report.status&&v.exit_code===report.exit_code&&b.decisions.length===report.findings.length);
+ const entries=new Map(),seen=new Set(),macs=new Map();let suppressed=0;
+ for(let i=0;i<b.entries.length;i++){const e=b.entries[i];req(e.rationale.trim()===e.rationale&&e.rationale.length>0&&e.expires_at<=b.evaluated_at+366*86400&&(i===0||b.entries[i-1].finding_id<e.finding_id));entries.set(e.finding_id,e);}
+ for(let i=0;i<report.findings.length;i++){
+  const f=report.findings[i],d=b.decisions[i],e=entries.get(f.id);req(d.finding_id===f.id&&!seen.has(f.id));seen.add(f.id);
+  req(!macs.has(f.path)||macs.get(f.path)===d.content_mac);macs.set(f.path,d.content_mac);
+  const status=!e?'active':e.expires_at<=b.evaluated_at?'expired':e.pack_digest!==f.pack_digest?'changed_rule':e.content_mac!==d.content_mac?'changed_code':report.status!=='evaluated'?'incomplete':'suppressed_baseline';
+  req(d.status===status);if(status==='suppressed_baseline')suppressed++;
+ }
+ const unused=b.entries.filter(e=>!seen.has(e.finding_id)).map(e=>e.finding_id);
+ req(JSON.stringify(unused)===JSON.stringify(b.unused_entry_ids)&&b.suppressed_count===suppressed&&b.active_count===report.findings.length-suppressed);
+ return {schema_version:'1',status:'valid',kind:'baseline-evaluation'};
 }

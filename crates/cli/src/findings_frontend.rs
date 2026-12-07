@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Unified read-only candidate report over the four already implemented rule families.
-use cipherlint_core::{files::{Inventory,Language,SourceFile},flow,hash_kdf as hash_context,tls as tls_context,findings::{self,Candidate},portable};
+use cipherlint_core::{files::{Inventory,Language,SourceFile},flow,hash_kdf as hash_context,tls as tls_context,findings::{self,Candidate},portable,baseline};
 use cipherlint_parsers::php::{Failure,Span,Status};
 use cipherlint_rules::{compiler::{self,Compiled,Error},randomness,key_nonce,hash_kdf,tls};
 use crate::{contracts,scan_cli::{emit,error,invalid_arguments},rule_frontend::fail};
-use serde_json::json;
+use serde_json::{json,Value};
+use std::{collections::BTreeMap,time::{SystemTime,UNIX_EPOCH}};
 use std::{sync::atomic::{AtomicBool,Ordering},time::{Duration,Instant}};
 pub struct Packs{random:Compiled,key:Compiled,hash:String,tls:Compiled,digest:String}
 fn check(d:Instant,c:&AtomicBool)->Result<(),i32>{if c.load(Ordering::Acquire){Err(error("cancelled",4))}else if Instant::now()>=d{Err(error("deadline_exceeded",4))}else{Ok(())}}
@@ -69,11 +70,21 @@ fn file(s:&SourceFile,p:&Packs,v:&mut Vec<Candidate>,d:Instant,c:&AtomicBool)->R
  }
  Ok((true,unresolved))
 }
-pub fn run(inventory:Inventory,p:Packs,d:Instant,c:&AtomicBool,sarif:bool)->i32{
+pub struct BaselineInput{key:baseline::Key,entries:Vec<baseline::Entry>,now:u64}
+fn baseline_fail(e:baseline::Error)->i32{match e{baseline::Error::Invalid=>error("invalid_contract",2),baseline::Error::Limit=>error("size_limit",2),baseline::Error::Provider=>error("provider_unavailable",3),baseline::Error::Deadline=>error("deadline_exceeded",4),baseline::Error::Cancelled=>error("cancelled",4)}}
+pub fn baseline_input(mut v:Value)->Result<(Value,Option<BaselineInput>),i32>{
+ let now=SystemTime::now().duration_since(UNIX_EPOCH).map_err(|_|error("provider_unavailable",3))?.as_secs();
+ let key=baseline::Key::parse(v["key"].as_str().ok_or_else(||error("invalid_contract",2))?).map_err(baseline_fail)?;
+ let entries:Vec<baseline::Entry>=serde_json::from_value(v["entries"].take()).map_err(|_|error("invalid_contract",2))?;
+ baseline::validate_entries(&entries,now).map_err(baseline_fail)?;
+ Ok((v["config"].take(),Some(BaselineInput{key,entries,now})))
+}
+pub fn run(inventory:Inventory,p:Packs,d:Instant,c:&AtomicBool,sarif:bool,baseline_input:Option<BaselineInput>)->i32{
  if inventory.files.len()>128{return error("file_limit",3)}
- let mut candidates=Vec::new();let mut files=Vec::new();let(mut parsed,mut unresolved)=(0usize,0usize);
+ let mut macs=BTreeMap::new();let mut candidates=Vec::new();let mut files=Vec::new();let(mut parsed,mut unresolved)=(0usize,0usize);
  for s in inventory.files{
-  let (ok,u)=match file(&s,&p,&mut candidates,d,c){Ok(x)=>x,Err(e)=>return e};
+  let start=candidates.len();let (ok,u)=match file(&s,&p,&mut candidates,d,c){Ok(x)=>x,Err(e)=>return e};
+  if candidates.len()>start{if let Some(b)=&baseline_input{match baseline::fingerprint(&b.key,&s.path,&s.bytes,d,c){Ok(mac)=>{macs.insert(s.path.clone(),mac);},Err(e)=>return baseline_fail(e)}}}
   if ok{parsed+=1}unresolved+=u;files.push(json!({"path":s.path,"language":language(&s),"bytes":s.bytes.len(),"parsed":ok,"unresolved":u}));
  }
  let findings=match findings::assign(candidates,d,c){Ok(v)=>v,Err(e)=>return identity_fail(e)};
@@ -81,7 +92,11 @@ pub fn run(inventory:Inventory,p:Packs,d:Instant,c:&AtomicBool,sarif:bool)->i32{
  let complete=parsed>0&&parsed==files.len()&&unresolved==0;let exit=if complete{0}else{3};
  let suppressed=findings.iter().filter(|x|x.candidate.disposition=="suppressed_test").count();
  let value=json!({"schema_version":"1","kind":"stable-findings","identity_version":"1","status":if complete{"evaluated"}else{"incomplete"},"exit_code":exit,"scan_performed":false,"digest":p.digest,"packs":{"randomness":p.random.digest(),"key_nonce":p.key.digest(),"hash_kdf":p.hash,"tls":p.tls.digest()},"coverage":{"file_count":files.len(),"parsed":parsed,"unresolved":unresolved,"finding_count":findings.len(),"suppressed_count":suppressed,"ignored_entries":inventory.ignored_entries,"unsupported_entries":inventory.unsupported_entries},"files":files,"findings":&findings});
- let value=if sarif{match cipherlint_output::sarif::render(&value,&findings,env!("CARGO_PKG_VERSION"),d,c){Ok(v)=>v,Err(e)=>return match e{cipherlint_output::sarif::Error::Cancelled=>error("cancelled",4),cipherlint_output::sarif::Error::Deadline=>error("deadline_exceeded",4),cipherlint_output::sarif::Error::Limit=>error("size_limit",2),cipherlint_output::sarif::Error::Invalid=>error("invalid_contract",2)}}}else{value};
+ let value=if let Some(b)=baseline_input{
+  let now=match SystemTime::now().duration_since(UNIX_EPOCH){Ok(t) if t.as_secs()>=b.now=>t.as_secs(),_=>return error("provider_unavailable",3)};
+  let outcome=match baseline::evaluate(&findings,&macs,b.entries,now,complete,d,c){Ok(v)=>v,Err(e)=>return baseline_fail(e)};
+  json!({"schema_version":"1","kind":"baseline-evaluation","status":if complete{"evaluated"}else{"incomplete"},"exit_code":exit,"scan_performed":false,"report":value,"baseline":outcome})
+ }else if sarif{match cipherlint_output::sarif::render(&value,&findings,env!("CARGO_PKG_VERSION"),d,c){Ok(v)=>v,Err(e)=>return match e{cipherlint_output::sarif::Error::Cancelled=>error("cancelled",4),cipherlint_output::sarif::Error::Deadline=>error("deadline_exceeded",4),cipherlint_output::sarif::Error::Limit=>error("size_limit",2),cipherlint_output::sarif::Error::Invalid=>error("invalid_contract",2)}}}else{value};
  if value.to_string().len()+1>contracts::MAX_BYTES{return error("size_limit",2)}
  if !complete{eprintln!("CipherLint: incomplete_stable_findings")}
  emit(value,exit)

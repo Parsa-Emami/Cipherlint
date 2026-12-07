@@ -1,0 +1,1 @@
+Apache-2.0 synthetic static-analysis fixtures. The test-only HMAC key is not a production secret. No source execution. Baseline status is independent of original source-only suppression; stale or incomplete evaluations do not suppress findings.
