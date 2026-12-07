@@ -213,10 +213,10 @@
     },
     {
       "id": "C24",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Versioned synthetic labeled corpus, real CLI evaluator, independent report arithmetic, local viewer and regressions committed; CI and actual measurements pending."
     },
     {
       "id": "C25",
