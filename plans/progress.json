@@ -195,10 +195,12 @@
     },
     {
       "id": "C22",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Typed local findings viewer, filters, pagination, transactional imports and privacy browser regressions implemented; exact candidate CI pending."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C22.json"
+      ],
+      "source_identity": "sha256:cc2d10df07b9c565e0a031809c97d626d68944bd5c5e3c03f736a382c92fa519",
+      "notes": "Actual local report viewer, privacy, filter and import cancellation browser workflows passed."
     },
     {
       "id": "C23",
