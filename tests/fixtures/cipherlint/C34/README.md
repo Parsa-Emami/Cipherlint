@@ -1,0 +1,1 @@
+Apache-2.0 synthetic walkthrough expectations and inert HTML sentinel. The actual documented commands run on unchanged C01 fixtures, never executing their source. Browser negative tests use locally imported report metadata only.
