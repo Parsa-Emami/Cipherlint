@@ -1,3 +1,17 @@
-# Security policy — planning baseline
+# Security policy
 
-No production software or supported release exists yet. Before public beta the maintainer must provide a real private vulnerability-reporting contact and supported-version policy. Do not publish real secret, incident, architecture or network data in issues. Scope and limits are defined in the product assessment and release policy. No security certification or no-vulnerability claim is made.
+## Supported scope
+
+CipherLint is a locally usable development candidate, not a published stable release. The demonstrated platform is Ubuntu 24.04 Linux x86_64/glibc with pinned toolchain, direct loopback HTTP and bounded PHP/Python CLI. No hosted scanner, production SLA, independent security certification, or guarantee of absence of vulnerabilities. Report defects in current main or the exact candidate commit/package digest; historical snapshots are not maintained security release lines. Signed release and upgrade trust are C35; publication is C40.
+
+## Private vulnerability reporting
+
+Preferred channel: [GitHub private vulnerability reporting](https://github.com/Parsa-Emami/Cipherlint/security/advisories/new) (Security → Advisories → Report a vulnerability). **Availability pending repository-owner confirmation.** If the private form is not available, do not post vulnerability details or attach data in a public issue. Wait for an owner-confirmed confidential contact; a non-sensitive request for a private contact may be opened without technical details. GitHub public issues are not an alternative for confidential disclosure. Do not send details to a guessed email or GitHub no-reply address.
+
+Maintainer action required: in Settings → Code security → Private vulnerability reporting, enable it; verify the repository's Security page offers Report a vulnerability from a non-maintainer account. Record the actual confirmation before accepting C34. No test vulnerability is submitted by this repository's CI.
+
+In a private report include affected commit/version, minimal synthetic reproduction, expected versus observed result, impact, environment and suggested mitigation if available. Remove secrets, user data and unrelated source. Do not access others' systems or data. Prefer coordinated disclosure; avoid publishing exploitable details before mitigation. Maintainer triage is best effort: acknowledge, reproduce, assess severity/scope, prepare fixes and regression evidence, coordinate disclosure and credit with reporter. No guaranteed response timeline or bounty. Do not promise a fix date or claim a CVE has been assigned.
+
+## Boundaries
+
+The trusted local OS/account and installation are prerequisites. The CLI reads source without executing it; viewer imports typed report metadata without upload. The local HTTP service is not a multi-user authorization boundary; no proxy/tunnel/public binding. Findings and digests are sensitive, imported results are not authenticated, incomplete coverage never means clean. Resource limits are bounded per process/socket; no distributed denial-of-service claim. See [deployment](infra/deployment.md), [user guide](docs/release/USER_GUIDE.md), [support](SUPPORT.md) and [license](LICENSE).

@@ -303,10 +303,10 @@
     },
     {
       "id": "C34",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Docs and private reporting policy candidate; actual clean-clone guide, UI negatives and repository-owner confirmation of private vulnerability reporting required."
     },
     {
       "id": "C35",

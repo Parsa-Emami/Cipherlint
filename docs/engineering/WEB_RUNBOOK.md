@@ -27,7 +27,7 @@ Built URL: http://127.0.0.1:4306. Browser routing uses hashes and hosting at the
 
 For unified local setup/start and runtime tests, see [ENGINE_LAUNCH.md](ENGINE_LAUNCH.md). The packaged static shell remains separate.
 
-The responsive React workspace, forty-step product roadmap, local bounded JSON structure preview, Node static server and its health endpoints are implemented. Preview uses tab memory, does not persist files and does not send them to the server. Reload clears the preview. Typed domain report import is supported; imported evidence is not authenticated and browser import is not source analysis. The PWA manifest supplies install metadata; there is no service worker or offline claim. Cache rules retain only fingerprinted static assets; HTML and runtime configuration are no-store.
+The responsive React workspace, forty-step product roadmap, local bounded JSON structure preview, Node static server and its health endpoints are implemented. Preview uses tab memory, does not persist files and does not send them to the server. Reload clears the preview. Typed domain report import is supported; imported evidence is not authenticated and browser import is not source analysis. The PWA manifest supplies install metadata; there is no service worker or offline claim. C32 applies no-store to all responses, including static assets.
 
 `GET /healthz` covers the web process; `GET /readyz` covers web assets and valid startup configuration. In standalone web mode neither proves engine health. In supervised source mode, `/readyz` checks live runtime readiness and `/api/v1/engine/health` returns the validated health response. HTTP scan admission remains disabled; the web-only artifact has no engine. The supervised checkout provides a separate bounded local CLI analysis command. No upload endpoint or authentication service is created. Engine admission cannot be enabled by a public config flag.
 
@@ -50,7 +50,7 @@ C27 supersedes historical proxy/deployment instructions. Use direct loopback HTT
 
 ## Update and rollback
 
-Build/test/package from a clean source commit; verify SHA256SUMS before switching the current symlink. Retain the previous artifact; switch the symlink and restart the service in a maintenance window. Check both web probes and browser navigation. If either fails, restore the previous symlink and restart. The shell has no durable user data, so it has no data restore operation. Once domain storage/providers are integrated, add backup/restore and schema-compatibility evidence before updates; a frontend rollback does not roll back engine data.
+Build/test/package from a clean source commit; verify SHA256SUMS before switching the current symlink. Retain the previous artifact; switch the symlink and restart the service in a maintenance window. Check both web probes and browser navigation. If either fails, restore the previous symlink and restart. The shell has no durable user data, so it has no data restore operation. The separate private CLI store has C30 restart/restore and C33 compatibility evidence. A frontend rollback does not roll back engine data. C35 signed data-safe upgrade recovery is not yet accepted.
 
 ## Engine integration and operations still required
 

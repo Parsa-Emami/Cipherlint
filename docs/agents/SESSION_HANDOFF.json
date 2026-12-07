@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "735e38391121f5e4029b1a2d3bd11846f03d492a",
+  "base_commit": "ddb76e4c80b37fc11df379b5386efc0aba05213d",
   "tested_commit": "45e48ea7538415fdd958331c75e5bcea36e8393c",
   "tested_tree": "cc29bf64eacb8a591d6360b87bb049e903537551",
   "tested_source_identity": "sha256:2d63fcb9d6c120e1894911ecd77c8d817fbe4cb113fe66deb5710d5506b16033",
@@ -41,7 +41,10 @@
   ],
   "current_core_ready": true,
   "next_task": "C34",
-  "blockers": [],
+  "blockers": [
+    "Private vulnerability reporting setting not readable through connected GitHub API; owner must confirm active reporter-facing route.",
+    "C34 exact CI and source-bound acceptance pending"
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -75,5 +78,5 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47784495814"
     }
   ],
-  "continuation": "C34 documentation and supported release/operator guidance; preserve actual C33 scoped viewport/keyboard and N-1 evidence. C35 mandatory cumulative review and signed release recovery; C40 publication remains pending."
+  "continuation": "Run the user guide from actual clean clone, required browser negatives and all prior regressions; do not mark verified before confirmed confidential vulnerability reporting."
 }
