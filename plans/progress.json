@@ -346,10 +346,10 @@
     },
     {
       "id": "C39",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Fail-closed historical evidence audit and release gate workflow implemented; C38 verification/merge and current C39 all-workflow acceptance pending."
     },
     {
       "id": "C40",

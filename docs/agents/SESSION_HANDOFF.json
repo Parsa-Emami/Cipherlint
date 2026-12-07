@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "29c63c0e2d2353ec1be931e95b8e9d8868a1a17c",
+  "base_commit": "87514b2360cbe3b68eec37ba669ef4f5f09a6839",
   "tested_commit": "9b680130cf0b7abc31100f428735952577598af0",
   "tested_tree": "d5ce6962a5da55507a8347a08c39b6b13c7c95bd",
   "tested_source_identity": "sha256:9be2d488f4f4deb919682fe57afd7e53aa44b55af2b4b4d7418791f1d669e097",
@@ -46,7 +46,7 @@
   "current_core_ready": true,
   "next_task": "C38",
   "blockers": [
-    "C37 final CI/merge pending; C38 web run 47804492986 failed EPIPE during intentional cancellation; corrected input transport needs fresh CI."
+    "C37 final merge, C38 actual acceptance and merge, C39 historical gate and all current workflow results remain pending."
   ],
   "protected_paths_changed": [],
   "commands": [
@@ -91,7 +91,7 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47801376369"
     }
   ],
-  "continuation": "C38 real store SIGKILL and quota plus browser cancellation regression require actual CI. Preserve prior failure and do not claim success until rerun.",
+  "continuation": "C39 independent gate infrastructure prepared on C38 candidate; no verified C39 or publication claim. Close C37 and C38 first, integrate merged C38 including its canonical evidence, then run and inspect the gate and current runtime/full package CI.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",

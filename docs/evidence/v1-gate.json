@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C39",
+  "passed": false,
+  "status": "pending_current_candidate",
+  "planning_template": true,
+  "publication_authorized": false,
+  "reason": "C38 verified evidence and actual C39 historical/current candidate acceptance pending."
+}

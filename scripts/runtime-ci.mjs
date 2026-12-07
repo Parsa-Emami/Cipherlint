@@ -83,7 +83,7 @@ await suite('browser',()=>{
  assert(Number(log.match(/(?:^|\n)\s*(\d+) passed \(/)?.[1])  >=33,'Missing browser domain tests');assert(log.includes('C34_REAL_ENGINE_UNAVAILABLE_INERT_TABLE_PASS'),'Missing C34 actual unavailable-engine inert table');assert(log.includes('C33_VIEWPORT_COMPATIBILITY_PASS')&&log.includes('"width":360')&&log.includes('"width":1440'),'Missing C33 actual viewport acceptance');assert(log.includes('C30_CLONE_TO_VALUE_PASS'),'Missing C30 actual local workflow');assert(log.includes('C22 actual findings stay local')&&log.includes('C22 rejects invalid imports')&&log.includes('C22 cancelled and superseded'),'Missing C22 privacy tests');return log;
 });
 const fixtures=new Map();
-for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15','C16','C17','C18','C19','C20','C21','C22','C23','C24','C25','C26','C27','C28','C29','C30','C31','C32','C33','C34','C35','C36','C37','C38']){
+for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15','C16','C17','C18','C19','C20','C21','C22','C23','C24','C25','C26','C27','C28','C29','C30','C31','C32','C33','C34','C35','C36','C37','C38','C39']){
  const dir='tests/fixtures/cipherlint/'+phase;
  for(const name of (await readdir(resolve(root,dir))).sort())fixtures.set(dir+'/'+name,await readFile(resolve(root,dir,name)));
 }

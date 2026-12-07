@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve, isAbsolute } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -85,5 +86,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   } else if (command === 'release-check') {
     const missing = progress.commits.slice(0, 38).filter(t => t.status !== 'verified').map(t => t.id);
     if (missing.length || !gates.core_ready) { console.error('NOT RELEASE READY: actual C01-C38 and complete clone-to-value evidence required. Missing: ' + missing.join(', ')); process.exitCode = 2; }
+    else {
+      const args=['-B',resolve(root,'scripts/release_gate.py')];
+      if(process.env.C39_FETCH_MISSING==='1')args.push('--fetch-missing');
+      const result=spawnSync('python3',args,{cwd:root,stdio:'inherit',timeout:900000});
+      if(result.error||result.signal||result.status!==0)process.exitCode=2;
+    }
   } else throw new Error('Usage: npm run plan -- [validate|status|next|show C07|release-check]');
 } catch (error) { console.error(error.message); process.exitCode = 1; }
