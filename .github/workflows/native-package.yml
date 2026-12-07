@@ -1,0 +1,89 @@
+name: native-package
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-package-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      archive_sha256: ${{ steps.package.outputs.archive_sha256 }}
+      support_sha256: ${{ steps.package.outputs.support_sha256 }}
+      binary_sha256: ${{ steps.package.outputs.binary_sha256 }}
+      rule_digest: ${{ steps.package.outputs.rule_digest }}
+      commit: ${{ steps.package.outputs.commit }}
+      tree: ${{ steps.package.outputs.tree }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - run: rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
+      - run: cargo +1.99.1 fetch --locked --target x86_64-unknown-linux-gnu
+      - name: Build locked offline native candidate
+        id: package
+        run: |
+          set -euo pipefail
+          sh scripts/package-native.sh --output "$RUNNER_TEMP/c26-package" | tee "$RUNNER_TEMP/c26-build.log"
+          cd "$RUNNER_TEMP/c26-package"
+          /usr/bin/python3 -I -B -c 'import json,sys; p=json.loads(open(sys.argv[1]).read().splitlines()[-1]); print("archive_sha256="+p["archive_sha256"]); print("binary_sha256="+p["binary_sha256"]); print("rule_digest="+p["rule_pack_digest"]); print("commit="+p["source_commit"]); print("tree="+p["source_tree"])' "$RUNNER_TEMP/c26-build.log" >> "$GITHUB_OUTPUT"
+          cd "$GITHUB_WORKSPACE"
+          cp --parents tests/release/native-install.py apps/web/src/lib/domain-contract.mjs contracts/*.schema.json "$RUNNER_TEMP/c26-package"
+          cd "$RUNNER_TEMP/c26-package"
+          find install-native.py tests apps contracts -type f -print0 | sort -z | xargs -0 sha256sum > SUPPORT-SHA256SUMS.txt
+          echo "support_sha256=$(sha256sum SUPPORT-SHA256SUMS.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c26-native-candidate
+          path: ${{ runner.temp }}/c26-package/
+          if-no-files-found: error
+          retention-days: 7
+  clean-install:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # No repository checkout or engine rebuild in this job.
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: c26-native-candidate
+          path: ${{ runner.temp }}/c26-download
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.19.0'
+      - name: Verify producer pins and exercise installed native engine
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha256 }}
+          SUPPORT_SHA: ${{ needs.build.outputs.support_sha256 }}
+          BINARY_SHA: ${{ needs.build.outputs.binary_sha256 }}
+          RULE_DIGEST: ${{ needs.build.outputs.rule_digest }}
+          SOURCE_COMMIT: ${{ needs.build.outputs.commit }}
+          SOURCE_TREE: ${{ needs.build.outputs.tree }}
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/c26-download"
+          test "$(sha256sum SUPPORT-SHA256SUMS.txt | cut -d' ' -f1)" = "$SUPPORT_SHA"
+          sha256sum --strict -c SUPPORT-SHA256SUMS.txt
+          archive="$PWD/cipherlint-0.1.0-x86_64-unknown-linux-gnu.zip"
+          test "$(sha256sum "$archive" | cut -d' ' -f1)" = "$ARCHIVE_SHA"
+          volume=$(mktemp -d)
+          sudo mount -t tmpfs -o size=2m,mode=0700,uid=$(id -u),gid=$(id -g) tmpfs "$volume"
+          trap 'sudo umount "$volume"; rmdir "$volume"' EXIT
+          /usr/bin/python3 -I -B tests/release/native-install.py --archive "$archive" --installer "$PWD/install-native.py" --sha256 "$ARCHIVE_SHA" --binary-sha256 "$BINARY_SHA" --rule-digest "$RULE_DIGEST" --commit "$SOURCE_COMMIT" --tree "$SOURCE_TREE" --disk "$volume" --report "$PWD/report.json"
+          node --input-type=module -e 'import fs from "node:fs";import {validateFindingIdentities} from "./apps/web/src/lib/domain-contract.mjs";const report=fs.readFileSync("report.json","utf8");await validateFindingIdentities(report);console.log("C26_NATIVE_BROWSER_CONTRACT_PASS");'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c26-native-accepted-report
+          path: ${{ runner.temp }}/c26-download/report.json
+          if-no-files-found: error
+          retention-days: 7
