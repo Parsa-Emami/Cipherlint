@@ -73,10 +73,10 @@ await suite('enospc',()=>{
 });
 await suite('browser',()=>{
  const log=npmRun('run','test:browser');
- assert(Number(log.match(/(?:^|\n)\s*(\d+) passed \(/)?.[1])>=14,'Missing browser domain tests');return log;
+ assert(Number(log.match(/(?:^|\n)\s*(\d+) passed \(/)?.[1]) >=15,'Missing browser domain tests');return log;
 });
 const fixtures=new Map();
-for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15']){
+for(const phase of ['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14','C15','C16']){
  const dir='tests/fixtures/cipherlint/'+phase;
  for(const name of (await readdir(resolve(root,dir))).sort())fixtures.set(dir+'/'+name,await readFile(resolve(root,dir,name)));
 }
