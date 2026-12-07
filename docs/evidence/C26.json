@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C26",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Locked offline native release-mode Linux x86_64 candidate package and separate clean consumer installation, exact rule digest, real analysis, atomic recovery, tamper rejection, no source execution",
+  "tested_commit": "fcf8ff88363b8bae34bdb7550137fd66a72755ef",
+  "tested_tree": "3091bcb888123d8cf4a786dd5861e34dfa3c4109",
+  "pr_head": "7633fe32e28562c397445d05b54f5a60d8bce41d",
+  "source_identity": "sha256:82e0fc9c233bc0f634716c0d4702a0e46cff6a05792f36ab56a55de0d5774ad2",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04",
+    "python": "3.12.3"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C26/README.md": "0d176bd706edb3691a5c21ce38fd46ea202c2472b3361deb8afaa213c8aa1d88",
+    "tests/fixtures/cipherlint/C26/config.json": "68eff51d5007811f07400302bb3bd8451c4da7caaad771d2c20dde558238a5ac",
+    "tests/fixtures/cipherlint/C26/expected.json": "10549c107be2a2e6314046b4e060c7f49bd1339cf4e507221dcbec8dd01db4f6",
+    "tests/fixtures/cipherlint/C26/invalid.py": "e5c39b5d9e483c96898f2970978fee4d8e5a3814e685d9ab37365a5aa333b5ad",
+    "tests/fixtures/cipherlint/C26/safe.py": "69a9018a9f428e150f8debf70bbad7d7a723544a489f40898adbea597fdfadaa",
+    "tests/fixtures/cipherlint/C26/unsafe.py": "7874813d228b5870bb4d516739ca23da81f6dbc05edf6f3e853475f7712a62d7"
+  },
+  "commands": [
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080336"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080295"
+    },
+    {
+      "command": "node --test (runtime integration suite)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080295"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080295"
+    },
+    {
+      "command": "sh scripts/package-native.sh --output $RUNNER_TEMP/c26-package",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080278"
+    },
+    {
+      "command": "python3 -I -B tests/release/native-install.py (separate clean runner, actual tmpfs ENOSPC)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080278"
+    },
+    {
+      "command": "node --input-type=module (validateFindingIdentities on installed engine report)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47767080278"
+    }
+  ],
+  "results": {
+    "rust_workspace_tests": 103,
+    "runtime_integration_tests": 35,
+    "browser_tests": 25,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47767080295,
+    "ci_runs": [
+      47767080292,
+      47767080336,
+      47767080458,
+      47767080271,
+      47767080278,
+      47767080295,
+      47767080294
+    ],
+    "native_build": {
+      "archive": "cipherlint-0.1.0-x86_64-unknown-linux-gnu.zip",
+      "archive_sha256": "ab4b95f85c38d0509a99448975bfe4d9f6013fc4bff16eae37fb58c33a8dd76c",
+      "binary_sha256": "c335e814a83a0e6f883d368c3f40bafa487cd8fb37f6a13018dab6d22f70fc76",
+      "marker": "C26_NATIVE_BUILD",
+      "rule_pack_digest": "0e12d237277d19db7575164b84552c56d9393233e291441e964a8100f38be25e",
+      "source_commit": "fcf8ff88363b8bae34bdb7550137fd66a72755ef",
+      "source_identity": "sha256:82e0fc9c233bc0f634716c0d4702a0e46cff6a05792f36ab56a55de0d5774ad2",
+      "source_tree": "3091bcb888123d8cf4a786dd5861e34dfa3c4109",
+      "target": "x86_64-unknown-linux-gnu",
+      "version": "0.1.0"
+    },
+    "native_acceptance": {
+      "archive_sha256": "ab4b95f85c38d0509a99448975bfe4d9f6013fc4bff16eae37fb58c33a8dd76c",
+      "binary_sha256": "c335e814a83a0e6f883d368c3f40bafa487cd8fb37f6a13018dab6d22f70fc76",
+      "fixtures": [
+        "unsafe",
+        "safe",
+        "invalid"
+      ],
+      "lost_ack": true,
+      "marker": "C26_NATIVE_ACCEPTANCE",
+      "no_source_execution": true,
+      "platform": "x86_64",
+      "python": "3.12.3",
+      "real_enospc": true,
+      "replay": true,
+      "report_sha256": "82d323181102450ff608f854e9569b591ab44d1b79fb91f75fdba25f0ce21cf1",
+      "rule_pack_digest": "0e12d237277d19db7575164b84552c56d9393233e291441e964a8100f38be25e",
+      "scanner_ready": false,
+      "source_commit": "fcf8ff88363b8bae34bdb7550137fd66a72755ef",
+      "source_tree": "3091bcb888123d8cf4a786dd5861e34dfa3c4109",
+      "staged_kill": true,
+      "tamper_rejected": true,
+      "unknown_stage_preserved": true
+    },
+    "build_job": 146454620579,
+    "clean_install_job": 146455018022,
+    "artifact_id": 16037055643,
+    "observed": [
+      "Separate clean runner without checkout verified actual archive and support pins, installed binary, matching rule bundle, safe/unsafe/incomplete findings and browser contract.",
+      "Actual SIGKILL before publication and lost acknowledgement after publication, replay, lock contention, ENOSPC, tampering, unknown staged content preservation, symlink rejection and no source execution passed."
+    ]
+  },
+  "hardware": "Ubuntu 24.04 x86_64 CI; target performance C28 pending",
+  "limitations": [
+    "Candidate archive only; checksum is not signature or independently trusted provenance. No public release, complete notices/SBOM, cross-platform or bit-identical build claim. C31/C35/C36/C40 pending.",
+    "Dedicated operator-owned private prefix; no hostile same-account filesystem protection, automatic upgrade pointer or full scanner readiness. Browser contract validated in Node; full web UI cumulative regression separate."
+  ]
+}

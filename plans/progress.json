@@ -231,10 +231,12 @@
     },
     {
       "id": "C26",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C26.json"
+      ],
+      "source_identity": "sha256:82e0fc9c233bc0f634716c0d4702a0e46cff6a05792f36ab56a55de0d5774ad2",
+      "notes": "Actual release-mode native build, clean runner install, checksum/rule identity, transactional recovery and regression verified."
     },
     {
       "id": "C27",
