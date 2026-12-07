@@ -111,7 +111,7 @@ impl Store{
  }
  fn sync(&self)->R<()>{File::open(&self.root).and_then(|f|f.sync_all()).map_err(ioerr)}
  fn blob(&self,h:&str)->PathBuf{self.root.join(format!("blob-{h}"))}
- fn reconcile(&mut self)->R<()>{
+ fn inspect(&self)->R<Vec<PathBuf>>{
   let m=&self.manifest;
   if m.version!=1||m.owner!=self.owner||m.records.len()>MAX_RECORDS||m.generation!=m.records.len() as u64{return Err(Error::Corrupt)}
   let mut objects=BTreeSet::new();let mut generations=BTreeSet::new();let mut refs=BTreeSet::new();let mut total=0u64;
@@ -134,8 +134,32 @@ impl Store{
     _=>return Err(Error::Corrupt)
    }
   }
+  Ok(orphan)
+ }
+ fn reconcile(&mut self)->R<()>{
+  let orphan=self.inspect()?;
   // Only reconcile known store-owned unreferenced files after verifying every referenced byte.
   for p in orphan{fs::remove_file(p).map_err(ioerr)?;}self.sync()
+ }
+ /// Observational admission: no creation, recovery, deletion or sync of accepted data.
+ /// The existing writer lock excludes concurrent transactions during inspection.
+ pub fn readiness(root:&Path)->R<(usize,u64)>{
+  let owner=uid()?;
+  if !root.is_absolute()||root.components().any(|c|matches!(c,std::path::Component::ParentDir)){return Err(Error::Unauthorized)}
+  check_meta(&fs::symlink_metadata(root).map_err(ioerr)?,owner,true)?;
+  if fs::canonicalize(root).map_err(ioerr)?!=root{return Err(Error::Unauthorized)}
+  let lock=OpenOptions::new().read(true).write(true).custom_flags(NOFOLLOW|0x800).open(root.join("writer.lock")).map_err(ioerr)?;
+  check_meta(&lock.metadata().map_err(ioerr)?,owner,false)?;
+  lock.try_lock().map_err(|_|Error::Busy)?;
+  let lock=WriterLock(lock);
+  let bytes=read_private(&root.join("manifest.json"),owner,MAX_MANIFEST)?;
+  let manifest:Manifest=serde_json::from_slice(&bytes).map_err(|_|Error::Corrupt)?;
+  if serde_json::to_vec(&manifest).map_err(|_|Error::Corrupt)?!=bytes{return Err(Error::Corrupt)}
+  let store=Self{root:root.to_owned(),owner,_lock:lock,manifest,poisoned:false};
+  if !store.inspect()?.is_empty(){return Err(Error::CommitUncertain)}
+  let total=store.manifest.records.values().map(|r|r.bytes).sum::<u64>();
+  if store.manifest.records.len()>=MAX_RECORDS||total>=MAX_TOTAL{return Err(Error::Limit)}
+  Ok((store.manifest.records.len(),total))
  }
  pub fn put(&mut self,grant:&mut Grant,op:&str,object:&str,bytes:&[u8])->R<Receipt>{self.put_with(grant,op,object,bytes,|_|{})}
  fn put_with(&mut self,grant:&mut Grant,op:&str,object:&str,bytes:&[u8],mut checkpoint:impl FnMut(&str))->R<Receipt>{

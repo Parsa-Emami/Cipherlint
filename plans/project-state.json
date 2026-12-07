@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "reviewed_commit": "99253d76241a4f5f6fb6499c11ac1674474c3d81",
+  "reviewed_commit": "f2b17a91078eb491f32280e9e92a7a2ae7eb305c",
   "readiness": "LOCAL_RUNTIME_FOUNDATION",
   "core_ready": false,
   "implemented": [
@@ -70,10 +70,12 @@
     "locked native Linux x86_64 candidate archive and checksum-verified atomic local installer with actual clean consumer acceptance",
     "direct loopback HTTP authority, minimal engine environment and non-initializing read admission",
     "actual local security UAT including cross-UID provider failure, expiry/replay, browser XSS/import and native regression",
-    "measured bounded native Release candidate workload on 2 CPU/2 GiB cgroup, actual overload and recovery, typed local performance viewer"
+    "measured bounded native Release candidate workload on 2 CPU/2 GiB cgroup, actual overload and recovery, typed local performance viewer",
+    "separate live web/engine/provider/resource and observational authoritative storage diagnostics",
+    "bounded redacted local doctor, manual readiness viewer and actual failure/restart/native acceptance"
   ],
   "engine": "local runtime, discovery, syntax frontends, CryptoIR, bounded flow, rule compiler, RNG, key/nonce, hash/KDF, TLS, stable finding IDs, JSON/SARIF and expiring baseline verified; full scanner pending; bounded Linux analysis worker verified",
-  "next_task": "C29",
+  "next_task": "C30",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C29",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Actual separate web liveness, authenticated engine, offline grammar/hash/rule providers, observational authoritative storage and worker limit readiness, redacted bounded doctor and local viewer; real failure/restart/native acceptance",
+  "tested_commit": "f2b17a91078eb491f32280e9e92a7a2ae7eb305c",
+  "tested_tree": "adf20dbbaa226416b341dcc1e15cd8f55862b244",
+  "pr_head": "620def1908b3f6a2895a1aff733196cd8620f625",
+  "source_identity": "sha256:86548f64f09062efd9a1f6242a4cb705603ba3fb8288e610cd5776de983473f3",
+  "tools": {
+    "node": "v24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04",
+    "python": "3.12.3"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C05/report.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+    "tests/fixtures/cipherlint/C29/README.md": "d01d5041a836088a9fbf30d71d9ac0c28c2f2a16e77ce1a25f97964062967316",
+    "tests/fixtures/cipherlint/C29/expected.json": "d20efc1b92e2004f6c9be4382276dab60609fdbfddab16662b679d4f8147c4b6",
+    "tests/fixtures/cipherlint/C29/sentinels.json": "73341ef3ecd00584acd0bcf198cc8f6c329f5783ff8bb6a997c1f4756d7d6156"
+  },
+  "commands": [
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191638"
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/web/local-launch.test.mjs tests/web/engine-readiness.test.mjs",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+    },
+    {
+      "command": "sh tests/release/security-provider.sh (isolated actual UID/provider failure and readiness)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+    },
+    {
+      "command": "node --test --test-reporter=tap (runtime integration)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+    },
+    {
+      "command": "npm run test:clone; npm run package:web",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191673"
+    },
+    {
+      "command": "native-package clean-install (actual installed diagnose and absent-store rejection); constrained-performance",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191685"
+    }
+  ],
+  "results": {
+    "rust_workspace_tests": 104,
+    "runtime_integration_tests": 38,
+    "runtime_lifecycle_tests": 11,
+    "browser_tests": 29,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47772191684,
+    "ci_runs": [
+      47772191638,
+      47772191690,
+      47772191684,
+      47772191735,
+      47772191650,
+      47772191685,
+      47772191673
+    ],
+    "native_binary_sha256": "d4b637d3296877cd90fd0919d9a5575d5a2430d83265023f7c7c0bb365a6b832",
+    "native_diagnostics": true,
+    "actual_provider_failure": true,
+    "negative_uat": [
+      "missing store and empty directory rejected without initialization",
+      "corrupt immutable blob and malformed manifest rejected with bytes preserved",
+      "pending stage retained without recovery or deletion",
+      "foreign permissions/symlink and actual exclusive lock rejected",
+      "actual engine stop with web still alive, restart identical store snapshot",
+      "web-only not-ready typed diagnostic, missing assets, malformed report rejection and cross-origin/mutation denial",
+      "actual OS hash provider failure in isolated mount namespace: engine ready, provider and storage not ready",
+      "actual native release CLI diagnose and missing store failure; browser same-origin manual diagnostics with explicit unconfigured storage"
+    ],
+    "redaction": {
+      "synthetic_path_credential_content_sentinels_absent": true,
+      "max_adapter_output_bytes": 4096,
+      "subprocess_timeout_ms": 1800,
+      "shared_probe_cache_ms": 1000
+    },
+    "scanner_ready": false,
+    "observed": [
+      "All seven workflows passed; real store snapshots unchanged after diagnostics, accepted report still readable; real provider failure and local browser diagnostic acceptance.",
+      "Doctor retains runtime-only compatibility when no store specified; full diagnostic status requires all five checks. Actual release binary and C28 constrained performance regressions passed."
+    ]
+  },
+  "hardware": "Ubuntu Linux x86_64 CI; prior C28 constrained profile measured separately",
+  "limitations": [
+    "Point-in-time observational readiness; no automatic repair, write/fsync guarantee, full scan, signed release or independent security certification. Storage path chosen at local startup or CLI, not HTTP. No configured store means not_configured; doctor/readyz preserve runtime-only compatibility.",
+    "Resource readiness checks ability to apply existing Linux per-process limits; disk free is advisory, not current whole-machine sizing. C28 measured aggregate constraints separately. Bounded subprocess capture/deadline is in Node adapter; direct CLI trusts OS digest provider and filesystem; malicious same-UID/OS provider out of scope. Setup/build logs separate from redacted diagnostics."
+  ]
+}

@@ -2,13 +2,15 @@ import http from 'node:http';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { resolve, relative, extname, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createDiagnostics, webCheck } from './readiness.mjs';
 import { validateRuntimeConfig } from '../apps/web/src/lib/runtime-config.mjs';
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
-export function createWebServer({ root, config, projectId, engineHealth }) {
+export function createWebServer({ root, config, projectId, engineHealth, storeRoot, diagnosticBinary }) {
   const valid = validateRuntimeConfig(config, projectId);
   const publicRoot = resolve(root);
+  const diagnose = createDiagnostics({root:publicRoot,engineHealth,storeRoot,binary:diagnosticBinary});
   const within = path => { const diff = relative(publicRoot, path); return diff !== '..' && !diff.startsWith('../') && !isAbsolute(diff); };
   return http.createServer({ requestTimeout: 15000, headersTimeout: 10000, keepAliveTimeout: 5000, maxHeaderSize: 16384 }, async (req, res) => {
     res.setHeader('Content-Security-Policy', csp);
@@ -43,8 +45,13 @@ export function createWebServer({ root, config, projectId, engineHealth }) {
       if (!path.startsWith('/') || path.includes('\\') || path.includes('\0') || path.split('/').some(part => part.startsWith('.'))) throw new Error();
     } catch { send(400, '{"error":"invalid_path"}'); return; }
     if (path === '/healthz') { send(200, '{"status":"ok","scope":"web-shell"}'); return; }
+    if (path === '/api/v1/diagnostics/readiness') {
+      try {const report=await diagnose();send(report.status==='ready'?200:503,JSON.stringify(report));}
+      catch {send(503,'{"error":"diagnostics_unavailable"}');}
+      return;
+    }
     if (path === '/readyz') {
-      try { await stat(resolve(publicRoot, 'index.html')); if (engineHealth) { await engineHealth(); send(200, '{"status":"ready","scope":"local-runtime","runtimeReady":true,"engineReady":false,"scannerReady":false}'); } else send(200, '{"status":"ready","scope":"web-shell","engineReady":false}'); }
+      try { if((await webCheck(publicRoot)).status!=='ready')throw Error(); if (engineHealth) { const d=await diagnose(); const runtimeReady=d.checks.find(c=>c.id==='engine').status==='ready'; const providersReady=d.checks.find(c=>c.id==='providers').status==='ready'; const storageReady=d.checks.find(c=>c.id==='storage').status==='ready'; const resourcesReady=d.checks.find(c=>c.id==='resources').status==='ready'; const ready=runtimeReady&&providersReady&&resourcesReady&&(!storeRoot||storageReady); send(ready?200:503, JSON.stringify({status:ready?'ready':'not_ready',scope:'local-runtime',runtimeReady,providersReady,storageReady,resourcesReady,engineReady:false,scannerReady:false})); } else send(200, '{"status":"ready","scope":"web-shell","engineReady":false}'); }
       catch { send(503, '{"status":"not_ready","scope":"web-shell"}'); }
       return;
     }
@@ -68,6 +75,7 @@ export function createWebServer({ root, config, projectId, engineHealth }) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  try {
   const args = process.argv.slice(2);
   const options = { host: '127.0.0.1', port: '4173', root: 'dist/web', config: 'ops/web/runtime-config.json' };
   for (let i = 0; i < args.length; i += 2) {
@@ -82,10 +90,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   await stat(resolve(options.root, 'index.html'));
   const server = createWebServer({ root: options.root, config, projectId: product.slug });
   server.maxRequestsPerSocket = 1000;
-  server.on('error', error => { console.error(error.message); process.exitCode = 1; });
+  server.on('error', error => { console.error(error.code==='EADDRINUSE'?'EADDRINUSE':'Web startup failed'); process.exitCode = 1; });
   server.listen(+options.port, options.host, () => console.log(JSON.stringify({ service: product.slug + '-web', host: options.host, port: +options.port, engineReady: false })));
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => {
     server.close(() => process.exit(0));
     setTimeout(() => { server.closeAllConnections(); process.exit(1); }, 10000).unref();
   });
+  } catch { console.error('Web startup failed; verify local configuration and built assets.'); process.exitCode=1; }
 }

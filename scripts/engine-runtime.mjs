@@ -51,7 +51,7 @@ export function probeEngine(port, token) {
 }
 export function launchEngine() {
   const token = randomBytes(32).toString('hex');
-  const child = spawn(binary,['serve'],{cwd:root,stdio:['pipe','pipe','inherit'],env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8',LC_ALL:'C.UTF-8',CIPHERLINT_RUNTIME_TOKEN:token}});
+  const child = spawn(binary,['serve'],{cwd:root,stdio:['pipe','pipe','ignore'],env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8',LC_ALL:'C.UTF-8',CIPHERLINT_RUNTIME_TOKEN:token}});
   child.stdin.on('error',()=>{});
   let closed = false, exitInfo;
   const exited = new Promise(resolveExit=>{

@@ -258,10 +258,12 @@
     },
     {
       "id": "C29",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C29.json"
+      ],
+      "source_identity": "sha256:86548f64f09062efd9a1f6242a4cb705603ba3fb8288e610cd5776de983473f3",
+      "notes": "Actual separate read-only diagnostics, storage invariants, real provider failure, restart/redaction, browser/native and all seven cumulative workflows passed."
     },
     {
       "id": "C30",

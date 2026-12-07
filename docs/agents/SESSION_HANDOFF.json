@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "da95ddb854c9be04ba48d1a4dc36675fec75af8c",
-  "tested_commit": "99253d76241a4f5f6fb6499c11ac1674474c3d81",
-  "tested_tree": "fb6c235695f2ecfeeb60081a6608723c94deb7af",
-  "tested_source_identity": "sha256:23c0c5d63a10f11d23b6705651cc9c43501ebec1fdbfc39a02d9299580a42842",
+  "base_commit": "c6fc9a7ca98025c08bafefb237ca59cec56f4626",
+  "tested_commit": "f2b17a91078eb491f32280e9e92a7a2ae7eb305c",
+  "tested_tree": "adf20dbbaa226416b341dcc1e15cd8f55862b244",
+  "tested_source_identity": "sha256:86548f64f09062efd9a1f6242a4cb705603ba3fb8288e610cd5776de983473f3",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -32,53 +32,59 @@
     "C25",
     "C26",
     "C27",
-    "C28"
+    "C28",
+    "C29"
   ],
   "current_core_ready": false,
-  "next_task": "C29",
+  "next_task": "C30",
   "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
       "command": "npm run validate:plan",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474848"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191638"
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
     },
     {
       "command": "cargo test --workspace --locked --offline",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474640"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
     },
     {
-      "command": "node --test (runtime suite including performance.test.mjs)",
+      "command": "node --test --test-reporter=tap tests/web/local-launch.test.mjs tests/web/engine-readiness.test.mjs",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474640"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+    },
+    {
+      "command": "sh tests/release/security-provider.sh (isolated actual UID/provider failure and readiness)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
+    },
+    {
+      "command": "node --test --test-reporter=tap (runtime integration)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
     },
     {
       "command": "node $C06_NPM_CLI run test:browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474640"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191684"
     },
     {
-      "command": "native-package build and clean-install",
+      "command": "npm run test:clone; npm run package:web",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474701"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191673"
     },
     {
-      "command": "systemd-run constrained target service: node scripts/benchmark-local.mjs --profile target (exact installed Release binary, source and binary pins)",
+      "command": "native-package clean-install (actual installed diagnose and absent-store rejection); constrained-performance",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474701"
-    },
-    {
-      "command": "node validatePerformanceReport (actual target report)",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474701"
-    },
-    {
-      "command": "isolated mount namespace unavailable hash provider negative acceptance",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47770474701"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47772191685"
     }
   ],
-  "continuation": "C29 readiness diagnostics; use exact measured C28 bounded candidate performance, never assert full scanner capacity. C30 mandatory cumulative review."
+  "continuation": "C30 full clean clone-to-value actual scanner workflow, restart and restore; mandatory cumulative C01-C30 review in all eight dimensions with no unresolved critical/high findings. Do not mark scanner ready until actual acceptance; preserve C29 diagnostic distinction and C28 measured bounds."
 }
