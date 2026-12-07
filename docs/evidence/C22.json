@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C22",
+  "passed": true,
+  "planning_template": false,
+  "scope": "Local validated report viewer, filtering, evidence, coverage, full export, cancelled and superseded import safety and no source fetch",
+  "tested_commit": "a3d19a0fc128cf7f7994349c968739e7e3c62cb1",
+  "tested_tree": "691097aa794f0e9e1a1cde1a62a4dea991226f6e",
+  "pr_head": "3ed345fcf2c5bfde02b4c5357d777dd98cd765b5",
+  "source_identity": "sha256:cc2d10df07b9c565e0a031809c97d626d68944bd5c5e3c03f736a382c92fa519",
+  "tools": {
+    "node": "24.19.0",
+    "npm": "11.9.0",
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "tree_sitter": "0.25.10",
+    "tree_sitter_python": "0.25.0",
+    "tree_sitter_php": "0.24.2",
+    "hash_provider": "GNU coreutils sha256sum 9.4",
+    "platform": "GitHub Actions ubuntu-24.04 x86_64",
+    "sarif_schema_validator": "python-jsonschema 4.10.3",
+    "sarif_schema_draft": "Draft-04"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/cipherlint/C22/README.md": "95cc917c86d7e25d2c50b0a9db78864fc75ac98cd45881a36f4686d8130efb51",
+    "tests/fixtures/cipherlint/C22/config.json": "d8ccb1d8af36f5734d6921627b2aeccfd73951db0dde6f950ce98283a8cc2af7",
+    "tests/fixtures/cipherlint/C22/expected.json": "ed435290d161dd4e0cfd89e92bc1e0693f20cb11180c016261b099f844c294d5",
+    "tests/fixtures/cipherlint/C22/partial.json": "ca3744e5d7d195a4dee630b664dc011fdbd99c44cc9eac0d0b06f431afd7ae26",
+    "tests/fixtures/cipherlint/C22/result.json": "989473b87c5fe0c2e4ee1ec3eb16390b0644fee795ea3bef9102c551a27972dc",
+    "tests/fixtures/cipherlint/C22/unsafe.php": "14cdceac09a5bbfdec691f37e01a9c7d01e7651605277d45640c69e3db4a6f59",
+    "tests/fixtures/cipherlint/C22/unsafe.py": "65b006626ac4a147aa75ab9f4643609e40810bfc1ebd4718e75c8f524de1e658",
+    "tests/fixtures/cipherlint/C22/weak.py": "539cd76754eef3a09462d6c423c0ac5e0aab20ff2df2f3ffd662fb91465a4ee6"
+  },
+  "commands": [
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706365"
+    },
+    {
+      "command": "cargo test --workspace --locked --offline",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706297"
+    },
+    {
+      "command": "node --test --test-reporter=tap (runtime integration suite)",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706297"
+    },
+    {
+      "command": "node $C06_NPM_CLI run test:browser",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706297"
+    }
+  ],
+  "results": {
+    "rust_workspace_tests": 98,
+    "runtime_integration_tests": 32,
+    "browser_tests": 23,
+    "c22_browser_tests": 3,
+    "required_suites": [
+      "source",
+      "toolchain",
+      "resources",
+      "setup",
+      "setup-offline",
+      "rust-discovery",
+      "rust",
+      "runtime-lifecycle",
+      "contracts",
+      "storage",
+      "runtime-integration",
+      "enospc",
+      "browser"
+    ],
+    "ephemeral_proof_verified": true,
+    "proof_revision": 47761706297,
+    "ci_runs": [
+      47761706365,
+      47761706228,
+      47761706255,
+      47761706237,
+      47761706297
+    ],
+    "observed": [
+      "Actual CLI findings displayed, filters and full export passed; no post-load non-health GET or other methods; no source execution or browser storage.",
+      "Malformed/version/size/traversal/absolute/duplicate inputs rejected; escaped text, pagination and prior accepted report preserved.",
+      "Cancelled and superseded import cannot replace newer accepted data; cumulative tests passed."
+    ]
+  },
+  "limitations": [
+    "Browser cannot identify whether the selected report file is a symlink; source discovery rejects source symlinks. No arbitrary third-party SARIF import; report authenticity is unverified.",
+    "Race test delays native file read deterministically, then exercises real production validation. No independent security certification."
+  ]
+}

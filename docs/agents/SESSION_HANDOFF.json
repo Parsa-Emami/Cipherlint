@@ -1,9 +1,9 @@
 {
   "project": "CipherLint",
-  "base_commit": "0585c536e87a4aab5d9eb0a83b0492cfadd75902",
-  "tested_commit": "1adcd023547c0a87b42c00029f77900857c910cc",
-  "tested_tree": "16aaa2b5777425a69fdf93ac1a21d8a77140c8b5",
-  "tested_source_identity": "sha256:262d8bb40d025ffe3ba33be91787b5ab58fcaaa4ee9f4aca30ba7bb9fd49b92c",
+  "base_commit": "7f77391b89e1e100404f86f1ab7fbce2d5193494",
+  "tested_commit": "a3d19a0fc128cf7f7994349c968739e7e3c62cb1",
+  "tested_tree": "691097aa794f0e9e1a1cde1a62a4dea991226f6e",
+  "tested_source_identity": "sha256:cc2d10df07b9c565e0a031809c97d626d68944bd5c5e3c03f736a382c92fa519",
   "core_tasks_verified": [
     "C01",
     "C02",
@@ -25,48 +25,34 @@
     "C18",
     "C19",
     "C20",
-    "C21"
+    "C21",
+    "C22"
   ],
   "current_core_ready": false,
-  "next_task": "C22",
+  "next_task": "C23",
   "blockers": [],
   "protected_paths_changed": [],
   "commands": [
     {
       "command": "python3 scripts/plan.py validate",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660809"
-    },
-    {
-      "command": "npm run validate:plan; npm test; cargo test --workspace --locked (web-foundation workflow)",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660810"
-    },
-    {
-      "command": "cargo test --workspace --locked --offline -- --list",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660846"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706365"
     },
     {
       "command": "cargo test --workspace --locked --offline",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660846"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706297"
     },
     {
-      "command": "node --test --test-reporter=tap (runtime suite including budget.test.mjs)",
+      "command": "node --test --test-reporter=tap (runtime integration suite)",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660846"
-    },
-    {
-      "command": "cargo test -p cipherlint-core --locked --offline --test portable actual_disk_full_recovery -- --exact --nocapture",
-      "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660846"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706297"
     },
     {
       "command": "node $C06_NPM_CLI run test:browser",
       "exit_code": 0,
-      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47759660846"
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47761706297"
     }
   ],
-  "continuation": "C22 local report viewer; preserve typed imports, incomplete status and previous accepted preview, do not upload or fetch source. Next cumulative review C25."
+  "continuation": "C23 pinned binary GitHub Actions integration. Preserve local privacy, do not claim release. Next comprehensive review C25."
 }
