@@ -86,13 +86,13 @@ Source content stays on the machine during analysis. Reports can reveal relative
 
 ## 6. Store, restore and upgrade
 
-Choose an owner-private directory, use unique operation/object IDs and retain accepted bytes and trusted hashes separately. CLI storage validates and hashes reports before atomic publication; repeating an identical operation is idempotent. Conflicts, corruption, permission failure and disk exhaustion fail closed. Never delete or manually edit the manifest/blob files to repair an error. Stop writers, retain the entire original store, verify a known-good export against its separately preserved hash, import into a new empty private store as demonstrated, read back and compare. Do not restore an older backup over newer accepted authority. An exported single report is not a full store snapshot. Baseline inputs contain a secret key; retain separately with mode 0600, re-evaluate locally and do not rely on imported historical suppression. Follow [C20 evidence](../evidence/C20.json) for scope. Keep accepted installations and data separate; signed release and data-safe upgrade recovery are C35, not certified here. No automatic deletion, update or rollback of data.
+Choose an owner-private directory, use unique operation/object IDs and retain accepted bytes and trusted hashes separately. CLI storage validates and hashes reports before atomic publication; repeating an identical operation is idempotent. Conflicts, corruption, permission failure and disk exhaustion fail closed. Never delete or manually edit the manifest/blob files to repair an error. Stop writers, retain the entire original store, verify a known-good export against its separately preserved hash, import into a new empty private store as demonstrated, read back and compare. Do not restore an older backup over newer accepted authority. An exported single report is not a full store snapshot. Baseline inputs contain a secret key; retain separately with mode 0600, re-evaluate locally and do not rely on imported historical suppression. Follow [C20 evidence](../evidence/C20.json) for scope. Keep accepted installations and data separate; use [C35 signed candidate installation and recovery](SIGNED_CANDIDATE.md) for the verified local candidate scope, not a published production release. No automatic deletion, update or rollback of data.
 
 ## 7. Troubleshooting
 
 | Observation | Action |
 | --- | --- |
-| Setup incomplete / unsupported Node | Verify exact toolchain; rerun setup; do not bypass marker |
+| Setup incomplete / unsupported Node or missing Rustup | Verify Node 24.19.0, npm 11.9.0 and Rust 1.99.1; rerun setup; do not bypass marker |
 | EADDRINUSE | Use --port 0 and printed loopback URL |
 | Engine unavailable | Stop supervisor, run npm run doctor, repair trusted installation, restart |
 | Provider unavailable | Check bundled grammars and /usr/bin/sha256sum, permissions, trusted host; do not substitute fake provider |

@@ -1,6 +1,6 @@
 {
   "project": "CipherLint",
-  "base_commit": "fc6640e43495aa34a3fd25ca4f59cefc0a532104",
+  "base_commit": "3546fa97e8ecf4ec649b0cdbf4cba2418d5cf539",
   "tested_commit": "7f6713cf4078747c939dcb8e613082ed2aa406a2",
   "tested_tree": "09c6ad928818fc9602226a35f631832a4cb3e1d9",
   "tested_source_identity": "sha256:ebea9ee9be06c4cf1293ebd7a49c0dae64f24a49dbc53c143f13915d1a1ff529",
@@ -44,7 +44,9 @@
   ],
   "current_core_ready": true,
   "next_task": "C37",
-  "blockers": [],
+  "blockers": [
+    "C36 final CI/merge pending at branch creation; C37 targeted and full regressions have not yet run."
+  ],
   "protected_paths_changed": [],
   "commands": [
     {
@@ -93,7 +95,7 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47799600011"
     }
   ],
-  "continuation": "C36 technical acceptance verified on exact tested merge candidate. Final evidence commit CI required before merge; C37 starts from merged C36. No independent human, customer demand, production signing or publication claim.",
+  "continuation": "C37 fixes observed warm npm drift and hardens startup framing; repeat all prior workflow/recovery cases and record exact source-bound C37 evidence after successful CI. No invented beta feedback.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",

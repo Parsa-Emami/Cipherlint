@@ -3,6 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile, readFile, readdir, access, symlink } fro
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
+import { awaitLocalStartup } from './clone-startup.mjs';
 import { tmpdir, release, cpus, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -76,6 +77,8 @@ try {
     await assert.rejects(access(join(checkout,'dist/local-runtime.json')));
     failures.push({case:'missing_rustup',exit:missing.status,diagnostic:expected.missing_prerequisite.diagnostic,marker_absent:true});
   }
+  const actualNpm=npm('--version');
+  if(independent||process.env.C37_PINNED_CLONE==='1')assert.equal(actualNpm,'11.9.0','Pinned npm required for acceptance');
   time('setup_ms',()=>npm('run','setup'));
   const doctor=JSON.parse(time('doctor_ms',()=>run(process.execPath,['scripts/oss-bootstrap.mjs','doctor'],checkout)));
   assert.equal(doctor.status,'ready');assert.equal(doctor.runtimePrepared,true);
@@ -89,21 +92,17 @@ try {
   const startup=performance.now();let port=0;
   server=spawn(process.execPath,independent?[process.env.npm_execpath,'start','--','--port','0']:['scripts/start-local.mjs','--port','0'],{cwd:checkout,stdio:['ignore','pipe','pipe'],detached:independent});
   server.stderr.on('data',chunk=>process.stderr.write(chunk));
-  await new Promise((ok,reject)=>{
-    const timer=setTimeout(()=>reject(Error('Startup deadline')),15000);
-    let data='';
-    server.once('error',e=>{clearTimeout(timer);reject(e);});
-    server.once('exit',()=>{clearTimeout(timer);reject(Error('Server exited'));});
-    server.stdout.on('data',chunk=>{data+=chunk.toString();if(data.split('\n').slice(0,-1).some(l=>l.trim().startsWith('{'))){clearTimeout(timer);try{const state=JSON.parse(data.split('\n').slice(0,-1).find(l=>l.trim().startsWith('{')));if(!Number.isInteger(state.port)||state.port<1||state.port>65535||state.runtimeReady!==true)throw Error('Invalid launch');port=state.port;ok();}catch(e){reject(e);}}});
-  });
+  const ready=await awaitLocalStartup(server);
+  port=ready.port;
   durations.startup_ms=Math.round(performance.now()-startup);
   const base = 'http://127.0.0.1:' + port;
-  const health = await fetch(base + '/readyz');
+  const request=path=>fetch(base+path,{signal:AbortSignal.timeout(5000)});
+  const health = await request('/readyz');
   const state = await health.json();
-  if (!health.ok || state.runtimeReady !== true || state.engineReady !== false || (await (await fetch(base + '/api/v1/engine/health')).json()).scannerReady !== false || (await fetch(base + '/api/v1/unimplemented')).status !== 503) {
+  if (!health.ok || state.runtimeReady !== true || state.engineReady !== false || (await (await request('/api/v1/engine/health')).json()).scannerReady !== false || (await request('/api/v1/unimplemented')).status !== 503) {
     throw new Error('Incorrect readiness boundary');
   }
-  if (!(await fetch(base)).ok) throw new Error('Workspace unavailable');
+  if (!(await request('/')).ok) throw new Error('Workspace unavailable');
   // Run actual domain and browser acceptance inside the cloned checkout, not the producer tree.
   const logs=time('browser_ms',()=>npm('run','test:browser','--','tests/browser/clone-to-value.spec.ts'));
   const marker=logs.split('\n').find(l=>l.includes('C30_CLONE_TO_VALUE_PASS '));
@@ -119,8 +118,18 @@ try {
     failures.push({case:'actual_hash_provider_unavailable',exit:3,diagnostic:'provider_unavailable',browser_not_ready:true,old_data_preserved:true});
   }
   failures.push({case:'malformed_source',exit:guide.invalid_exit,diagnostic:'syntax_error'},{case:'malformed_config',exit:expected.malformed_exit,validated_by:'C30 browser assertions'},{case:'missing_scan_root',exit:expected.missing_exit,validated_by:'C30 browser assertions'});
-  const result={source_commit:sourceCommit,source_tree:tree,cloned_commit:commit,source_identity:sourceProof?.current_source_identity??null,independent_fresh_runner:independent,runner:independent?{job:process.env.GITHUB_JOB,run_id:process.env.GITHUB_RUN_ID,kernel:release(),cpus:cpus().length,memory_bytes:totalmem(),disk:run('df',['-Pk',checkout],checkout).split('\n').at(-1)}:null,tools:{node:process.version,npm:npm('--version'),rust:run('rustc',['--version'],checkout),cargo:run('cargo',['--version'],checkout)},durations:{...durations,total_ms:Math.round(performance.now()-started)},guide,workflow:proof,failures,fixture_sha256:Object.fromEntries(await Promise.all([scenario.c36_acceptance.fixture,...scenario.fixtures.map(x=>x.path)].map(async p=>[p,digest(await readFile(join(checkout,p)))]))),scope:independent?'separate dedicated fresh runner; empty application dependency caches; documented source setup and local workflow; not independent human contributor':'clean transport clone on existing host; not independent fresh host'};
+  const result={source_commit:sourceCommit,source_tree:tree,cloned_commit:commit,source_identity:sourceProof?.current_source_identity??null,independent_fresh_runner:independent,runner:independent?{job:process.env.GITHUB_JOB,run_id:process.env.GITHUB_RUN_ID,kernel:release(),cpus:cpus().length,memory_bytes:totalmem(),disk:run('df',['-Pk',checkout],checkout).split('\n').at(-1)}:null,tools:{node:process.version,npm:actualNpm,rust:run('rustc',['--version'],checkout),cargo:run('cargo',['--version'],checkout)},durations:{...durations,total_ms:Math.round(performance.now()-started)},guide,workflow:proof,failures,fixture_sha256:Object.fromEntries(await Promise.all([scenario.c36_acceptance.fixture,...scenario.fixtures.map(x=>x.path)].map(async p=>[p,digest(await readFile(join(checkout,p)))]))),scope:independent?'separate dedicated fresh runner; empty application dependency caches; documented source setup and local workflow; not independent human contributor':'clean transport clone on existing host; not independent fresh host'};
   console.log((independent?'C36_INDEPENDENT_CLONE_PASS ':'C36_ONBOARDING_MEASUREMENT_CANDIDATE ')+JSON.stringify(result));
+  if(independent||process.env.C37_PINNED_CLONE==='1'){
+    const c37Path=scenario.c37_acceptance.fixture;
+    const c37Bytes=await readFile(join(checkout,c37Path));
+    const c37=JSON.parse(c37Bytes);
+    assert.equal(actualNpm,c37.npm);
+    for(const k of c37.required_invariants)assert.equal(proof[k],true);
+    assert.equal(guide.invalid_exit,c37.invalid_exit);
+    assert.equal(guide.cancel_exit,c37.cancel_exit);
+    console.log('C37_PINNED_CLONE_REGRESSION_PASS '+JSON.stringify({source_commit:sourceCommit,source_tree:tree,source_identity:result.source_identity,independent,actual_npm:actualNpm,fixture_sha256:digest(c37Bytes),workflow:proof,failures,guide}));
+  }
   console.log(JSON.stringify({
     passed: true, stagedTree: tree,
     proof: 'real git clone -> npm run setup -> supervised runtime and web startup', coreReady: false,
