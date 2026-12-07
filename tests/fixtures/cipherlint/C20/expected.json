@@ -1,0 +1,12 @@
+{
+  "rule_id": "tls-verification-disabled",
+  "states": [
+    "active",
+    "suppressed_baseline",
+    "expired",
+    "changed_code",
+    "changed_rule",
+    "incomplete"
+  ],
+  "key": "abababababababababababababababababababababababababababababababab"
+}
