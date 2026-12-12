@@ -48,7 +48,7 @@
   "current_core_ready": true,
   "next_task": "C40",
   "blockers": [
-    "C39 closing commit ten-workflow merge gate pending; C40 requires C39 merge, cumulative review and authorized publication."
+    "C40 requires a source-bound cumulative review, verified staged artifacts, maintainer-authorized publication, and a clean install of the actual published release. The C40 publication workflow is not implemented."
   ],
   "protected_paths_changed": [],
   "commands": [
@@ -103,7 +103,7 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061360"
     }
   ],
-  "continuation": "C38 merged; C39 actual historical audit and all ten current candidate CI workflows passed, canonical evidence recorded. Verify final closing-commit CI, merge C39, then begin C40 review only; publication is separately authorized.",
+  "continuation": "C39 merged and all ten required workflows succeeded on the observed main push. Begin C40 from the release-candidate handoff; do not treat prior evidence or this document as authorization.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
@@ -414,5 +414,69 @@
       "C38_LOGICAL_QUOTA_PASS kind=records count=128 bytes_per_record=1",
       "C38_LOGICAL_QUOTA_PASS kind=bytes count=16 bytes_per_record=1048576"
     ]
+  },
+  "c40_prepublication_observation": {
+    "observed_date": "2026-12-12",
+    "observed_ref": "refs/heads/main",
+    "observed_commit": "1d18431d58781270d83202e22d3d0c0450937bf0",
+    "observed_tree": "2a1766c9d6dc05790cba8968a048a1ecdf215da5",
+    "workflow_event": "push",
+    "required_workflows": [
+      {
+        "name": "c02-resources",
+        "id": 47821901199,
+        "conclusion": "success"
+      },
+      {
+        "name": "contracts",
+        "id": 47821901288,
+        "conclusion": "success"
+      },
+      {
+        "name": "full-package",
+        "id": 47821901342,
+        "conclusion": "success"
+      },
+      {
+        "name": "independent-onboarding",
+        "id": 47821901347,
+        "conclusion": "success"
+      },
+      {
+        "name": "native-package",
+        "id": 47821901377,
+        "conclusion": "success"
+      },
+      {
+        "name": "pinned-binary-ci",
+        "id": 47821901212,
+        "conclusion": "success"
+      },
+      {
+        "name": "plan-consistency",
+        "id": 47821901283,
+        "conclusion": "success"
+      },
+      {
+        "name": "release-gate",
+        "id": 47821901266,
+        "conclusion": "success"
+      },
+      {
+        "name": "runtime-engine",
+        "id": 47821901249,
+        "conclusion": "success"
+      },
+      {
+        "name": "web-foundation",
+        "id": 47821901371,
+        "conclusion": "success"
+      }
+    ],
+    "public_release_observed": false,
+    "publication_authorized": false,
+    "published_archive_installed": false,
+    "scope": "Read-only baseline and handoff; no C40 verification, signature, or publication",
+    "handoff": "docs/release/C40-HANDOFF.md"
   }
 }
