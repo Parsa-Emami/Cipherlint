@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {test,expect} from '@playwright/test';
 import {spawn,spawnSync,type ChildProcess} from 'node:child_process';
+import {closeSync,mkdtempSync,openSync,rmSync,writeFileSync} from 'node:fs';
 import {createServer} from 'node:net';
 import {once} from 'node:events';
 import {mkdtemp,mkdir,readFile,writeFile,rm,access} from 'node:fs/promises';
@@ -10,7 +11,17 @@ import {createHash,randomBytes} from 'node:crypto';
 import {validateDomainContract,validateFindingIdentities,validateBaselineEvaluation} from '../../apps/web/src/lib/domain-contract.mjs';
 const binary=resolve('target/debug/cipherlint');
 const hash=(b:Buffer)=>createHash('sha256').update(b).digest('hex');
-const call=(args:string[],input:Buffer|string='')=>{const p=spawnSync(binary,args,{input,timeout:20000,maxBuffer:1048576,env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'}});expect(p.error).toBeUndefined();return p;};
+// Preserve exact fixture bytes even when the CLI correctly rejects/cancels
+// before reading stdin. A private regular file removes the Node pipe-writer
+// race; real stalled/interrupted pipe tests remain in the runtime suite.
+const call=(args:string[],input:Buffer|string='')=>{
+ const dir=mkdtempSync(join(tmpdir(),'c30-cli-stdin-'));let fd:number|undefined;
+ try{
+  const file=join(dir,'input');writeFileSync(file,input,{mode:0o600});fd=openSync(file,'r');
+  const p=spawnSync(binary,args,{stdio:[fd,'pipe','pipe'],timeout:20000,maxBuffer:1048576,env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'}});
+  expect(p.error).toBeUndefined();return p;
+ }finally{if(fd!==undefined)closeSync(fd);rmSync(dir,{recursive:true,force:true});}
+};
 async function port(){const s=createServer();s.listen(0,'127.0.0.1');await once(s,'listening');const p=(s.address() as {port:number}).port;await new Promise<void>(r=>s.close(()=>r()));return p;}
 async function stop(child:ChildProcess|null){if(child&&child.exitCode===null&&child.signalCode===null){const done=once(child,'exit');child.kill('SIGTERM');const timer=setTimeout(()=>child.kill('SIGKILL'),5000);try{await done}finally{clearTimeout(timer)}}}
 test('C30 actual clone-to-value scan, viewer, privacy, restart and restore',async({page})=>{

@@ -202,7 +202,14 @@ jobs:
           mkdir "$RUNNER_TEMP/c40-draft-readback"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*' --dir "$RUNNER_TEMP/c40-draft-readback"
           diff -r "$RUNNER_TEMP/c40-assets" "$RUNNER_TEMP/c40-draft-readback"
-          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          # Recheck the actual draft target and any concurrently created tag
+          # immediately before making the already-read-back asset set public.
+          gh api --method GET "repos/$GITHUB_REPOSITORY/releases" -f per_page=100 | jq -e --arg t "$TAG" --arg c "$CANDIDATE" 'length==1 and .[0].tag_name==$t and .[0].target_commitish==$c and .[0].draft==true'
+          tags=$(git -C "$GITHUB_WORKSPACE" ls-remote --tags origin "refs/tags/$TAG")
+          if test -n "$tags"; then
+            printf '%s\n' "$tags" | awk -v want="$CANDIDATE" 'NF==2 && $1==want {ok=1} END {exit !ok}'
+          fi
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --target "$CANDIDATE" --draft=false --latest
   public-install:
     needs: publish
     runs-on: ubuntu-24.04

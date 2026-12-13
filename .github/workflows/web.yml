@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
+    name: web-foundation-verify
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
