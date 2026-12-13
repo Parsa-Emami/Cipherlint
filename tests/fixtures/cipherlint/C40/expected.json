@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "fixture_license": "Apache-2.0",
+  "reference_corpus": "tests/fixtures/cipherlint/C01",
+  "cases": {
+    "unsafe.py": {"exit": 1, "findings": 1, "complete": true},
+    "safe.py": {"exit": 0, "findings": 0, "complete": true},
+    "unsafe.php": {"exit": 1, "findings": 1, "complete": true},
+    "safe.php": {"exit": 0, "findings": 0, "complete": true},
+    "invalid.py": {"exit": 3, "findings": 0, "complete": false}
+  },
+  "rule_id": "weak-rng-key-generation",
+  "engine_version": "0.1.0"
+}

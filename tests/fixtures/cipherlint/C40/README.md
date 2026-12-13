@@ -1,0 +1,3 @@
+# C40 public-install reference fixtures
+
+The contract reuses all five repository-authored Apache-2.0 C01 PHP/Python inputs and the C18 versioned configuration, including intentionally malformed Python. No third-party source, real secrets or execution. The C40 test additionally generates an inert source-execution sentinel, exercises stable JSON/SARIF, cancellation, actual report replay and restoration, and keyed baseline recovery. The exact-source full-package workflow separately verifies actual crash boundaries, disk exhaustion and signed distinct-version rollback. Synthetic input expectations are not published-install evidence.

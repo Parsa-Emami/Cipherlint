@@ -555,5 +555,19 @@
       "remediation": "Fetch the immutable historical worktree lock with pinned Cargo before building offline. Current package remains on 1.0.230. Prior archive is only an upgrade/rollback regression input; no active registry integrity policy is relaxed.",
       "actual_local_check": "Created detached worktree ddb76e4c80b37fc11df379b5386efc0aba05213d; cargo +1.99.1 fetch --locked --target x86_64-unknown-linux-gnu and cargo +1.99.1 metadata --locked --offline succeeded. Full CI rerun required."
     }
+  },
+  "c40_publisher_preparation": {
+    "date": "2026-12-13",
+    "base_main": "e6b3744efbc2ede042e3bf4c3e8ba77dec8013f9",
+    "status": "implementation_candidate_not_published",
+    "environment": "c40-publication; main-only, Parsa-Emami required reviewer, administrator bypass disabled (verified in GitHub settings)",
+    "resource_repair_pr": "https://github.com/Parsa-Emami/Cipherlint/pull/57",
+    "resource_repair_ci": "all ten exact-head runs succeeded before merge",
+    "local_checks": [
+      "node --test tests/web/c40-release-gate.test.mjs (3 passed)",
+      "python3 -I -B tests/release/c40-installed.py (real local engine: all five fixtures, SARIF, stable ID, report replay and restore, baseline recovery, no source execution; not signed install)",
+      "sh -n scripts/c40-install-check.sh; node --check scripts/c40-gate.mjs; workflow YAML parsed"
+    ],
+    "next": "Merge publisher only after actual exact-head CI. Freeze exact green main candidate, cumulative review; provision protected owner signer and separate fingerprint; dispatch, review signed candidate and public-install. No actual production secret or published release yet."
   }
 }
