@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "project": "CipherLint",
+  "commit_id": "C40",
+  "passed": false,
+  "status": "blocked_candidate_review_not_publication_authorization",
+  "coverage_from": "C01",
+  "coverage_through": "C40",
+  "reviewer_type": "Implementation-agent preliminary cumulative source and evidence review; not independent human approval",
+  "source_identity": "sha256:8fce59874f7cd931c1470810fe4ae5e1dfcc39f3bea712f02a0abf40dd377881",
+  "tested_commit": "db39cfd0bbe8875fdce1372dc0cc456b8b4f79ab",
+  "tested_tree": "0ad400e1bdbc61a69fdeea9caba982248cf61d40",
+  "scope": [
+    "C01-C35 prior source-bound layer-level review and historical evidence chain; current active crate boundaries, source inventory, bounded analysis, local web authority and storage code revisited",
+    "C36-C39 independent onboarding, recovery, historical evidence and exact current lock gate; inspect actual Git delta from C35",
+    "C40 signed publisher, first-release gated dispatch, exact staged/draft/public bytes, independently configured secret/fingerprint, actual installed reference test, CI and repository governance; no production signature/publication executed"
+  ],
+  "checks": [
+    {
+      "id": "architecture-boundaries",
+      "status": "passed",
+      "evidence": "Reviewed active Cargo workspace, crate module boundaries, package.json, ADR-0003, Rust scanner/worker and local supervisor/serve-web. Public hosted scan admission absent. Historical C35 review plus exact current source/clone CI: https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074498 https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074510"
+    },
+    {
+      "id": "domain-correctness",
+      "status": "documented_limitation",
+      "evidence": "Prior C35 domain review and current bounded local reference scans; actual installed unsigned C40 candidate tested 5/5 PHP/Python inputs with stable ID, correlated JSON/SARIF and explicit invalid/partial coverage. No general cryptographic safety guarantee. https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074502"
+    },
+    {
+      "id": "security-privacy",
+      "status": "documented_limitation",
+      "evidence": "Inspected local loopback authority, bounded source descriptor reads, no source execution, browser local import, package and separate installer. Active main ruleset 29410095 requires 13 GitHub Actions checks with no bypass, exact main branch, no force push/deletion; release environment c40-publication independently owner-approved. Production signer not provisioned/verified at this observation; repository independent code-review risk remains open. https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074498 https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074521"
+    },
+    {
+      "id": "data-integrity-recovery",
+      "status": "passed",
+      "evidence": "Revisited portable store manifest, C38 actual test changes, installer floor and signing/rollback protocol. Current full-package proof: two identical builds, real staged and published SIGKILL/lost ACK, ENOSPC, replay, actual scan storage; reference baseline/report recovery passed. Prior compatible C33 source built only as rollback test input. https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074502 https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074498"
+    },
+    {
+      "id": "concurrency-resource-bounds",
+      "status": "documented_limitation",
+      "evidence": "Reviewed descriptor max entries/bytes/deadline, worker resource limits, serve-web socket bounds, private package/authority file limits. Current constrained native CI passed; scope existing Linux profile only, not public service or universal SLA. https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074515 https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074498"
+    },
+    {
+      "id": "dependencies-licenses",
+      "status": "passed",
+      "evidence": "serde/serde_core/serde_derive 1.0.230 and serde_json 1.0.157 exact active lock updates with strict official archive checks, offline probe, actual OSV batch of 97 package entries zero advisories and npm audit zero. Full package actual inventory 98 SBOM components and 58 license files. No legal certification or guarantee of no undiscovered flaws. https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074504 https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074535 https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074502"
+    },
+    {
+      "id": "tests-ci-regressions",
+      "status": "passed",
+      "evidence": "Ten exact-main required workflows completed success, all thirteen job checks verified on merged PR #60; C30 early-cancellation harness uses private regular stdin with same assertions and actual pipe tests retained; current full package C40 installed unsigned fixture/browser preflight. Local sandbox two denial cases were covered by successful supported-host CI. https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074498 https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074502"
+    },
+    {
+      "id": "documentation-release-claims",
+      "status": "documented_limitation",
+      "evidence": "README, signed candidate, C40 publisher, review and release policy retain candidate-only status. No GitHub Release, public package, production signature or public-install evidence observed. Workflow requires exact reviewed main artifact, independent fingerprint, protected environment approvals, draft readback and fresh anonymous installed proof. https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074502"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C40-DEP-01",
+      "severity": "high",
+      "path": "Cargo.lock; tools/c02-probe/Cargo.lock; docs/engineering/toolchain-lock.json",
+      "issue": "Yanked serde 1.0.229 and three RustSec serde_json advisories on previous candidate",
+      "remediation": "PR #57 exact 1.0.230, PR #59 exact serde_json 1.0.157, matched archive inventory and live OSV gate; exact-source strict CI and current package passed.",
+      "status": "resolved"
+    },
+    {
+      "id": "C40-CI-01",
+      "severity": "medium",
+      "path": "tests/release/full-package.py; tests/browser/clone-to-value.spec.ts",
+      "issue": "Historical rollback cache missing and early cancellation test EPIPE in Node harness",
+      "remediation": "Historical locked fetch before offline build and private regular test stdin; real recovery/pipe tests retained; latest exact main full-package/runtime-engine passed.",
+      "status": "resolved"
+    },
+    {
+      "id": "C40-GOV-01",
+      "severity": "high",
+      "path": "GitHub ruleset 29410095; Scorecard Branch-Protection and Code-Review",
+      "issue": "Scorecard reports branch protection 4/10 (previously 0) and 0/9 independently approved changesets; no known separate reviewer.",
+      "remediation": "Active exact-main PR+13 unique GitHub Actions check rules, strict up-to-date, no bypass/force/deletion. Release approvals by repository owner required. Separate human review still needed to resolve reviewer-specific Scorecard findings; never assert independent approval or dismiss alerts to certify.",
+      "status": "open"
+    },
+    {
+      "id": "C40-SIGN-01",
+      "severity": "high",
+      "path": ".github/workflows/release.yml; GitHub environment c40-publication",
+      "issue": "Production Ed25519 signer/fingerprint and public signed install have not been observed.",
+      "remediation": "Provision unique secret securely in owner-protected environment, pin independent public fingerprint, complete review, verify exact staged signed bytes then execute authorized publisher and anonymous public install.",
+      "status": "open"
+    }
+  ],
+  "commands": [
+    {
+      "command": "GitHub Actions exact main push contracts",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074491"
+    },
+    {
+      "command": "GitHub Actions exact main push plan-consistency",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074517"
+    },
+    {
+      "command": "GitHub Actions exact main push c02-resources",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074504"
+    },
+    {
+      "command": "GitHub Actions exact main push pinned-binary-ci",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074480"
+    },
+    {
+      "command": "GitHub Actions exact main push runtime-engine",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074498"
+    },
+    {
+      "command": "GitHub Actions exact main push web-foundation",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074598"
+    },
+    {
+      "command": "GitHub Actions exact main push native-package",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074515"
+    },
+    {
+      "command": "GitHub Actions exact main push full-package",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074502"
+    },
+    {
+      "command": "GitHub Actions exact main push independent-onboarding",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074510"
+    },
+    {
+      "command": "GitHub Actions exact main push release-gate",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074535"
+    },
+    {
+      "command": "GitHub Actions exact main push scorecard",
+      "exit_code": 0,
+      "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074521"
+    }
+  ],
+  "candidate": {
+    "artifact_id": 16672089127,
+    "workflow_run": 49105074502,
+    "archive": "cipherlint-0.1.0-linux-x86_64-full.zip",
+    "archive_sha256": "22816963b50b9dcbc1b38e75c0013e8f84bcceb6e9a9e6be2476ccb516423925",
+    "binary_sha256": "d53aae89532c3d0ada2afe71c7383c7ad566d215e33f5f0ce7a3b8e97138992a",
+    "artifact_container_sha256": "60821e9996b9f56a7bff5bfd4b09497b293ae2c66a9a6e5b4bfadd7b46c3056f",
+    "artifact_expires_at": "2026-12-20T11:42:42Z",
+    "production_signature_verified": false,
+    "published": false,
+    "public_installed": false
+  }
+}

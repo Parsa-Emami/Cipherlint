@@ -590,5 +590,42 @@
       "local Rust 106/107 (UnixListener bind EPERM); web 48/49 (network-interface enumeration EPERM); supported runner retest required"
     ],
     "publication": "Not released. C40 cumulative review, exact green final main, signer, signing and publication approval and public-install remain required."
+  },
+  "c40_frozen_candidate": {
+    "date": "2026-12-13",
+    "tested_commit": "db39cfd0bbe8875fdce1372dc0cc456b8b4f79ab",
+    "tested_tree": "0ad400e1bdbc61a69fdeea9caba982248cf61d40",
+    "source_identity": "sha256:8fce59874f7cd931c1470810fe4ae5e1dfcc39f3bea712f02a0abf40dd377881",
+    "required_main_push_runs": {
+      "contracts": 49105074491,
+      "plan-consistency": 49105074517,
+      "c02-resources": 49105074504,
+      "pinned-binary-ci": 49105074480,
+      "runtime-engine": 49105074498,
+      "web-foundation": 49105074598,
+      "native-package": 49105074515,
+      "full-package": 49105074502,
+      "independent-onboarding": 49105074510,
+      "release-gate": 49105074535,
+      "scorecard": 49105074521
+    },
+    "candidate": {
+      "artifact_id": 16672089127,
+      "workflow_run": 49105074502,
+      "archive": "cipherlint-0.1.0-linux-x86_64-full.zip",
+      "archive_sha256": "22816963b50b9dcbc1b38e75c0013e8f84bcceb6e9a9e6be2476ccb516423925",
+      "binary_sha256": "d53aae89532c3d0ada2afe71c7383c7ad566d215e33f5f0ce7a3b8e97138992a",
+      "artifact_container_sha256": "60821e9996b9f56a7bff5bfd4b09497b293ae2c66a9a6e5b4bfadd7b46c3056f",
+      "artifact_expires_at": "2026-12-20T11:42:42Z",
+      "production_signature_verified": false,
+      "published": false,
+      "public_installed": false
+    },
+    "review_path": "docs/reviews/C40.json",
+    "review_passed": false,
+    "main_ruleset_id": 29410095,
+    "main_ruleset": "active: exact refs/heads/main, PR required, 13 exact GitHub Actions job checks and strict up-to-date, no bypass/deletion/force-push; no independent approving reviewer configured",
+    "release_environment": "c40-publication, owner approval, only main, no admin bypass",
+    "remaining": "Secure production signer/fingerprint, reviewer-specific governance limitations, final candidate review, actual signed staging, owner approvals, public download and install; do not mark C40 verified or publish an unsigned candidate."
   }
 }
