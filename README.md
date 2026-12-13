@@ -4,7 +4,7 @@
 
 Open-source, local-first cryptographic candidate analysis for PHP and Python. CipherLint combines a bounded Rust CLI, offline rules, deterministic finding identities, JSON/SARIF exports, private local report storage and a React report viewer. [Apache-2.0](LICENSE).
 
-**Status: usable local development candidate, not a published OSS v1 or an independently audited general-purpose security scanner.** C30 established clean-clone usage, C31 reproducible packaging on the tested host, C32 direct-loopback boundaries and C33 scoped Chromium keyboard/viewport compatibility. [Evidence](docs/evidence/C30.json) · [Roadmap](plans/COMMIT_ROADMAP.md).
+**Status: usable local development candidate, not a published OSS v1 or an independently audited general-purpose security scanner.** C30 established clean-clone usage, C31 reproducible packaging on the tested host, C32 direct-loopback boundaries and C33 scoped Chromium keyboard/viewport compatibility. [C39 candidate evidence](docs/evidence/C39.json) · [C40 publication gate](docs/release/C40-HANDOFF.md) · [Roadmap](plans/COMMIT_ROADMAP.md).
 
 ## Quick start
 
@@ -22,7 +22,7 @@ Open the exact loopback URL printed by the supervisor. Use another terminal at t
 ## What to read
 
 - [User guide and CLI reference](docs/release/USER_GUIDE.md) — scan, findings, SARIF, policy, baseline, storage, recovery.
-- [Full package candidate](docs/release/ARTIFACTS.md) — engine and viewer, checksums, source, SBOM, notices; unsigned until C35.
+- [Full package candidate](docs/release/ARTIFACTS.md) — engine and viewer, checksums, source, SBOM and notices; see the separate [signed candidate workflow](docs/release/SIGNED_CANDIDATE.md).
 - [Architecture and trust boundary](docs/architecture/ADR-0003-open-source-local-first.md) · [deployment](infra/deployment.md) · [limits](docs/engineering/BUDGETS.md) · [UX compatibility](docs/engineering/UX_COMPATIBILITY.md).
 - [Local privacy, data lifecycle and recovery](docs/release/SERVICE_POLICY.md) · [Maintenance and supported profiles](docs/release/MAINTENANCE.md).
 - [Security and vulnerability reporting](SECURITY.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Open-source contract](OPEN_SOURCE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md).

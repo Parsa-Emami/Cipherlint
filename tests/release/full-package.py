@@ -70,6 +70,12 @@ def main(a):
         subprocess.run(["git","worktree","add","--detach",str(checkout),prior_commit],cwd=ROOT,check=True,timeout=60)
         try:
             prior_tree=subprocess.check_output(["git","rev-parse","HEAD^{tree}"],cwd=checkout,text=True).strip()
+            # Fetch the historical, immutable lock before its offline build. The
+            # active candidate cache can have different patch versions. Cargo
+            # verifies locked archives; package-full also checks the prior
+            # committed license/digest inventory. This is rollback test input
+            # only, never part of the new release's resource inventory.
+            subprocess.run(["cargo","+1.99.1","fetch","--locked","--target","x86_64-unknown-linux-gnu"],cwd=checkout,check=True,timeout=600)
             subprocess.run(["sh","scripts/package.sh","build","--output",str(out)],cwd=checkout,check=True,timeout=900)
             subprocess.run(["node",str(ROOT/"tests/release/signed-install.mjs"),str(a.archive),a.commit,a.tree,str(a.report),str(out/pkg.ARCHIVE),prior_commit,prior_tree,str(a.disk)],cwd=ROOT,check=True,timeout=600)
         finally:
