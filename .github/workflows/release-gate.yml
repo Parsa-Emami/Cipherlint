@@ -22,6 +22,10 @@ jobs:
           node-version-file: .nvmrc
       - name: Negative gate and actual Git provenance tests
         run: python3 -B -m unittest discover -s tests/engineering -p 'test_release_gate.py' -v
+      - name: Check all current locked Rust and npm dependencies against OSV
+        run: |
+          python3 -B -m unittest discover -s tests/engineering -p test_release_advisories.py -v
+          python3 -B scripts/check-release-advisories.py
       - name: Validate current exact source and historical evidence
         run: |
           set -euo pipefail

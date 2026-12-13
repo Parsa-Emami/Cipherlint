@@ -127,6 +127,6 @@
     ],
     "publication_authorized": false,
     "scope": "Historical Git source/fixture/review audit plus actual current candidate runtime, independent onboarding and full-package CI. C40 separately authorizes publication.",
-    "active_cargo_lock_sha256": "34af55b421ef4340fc2b094bb8909792fb24601e759b0d6af3dae70155d45594"
+    "active_cargo_lock_sha256": "9eb242974684a2fe1c25a10f800ad2aad88b4a6429be2353e146abb21b53414c"
   }
 }
