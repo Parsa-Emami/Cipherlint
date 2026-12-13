@@ -478,5 +478,74 @@
     "published_archive_installed": false,
     "scope": "Read-only baseline and handoff; no C40 verification, signature, or publication",
     "handoff": "docs/release/C40-HANDOFF.md"
+  },
+  "c40_resource_refresh": {
+    "date": "2026-12-13",
+    "base_commit": "191b7881bf20690227781bc9cea28f3e6b76c060",
+    "status": "candidate_retest_required",
+    "scope": "Targeted dependency repair; does not supersede historical C02/C39 evidence or certify C40.",
+    "changed_paths": [
+      "Cargo.lock",
+      "crates/cli/Cargo.toml",
+      "crates/core/Cargo.toml",
+      "crates/parsers/Cargo.toml",
+      "crates/rules/Cargo.toml",
+      "tools/c02-probe/Cargo.lock",
+      "docs/engineering/toolchain-lock.json",
+      "plans/release-gates.json",
+      "docs/agents/SESSION_HANDOFF.json",
+      "docs/release/C40-HANDOFF.md"
+    ],
+    "tools": {
+      "rustc": "1.99.1",
+      "cargo": "1.99.1",
+      "node": "24.19.0",
+      "npm": "11.9.0",
+      "host": "Debian 13 sandbox; not Ubuntu 24.04 release host"
+    },
+    "registry": "Official index shows serde, serde_core and serde_derive 1.0.229 yanked; 1.0.230 not yanked. Cargo regenerated both lockfiles; verified fetched archive checksums and metadata license MIT OR Apache-2.0.",
+    "commands": [
+      {
+        "command": "cargo update -p serde --precise 1.0.230; cargo update --manifest-path tools/c02-probe/Cargo.toml -p serde --precise 1.0.230",
+        "exit_code": 0,
+        "output": "Only serde, serde_core, serde_derive updated in each lock."
+      },
+      {
+        "command": "cargo fetch --locked (workspace and probe); cargo metadata --locked --offline --manifest-path tools/c02-probe/Cargo.toml --format-version 1",
+        "exit_code": 0,
+        "output": "Actual locked downloads and probe metadata; all three licenses MIT OR Apache-2.0."
+      },
+      {
+        "command": "node scripts/verify-resources.mjs; python3 scripts/verify-active-lock.py; node --test tests/resources/resource-contract.test.mjs",
+        "exit_code": 0,
+        "output": "27 crates, 70 npm entries; all 10 resource tests passed."
+      },
+      {
+        "command": "npm run validate:plan; node scripts/verify-reference.mjs; npm run typecheck",
+        "exit_code": 0,
+        "output": "40 tasks and 5 licensed reference fixtures validated; TypeScript check passed."
+      },
+      {
+        "command": "cargo test --workspace --locked --offline --no-fail-fast",
+        "exit_code": 101,
+        "output": "106 passed; 1 failed because sandbox denied UnixListener::bind (EPERM at crates/core/tests/files.rs:29). No check skipped."
+      },
+      {
+        "command": "npm run setup -- --skip-install; npm test",
+        "exit_code": 1,
+        "output": "Setup passed; 45/46 web tests passed. C32 network boundary test failed because sandbox denied uv_interface_addresses. CI on supported host required."
+      },
+      {
+        "command": "python3 scripts/resolve-resources.py (exact Node 24.19.0, npm 11.9.0, Rust 1.99.1)",
+        "exit_code": 0,
+        "output": "Official Rust component archives, registry/lock/archives and licenses verified; actual locked offline PHP/Python grammar ABI probe passed."
+      },
+      {
+        "command": "python3 -B -m unittest discover -s tests/engineering -p test_release_gate.py -v",
+        "exit_code": 0,
+        "output": "6 gate regression tests passed."
+      }
+    ],
+    "required_next": "All ten exact-source GitHub Actions runs; cumulative review; staged signed full package; authorized release and public install. No tag or release, no C40 pass."
   }
 }

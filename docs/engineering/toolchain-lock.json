@@ -42,7 +42,7 @@
     "integrity": "sha512-BBZoU926FCypj4b7V7ElinxsWcy4Kss88UG3ejFYmKyq7Uc5XnT34Me2nEhgCOaL5qY4HvGu5aI92C4OYd7NaA==",
     "license": "Artistic-2.0"
   },
-  "cargo_lock_sha256": "9aa196265a218f169d17cbf1526b603d3effce794e0538664d97b7de431eeb4a",
+  "cargo_lock_sha256": "60ef2fb08f20727b6a572dac9f9ec8c0721f45889a808bbafadc8fbb769111cc",
   "npm_lock_sha256": "a9066fa83b59afcd371781216a95ec7ee232d69a15bccd06bfe7c081c692d604",
   "crates": [
     {
@@ -159,26 +159,26 @@
     },
     {
       "name": "serde",
-      "version": "1.0.229",
-      "sha256": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+      "version": "1.0.230",
+      "sha256": "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9",
       "source": "https://index.crates.io/se/rd/serde",
-      "archive": "https://static.crates.io/crates/serde/serde-1.0.229.crate",
+      "archive": "https://static.crates.io/crates/serde/serde-1.0.230.crate",
       "license": "MIT OR Apache-2.0"
     },
     {
       "name": "serde_core",
-      "version": "1.0.229",
-      "sha256": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+      "version": "1.0.230",
+      "sha256": "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28",
       "source": "https://index.crates.io/se/rd/serde_core",
-      "archive": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate",
+      "archive": "https://static.crates.io/crates/serde_core/serde_core-1.0.230.crate",
       "license": "MIT OR Apache-2.0"
     },
     {
       "name": "serde_derive",
-      "version": "1.0.229",
-      "sha256": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348",
+      "version": "1.0.230",
+      "sha256": "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e",
       "source": "https://index.crates.io/se/rd/serde_derive",
-      "archive": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate",
+      "archive": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.230.crate",
       "license": "MIT OR Apache-2.0"
     },
     {
