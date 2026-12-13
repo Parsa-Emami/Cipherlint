@@ -494,7 +494,8 @@
       "docs/engineering/toolchain-lock.json",
       "plans/release-gates.json",
       "docs/agents/SESSION_HANDOFF.json",
-      "docs/release/C40-HANDOFF.md"
+      "docs/release/C40-HANDOFF.md",
+      "tests/release/full-package.py"
     ],
     "tools": {
       "rustc": "1.99.1",
@@ -546,6 +547,13 @@
         "output": "6 gate regression tests passed."
       }
     ],
-    "required_next": "All ten exact-source GitHub Actions runs; cumulative review; staged signed full package; authorized release and public install. No tag or release, no C40 pass."
+    "required_next": "All ten exact-source GitHub Actions runs; cumulative review; staged signed full package; authorized release and public install. No tag or release, no C40 pass.",
+    "rollback_cache_repair": {
+      "observed_failed_run": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49069399940/job/150939213693",
+      "tested_pr_head": "3258d0aa4f22342ebeedf3a8a96d7c973724c843",
+      "cause": "Both current archives were byte-identical; historical C33 worktree then failed because its exact locked serde 1.0.229 archive was not cached for an offline build.",
+      "remediation": "Fetch the immutable historical worktree lock with pinned Cargo before building offline. Current package remains on 1.0.230. Prior archive is only an upgrade/rollback regression input; no active registry integrity policy is relaxed.",
+      "actual_local_check": "Created detached worktree ddb76e4c80b37fc11df379b5386efc0aba05213d; cargo +1.99.1 fetch --locked --target x86_64-unknown-linux-gnu and cargo +1.99.1 metadata --locked --offline succeeded. Full CI rerun required."
+    }
   }
 }
