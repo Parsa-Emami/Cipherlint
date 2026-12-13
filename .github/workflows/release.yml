@@ -63,6 +63,8 @@ jobs:
           cd "$RUNNER_TEMP/c40-input/package"
           printf '%s  %s\n' "$ARCHIVE_SHA" "$ARCHIVE" | cmp - SHA256SUMS.txt
           sha256sum --strict -c SHA256SUMS.txt
+      - name: Check current active locked dependencies against OSV
+        run: python3 -B scripts/check-release-advisories.py
       - name: Verify exact package without using a signing key
         run: |
           set -euo pipefail
@@ -183,6 +185,8 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" -f head_sha="$CANDIDATE" -f event=push -f per_page=100 > "$RUNNER_TEMP/latest-runs.json"
           node scripts/c40-gate.mjs bundle "$CANDIDATE" "$ARCHIVE_SHA" "$RUNNER_TEMP/latest-runs.json" "$RUNNER_TEMP/c40-assets" "$FINGERPRINT" | cmp - "$RUNNER_TEMP/c40-assets/RELEASE_MANIFEST.json"
+      - name: Recheck current advisory status before publication
+        run: python3 -B scripts/check-release-advisories.py
       - name: Publish the immutable first release after exact draft asset readback
         env:
           GH_TOKEN: ${{ github.token }}
