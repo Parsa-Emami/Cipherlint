@@ -1,0 +1,235 @@
+name: C40 signed public release
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_commit:
+        description: Exact reviewed main push commit (40 hex)
+        type: string
+        required: true
+      archive_sha256:
+        description: Exact full-package candidate SHA-256
+        type: string
+        required: true
+      signer_fingerprint:
+        description: Independently pinned Ed25519 SHA-256 SPKI fingerprint
+        type: string
+        required: true
+      confirmation:
+        description: Type publish-v1.0.0 after reviewing the exact candidate
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: cipherlint-first-public-release
+  cancel-in-progress: false
+env:
+  CANDIDATE: ${{ inputs.candidate_commit }}
+  ARCHIVE_SHA: ${{ inputs.archive_sha256 }}
+  FINGERPRINT: ${{ inputs.signer_fingerprint }}
+  CONFIRMATION: ${{ inputs.confirmation }}
+  ARCHIVE: cipherlint-0.1.0-linux-x86_64-full.zip
+  TAG: v1.0.0
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - name: Freeze reviewed exact source and all ten successful push runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$CONFIRMATION" = publish-v1.0.0
+          [[ "$CANDIDATE" =~ ^[0-9a-f]{40}$ && "$ARCHIVE_SHA" =~ ^[0-9a-f]{64}$ && "$FINGERPRINT" =~ ^[0-9a-f]{64}$ ]]
+          mkdir "$RUNNER_TEMP/c40-input"
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" -f head_sha="$CANDIDATE" -f event=push -f per_page=100 > "$RUNNER_TEMP/c40-input/runs.json"
+          node scripts/c40-gate.mjs runs "$CANDIDATE" "$ARCHIVE_SHA" "$RUNNER_TEMP/c40-input/runs.json" > "$RUNNER_TEMP/c40-input/gate.json"
+          run_id=$(jq -er '.full_package_run' "$RUNNER_TEMP/c40-input/gate.json")
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name c31-full-local-candidate --dir "$RUNNER_TEMP/c40-input/package"
+          test "$(find "$RUNNER_TEMP/c40-input/package" -maxdepth 1 -type f | wc -l)" = 2
+          cd "$RUNNER_TEMP/c40-input/package"
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$ARCHIVE" | cmp - SHA256SUMS.txt
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Verify exact package without using a signing key
+        run: |
+          set -euo pipefail
+          sh scripts/package.sh verify --archive "$RUNNER_TEMP/c40-input/package/$ARCHIVE" --sha256 "$ARCHIVE_SHA" > "$RUNNER_TEMP/c40-input/package-verification.json"
+          jq -e --arg c "$CANDIDATE" --arg t "$(jq -r '.tree' "$RUNNER_TEMP/c40-input/gate.json")" '.source_commit==$c and .source_tree==$t' "$RUNNER_TEMP/c40-input/package-verification.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c40-reviewed-input
+          path: ${{ runner.temp }}/c40-input/
+          if-no-files-found: error
+          retention-days: 7
+  sign:
+    needs: preflight
+    environment: c40-publication
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: c40-reviewed-input
+          path: ${{ runner.temp }}/c40-input
+      - name: Sign exact verified bytes with protected owner signer
+        env:
+          SIGNING_KEY: ${{ secrets.C40_ED25519_PRIVATE_KEY }}
+          PINNED_FINGERPRINT: ${{ vars.C40_TRUSTED_FINGERPRINT }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$PINNED_FINGERPRINT"
+          test "$PINNED_FINGERPRINT" = "$FINGERPRINT"
+          test -n "$SIGNING_KEY"
+          base="$RUNNER_TEMP/c40-input"
+          cd "$base/package"
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$ARCHIVE" | cmp - SHA256SUMS.txt
+          sha256sum --strict -c SHA256SUMS.txt
+          cd "$GITHUB_WORKSPACE"
+          node scripts/c40-gate.mjs runs "$CANDIDATE" "$ARCHIVE_SHA" "$base/runs.json" | cmp - "$base/gate.json"
+          private=$(mktemp -d)
+          trap 'rm -f "$private/key.pem"; rm -rf "$private"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$private/key.pem"
+          unset SIGNING_KEY
+          chmod 600 "$private/key.pem"
+          fingerprint=$(openssl pkey -in "$private/key.pem" -pubout -outform DER | sha256sum | cut -d' ' -f1)
+          test "$fingerprint" = "$FINGERPRINT"
+          expiry=$(($(date +%s)*1000+31536000000))
+          node scripts/sign-release.mjs "$base/package/$ARCHIVE" "$CANDIDATE" "$(jq -r '.tree' "$base/gate.json")" 1 "$expiry" "$private/key.pem" "$private/signed"
+          rm -f "$private/key.pem"
+          mkdir "$RUNNER_TEMP/c40-assets"
+          cp "$base/package/$ARCHIVE" "$base/package/SHA256SUMS.txt" "$private/signed/evidence.json" "$private/signed/signature" "$private/signed/public.pem" "$RUNNER_TEMP/c40-assets/"
+          node scripts/c40-gate.mjs bundle "$CANDIDATE" "$ARCHIVE_SHA" "$base/runs.json" "$RUNNER_TEMP/c40-assets" "$FINGERPRINT" > "$RUNNER_TEMP/c40-assets/RELEASE_MANIFEST.json"
+          cp "$base/runs.json" "$RUNNER_TEMP/c40-assets/CI-RUNS.json"
+          cd "$RUNNER_TEMP/c40-assets"
+          sha256sum "$ARCHIVE" SHA256SUMS.txt evidence.json signature public.pem RELEASE_MANIFEST.json CI-RUNS.json > ASSET-SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c40-signed-assets
+          path: ${{ runner.temp }}/c40-assets/
+          if-no-files-found: error
+          retention-days: 7
+  signed-install:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: c40-signed-assets
+          path: ${{ runner.temp }}/c40-assets
+      - name: Fresh signed install, reference scan, restore and browser
+        run: |
+          set -euo pipefail
+          sh scripts/c40-install-check.sh "$RUNNER_TEMP/c40-assets" "$CANDIDATE" "$ARCHIVE_SHA" "$FINGERPRINT"
+  publish:
+    needs: signed-install
+    environment: c40-publication
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: c40-signed-assets
+          path: ${{ runner.temp }}/c40-assets
+      - name: Recheck exact latest run status and independently pinned signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PINNED_FINGERPRINT: ${{ vars.C40_TRUSTED_FINGERPRINT }}
+        run: |
+          set -euo pipefail
+          test "$PINNED_FINGERPRINT" = "$FINGERPRINT"
+          cd "$RUNNER_TEMP/c40-assets"
+          sha256sum --strict -c ASSET-SHA256SUMS.txt
+          cd "$GITHUB_WORKSPACE"
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" -f head_sha="$CANDIDATE" -f event=push -f per_page=100 > "$RUNNER_TEMP/latest-runs.json"
+          node scripts/c40-gate.mjs bundle "$CANDIDATE" "$ARCHIVE_SHA" "$RUNNER_TEMP/latest-runs.json" "$RUNNER_TEMP/c40-assets" "$FINGERPRINT" | cmp - "$RUNNER_TEMP/c40-assets/RELEASE_MANIFEST.json"
+      - name: Publish the immutable first release after exact draft asset readback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$CONFIRMATION" = publish-v1.0.0
+          # First release only. Never overwrite, delete or move existing tags/assets.
+          gh api --method GET "repos/$GITHUB_REPOSITORY/releases" -f per_page=100 | jq -e 'length==0'
+          tags=$(git ls-remote --tags origin "refs/tags/$TAG")
+          test -z "$tags"
+          cd "$RUNNER_TEMP/c40-assets"
+          gh release create "$TAG" "$ARCHIVE" SHA256SUMS.txt evidence.json signature public.pem RELEASE_MANIFEST.json CI-RUNS.json ASSET-SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$CANDIDATE" --draft --title "CipherLint v1.0.0 — Open-source local release" --notes "First release of the bounded local PHP/Python candidate scanner and offline viewer. Engine version 0.1.0; supported Linux x86_64/glibc profile with Node 24.19.0. Includes signed archive, source, SBOM and notices. Verify the detached signature against the maintainer's independently published fingerprint before installation. No hosted scanner or security guarantee. Exact source: $CANDIDATE."
+          mkdir "$RUNNER_TEMP/c40-draft-readback"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*' --dir "$RUNNER_TEMP/c40-draft-readback"
+          diff -r "$RUNNER_TEMP/c40-assets" "$RUNNER_TEMP/c40-draft-readback"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+  public-install:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: c40-signed-assets
+          path: ${{ runner.temp }}/c40-staged
+      - name: Anonymous public download and exact installed artifact proof
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/c40-public"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          for asset in "$ARCHIVE" SHA256SUMS.txt evidence.json signature public.pem RELEASE_MANIFEST.json CI-RUNS.json ASSET-SHA256SUMS.txt; do
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 120 "$base/$asset" -o "$RUNNER_TEMP/c40-public/$asset"
+          done
+          diff -r "$RUNNER_TEMP/c40-staged" "$RUNNER_TEMP/c40-public"
+          remote=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          printf '%s\n' "$remote" | awk -v want="$CANDIDATE" '$1==want {ok=1} END {exit !ok}'
+          sh scripts/c40-install-check.sh "$RUNNER_TEMP/c40-public" "$CANDIDATE" "$ARCHIVE_SHA" "$FINGERPRINT" | tee "$RUNNER_TEMP/public-install.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c40-public-install-evidence
+          path: ${{ runner.temp }}/public-install.log
+          if-no-files-found: error
+          retention-days: 90
