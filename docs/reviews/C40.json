@@ -87,8 +87,16 @@
       "severity": "high",
       "path": ".github/workflows/release.yml; GitHub environment c40-publication",
       "issue": "No production Ed25519 signer or independently pinned fingerprint existed at earlier observation.",
-      "remediation": "Provisioned a unique Ed25519 signer into encrypted C40_ED25519_PRIVATE_KEY in c40-publication; SHA-256 SPKI fingerprint stored and read back as C40_TRUSTED_FINGERPRINT; exact environment main/owner/no admin bypass reverified. Public key committed independently of release archive. Temporary local private key removed and CLI logged out. Runtime signing and public-install acceptance have not yet run.",
+      "remediation": "Provisioned a unique Ed25519 signer into encrypted C40_ED25519_PRIVATE_KEY in c40-publication; SHA-256 SPKI fingerprint stored and read back as C40_TRUSTED_FINGERPRINT; exact environment main/owner/no admin bypass reverified. Public key committed independently of release archive. Temporary local private key removed and CLI logged out. Runtime signing and public-install acceptance remain tracked separately in C40-SIGN-02.",
       "status": "resolved"
+    },
+    {
+      "id": "C40-SIGN-02",
+      "severity": "high",
+      "path": ".github/workflows/release.yml; docs/release/c40-signature/public.pem",
+      "issue": "Runtime production signing, exact staged signed bytes verification, authorized publication, and anonymous public signed install have not yet been executed or observed.",
+      "remediation": "After completing required review, dispatch C40 signed public release from main with the exact candidate commit, archive SHA-256, and pinned fingerprint, verify staged signed bytes and fresh install, approve publication, and record anonymous public-install evidence before marking C40 verified.",
+      "status": "open"
     }
   ],
   "commands": [
@@ -146,6 +154,11 @@
       "command": "GitHub Actions exact main push scorecard",
       "exit_code": 0,
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074521"
+    },
+    {
+      "command": "openssl pkey -pubin -in docs/release/c40-signature/public.pem -outform DER | sha256sum",
+      "exit_code": 0,
+      "output": "862563ce10e103ad542b500d914586d376edbe7214d98e50f7659d555f4c3a17  -"
     }
   ],
   "candidate": {
@@ -162,7 +175,7 @@
     "signer_provisioned": true,
     "signer_fingerprint": "862563ce10e103ad542b500d914586d376edbe7214d98e50f7659d555f4c3a17",
     "signer_public_key_path": "docs/release/c40-signature/public.pem",
-    "signer_storage": "GitHub protected environment c40-publication; no owner-offline recovery copy confirmed"
+    "signer_storage": "GitHub protected environment c40-publication; no owner-offline recovery copy confirmed; key loss requires explicit rotation with a new independently published fingerprint per docs/release/C40-PUBLISHER.md"
   },
   "signer_provisioning": {
     "date": "2026-12-14",
