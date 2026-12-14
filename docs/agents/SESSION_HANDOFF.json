@@ -626,6 +626,20 @@
     "main_ruleset_id": 29410095,
     "main_ruleset": "active: exact refs/heads/main, PR required, 13 exact GitHub Actions job checks and strict up-to-date, no bypass/deletion/force-push; no independent approving reviewer configured",
     "release_environment": "c40-publication, owner approval, only main, no admin bypass",
-    "remaining": "Secure production signer/fingerprint, reviewer-specific governance limitations, final candidate review, actual signed staging, owner approvals, public download and install; do not mark C40 verified or publish an unsigned candidate."
+    "remaining": "Actual independent human review for reviewer-specific governance finding; final C40 review; signed staging, owner approvals, public download and install. Production signer and protected fingerprint are now configured."
+  },
+  "c40_signer_provisioning": {
+    "date": "2026-12-14",
+    "environment": "c40-publication",
+    "secret_name": "C40_ED25519_PRIVATE_KEY",
+    "fingerprint_variable": "C40_TRUSTED_FINGERPRINT",
+    "fingerprint": "862563ce10e103ad542b500d914586d376edbe7214d98e50f7659d555f4c3a17",
+    "public_key": "docs/release/c40-signature/public.pem",
+    "exact_environment_policy_verified": true,
+    "secret_name_and_fingerprint_readback": true,
+    "private_key_in_git": false,
+    "temporary_private_key_deleted": true,
+    "temporary_cli_local_logout_verified": true,
+    "production_signature_verified": false
   }
 }

@@ -3,7 +3,7 @@
   "project": "CipherLint",
   "commit_id": "C40",
   "passed": false,
-  "status": "blocked_candidate_review_not_publication_authorization",
+  "status": "blocked_pending_independent_review_and_signed_publication",
   "coverage_from": "C01",
   "coverage_through": "C40",
   "reviewer_type": "Implementation-agent preliminary cumulative source and evidence review; not independent human approval",
@@ -29,7 +29,7 @@
     {
       "id": "security-privacy",
       "status": "documented_limitation",
-      "evidence": "Inspected local loopback authority, bounded source descriptor reads, no source execution, browser local import, package and separate installer. Active main ruleset 29410095 requires 13 GitHub Actions checks with no bypass, exact main branch, no force push/deletion; release environment c40-publication independently owner-approved. Production signer not provisioned/verified at this observation; repository independent code-review risk remains open. https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074498 https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074521"
+      "evidence": "Inspected local loopback authority, bounded source descriptor reads, no source execution, browser local import, package and separate installer. Active main ruleset 29410095 requires 13 GitHub Actions checks with no bypass, exact main branch, no force push/deletion; release environment c40-publication independently owner-approved. Production Ed25519 signer provisioned on 2026-12-14 via authenticated owner CLI into the exact protected environment; secret name and protected fingerprint variable read back, independent public key/fingerprint recorded in this repository, CLI logged out. Actual signed artifact and public install remain separate, and independent code-review risk remains open. https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074498 https://github.com/Parsa-Emami/Cipherlint/actions/runs/49105074521"
     },
     {
       "id": "data-integrity-recovery",
@@ -86,9 +86,9 @@
       "id": "C40-SIGN-01",
       "severity": "high",
       "path": ".github/workflows/release.yml; GitHub environment c40-publication",
-      "issue": "Production Ed25519 signer/fingerprint and public signed install have not been observed.",
-      "remediation": "Provision unique secret securely in owner-protected environment, pin independent public fingerprint, complete review, verify exact staged signed bytes then execute authorized publisher and anonymous public install.",
-      "status": "open"
+      "issue": "No production Ed25519 signer or independently pinned fingerprint existed at earlier observation.",
+      "remediation": "Provisioned a unique Ed25519 signer into encrypted C40_ED25519_PRIVATE_KEY in c40-publication; SHA-256 SPKI fingerprint stored and read back as C40_TRUSTED_FINGERPRINT; exact environment main/owner/no admin bypass reverified. Public key committed independently of release archive. Temporary local private key removed and CLI logged out. Runtime signing and public-install acceptance have not yet run.",
+      "status": "resolved"
     }
   ],
   "commands": [
@@ -158,6 +158,24 @@
     "artifact_expires_at": "2026-12-20T11:42:42Z",
     "production_signature_verified": false,
     "published": false,
-    "public_installed": false
+    "public_installed": false,
+    "signer_provisioned": true,
+    "signer_fingerprint": "862563ce10e103ad542b500d914586d376edbe7214d98e50f7659d555f4c3a17",
+    "signer_public_key_path": "docs/release/c40-signature/public.pem",
+    "signer_storage": "GitHub protected environment c40-publication; no owner-offline recovery copy confirmed"
+  },
+  "signer_provisioning": {
+    "date": "2026-12-14",
+    "environment": "c40-publication",
+    "secret_name": "C40_ED25519_PRIVATE_KEY",
+    "fingerprint_variable": "C40_TRUSTED_FINGERPRINT",
+    "fingerprint": "862563ce10e103ad542b500d914586d376edbe7214d98e50f7659d555f4c3a17",
+    "public_key": "docs/release/c40-signature/public.pem",
+    "exact_environment_policy_verified": true,
+    "secret_name_and_fingerprint_readback": true,
+    "private_key_in_git": false,
+    "temporary_private_key_deleted": true,
+    "temporary_cli_local_logout_verified": true,
+    "production_signature_verified": false
   }
 }
