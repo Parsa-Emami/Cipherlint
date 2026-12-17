@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-import argparse, errno, importlib.util, json, os, signal, subprocess, tempfile, zipfile, io, tarfile
+import argparse, errno, importlib.util, json, os, signal, subprocess, tempfile, zipfile, io, tarfile, tomllib
+from collections import Counter
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location("package_full",ROOT/"scripts/package-full.py")
@@ -21,10 +22,33 @@ def killed(dest,blob,at):
     _,status=os.waitpid(pid,0);need(os.WIFSIGNALED(status) and os.WTERMSIG(status)==signal.SIGKILL,"missing actual SIGKILL")
 def call(exe,args,wire=b""):
     return subprocess.run([str(exe),*args],input=wire,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=20,env={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8"})
+def verify_inventory(manifest, data, root):
+    cargo = tomllib.loads((root / "Cargo.lock").read_text(encoding="utf-8"))["package"]
+    npm = json.loads((root / "package-lock.json").read_text(encoding="utf-8"))["packages"]
+    rust = tomllib.loads((root / "rust-toolchain.toml").read_text(encoding="utf-8"))["toolchain"]
+    expected = Counter(("cargo", p["name"], p["version"]) for p in cargo if p.get("source"))
+    expected.update(("npm", path.rsplit("node_modules/", 1)[-1], p["version"])
+                    for path, p in npm.items() if path)
+    expected.update([("toolchain", "rust-std", rust["channel"])])
+    components = json.loads(data["sbom.cdx.json"])["components"]
+    actual = Counter()
+    for component in components:
+        name, version = component["name"], component["version"]
+        kind = component["bom-ref"].partition(":")[0]
+        need(component["bom-ref"] == f"{kind}:{name}@{version}", "sbom_identity_mismatch")
+        actual[kind, name, version] += 1
+    need(manifest["sbom_components"] == expected.total(), "sbom_count_mismatch")
+    need(actual == expected,
+         f"sbom_lock_mismatch: missing={dict(expected - actual)!r}, unexpected={dict(actual - expected)!r}")
+    notices = Counter(item["component"] for item in json.loads(data["THIRD_PARTY_NOTICES.json"])["components"])
+    refs = Counter({f"{kind}:{name}@{version}": count for (kind, name, version), count in expected.items()})
+    need(notices == refs, "notices_lock_mismatch")
 def main(a):
     blob=pkg.read(a.archive,pkg.CAP);digest=pkg.sha(blob);need(digest==a.sha256,"untrusted archive");need(blob==pkg.read(a.second,pkg.CAP),"nonreproducible_full_archive")
     m,data=pkg.inspect(blob,digest);expected=json.loads((ROOT/"tests/fixtures/cipherlint/C31/expected.json").read_text())
-    need(m["source_commit"]==a.commit and m["source_tree"]==a.tree and m["sbom_components"]==expected["sbom_components"],"source_or_sbom_mismatch")
+    need(m["source_commit"] == a.commit, "source_commit_mismatch")
+    need(m["source_tree"] == a.tree, "source_tree_mismatch")
+    verify_inventory(m, data, ROOT)
     reject(lambda:pkg.inspect(blob+b"bad",digest),"checksum_mismatch")
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
         altered=io.BytesIO()
