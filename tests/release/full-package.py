@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-import argparse, errno, importlib.util, json, os, signal, subprocess, tempfile, zipfile, io, tarfile, tomllib
+import argparse, errno, importlib.util, json, os, shutil, signal, subprocess, tempfile, zipfile, io, tarfile, tomllib
 from collections import Counter
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
@@ -100,6 +100,14 @@ def main(a):
             # committed license/digest inventory. This is rollback test input
             # only, never part of the new release's resource inventory.
             subprocess.run(["cargo","+1.99.1","fetch","--locked","--target","x86_64-unknown-linux-gnu"],cwd=checkout,check=True,timeout=600)
+            # Warm the same npm cache with the exact historical lock, without
+            # changing the detached worktree or running dependency scripts.
+            prior_npm=parent/"prior-npm-input"
+            prior_npm.mkdir()
+            for name in ("package.json","package-lock.json"):
+                shutil.copyfile(checkout/name,prior_npm/name)
+            npm=["node",os.environ["C31_NPM_CLI"]] if os.environ.get("C31_NPM_CLI") else ["npm"]
+            subprocess.run([*npm,"ci","--ignore-scripts","--no-audit","--no-fund"],cwd=prior_npm,check=True,timeout=600)
             subprocess.run(["sh","scripts/package.sh","build","--output",str(out)],cwd=checkout,check=True,timeout=900)
             subprocess.run(["node",str(ROOT/"tests/release/signed-install.mjs"),str(a.archive),a.commit,a.tree,str(a.report),str(out/pkg.ARCHIVE),prior_commit,prior_tree,str(a.disk)],cwd=ROOT,check=True,timeout=600)
         finally:
