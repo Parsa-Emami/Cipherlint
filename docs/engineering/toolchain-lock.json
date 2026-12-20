@@ -43,7 +43,7 @@
     "license": "Artistic-2.0"
   },
   "cargo_lock_sha256": "c87262b42584c63faed4a9d9d81fee8642370e96d4ea9b0ca1d8165d2c8c02ae",
-  "npm_lock_sha256": "4ea09de3b026a70ea98a3fbeae01ba8c98e82a4c69451eda375106bce43f3b36",
+  "npm_lock_sha256": "37b92d3fe0fcb544b84f474e80334a6c4db496a948c44b7a39bf4ffd05e07363",
   "crates": [
     {
       "name": "aho-corasick",
@@ -398,9 +398,9 @@
     },
     {
       "path": "node_modules/@types/react",
-      "version": "19.3.0",
-      "integrity": "sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==",
-      "source": "https://registry.npmjs.org/@types/react/-/react-19.3.0.tgz",
+      "version": "19.3.4",
+      "integrity": "sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==",
+      "source": "https://registry.npmjs.org/@types/react/-/react-19.3.4.tgz",
       "license": "MIT"
     },
     {
