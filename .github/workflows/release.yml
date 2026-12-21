@@ -180,10 +180,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$PINNED_FINGERPRINT" = "$FINGERPRINT"
+          node scripts/c40-draft.mjs inventory "$RUNNER_TEMP/c40-assets"
           cd "$RUNNER_TEMP/c40-assets"
           sha256sum --strict -c ASSET-SHA256SUMS.txt
           cd "$GITHUB_WORKSPACE"
           gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" -f head_sha="$CANDIDATE" -f event=push -f per_page=100 > "$RUNNER_TEMP/latest-runs.json"
+          node scripts/c40-gate.mjs bundle "$CANDIDATE" "$ARCHIVE_SHA" "$RUNNER_TEMP/c40-assets/CI-RUNS.json" "$RUNNER_TEMP/c40-assets" "$FINGERPRINT" | cmp - "$RUNNER_TEMP/c40-assets/RELEASE_MANIFEST.json"
           node scripts/c40-gate.mjs bundle "$CANDIDATE" "$ARCHIVE_SHA" "$RUNNER_TEMP/latest-runs.json" "$RUNNER_TEMP/c40-assets" "$FINGERPRINT" | cmp - "$RUNNER_TEMP/c40-assets/RELEASE_MANIFEST.json"
       - name: Recheck current advisory status before publication
         run: python3 -B scripts/check-release-advisories.py
@@ -193,23 +195,41 @@ jobs:
         run: |
           set -euo pipefail
           test "$CONFIRMATION" = publish-v1.0.0
-          # First release only. Never overwrite, delete or move existing tags/assets.
-          gh api --method GET "repos/$GITHUB_REPOSITORY/releases" -f per_page=100 | jq -e 'length==0'
-          tags=$(git ls-remote --tags origin "refs/tags/$TAG")
-          test -z "$tags"
-          cd "$RUNNER_TEMP/c40-assets"
-          gh release create "$TAG" "$ARCHIVE" SHA256SUMS.txt evidence.json signature public.pem RELEASE_MANIFEST.json CI-RUNS.json ASSET-SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$CANDIDATE" --draft --title "CipherLint v1.0.0 — Open-source local release" --notes "First release of the bounded local PHP/Python candidate scanner and offline viewer. Engine version 0.1.0; supported Linux x86_64/glibc profile with Node 24.19.0. Includes signed archive, source, SBOM and notices. Verify the detached signature against the maintainer's independently published fingerprint before installation. No hosted scanner or security guarantee. Exact source: $CANDIDATE."
-          mkdir "$RUNNER_TEMP/c40-draft-readback"
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*' --dir "$RUNNER_TEMP/c40-draft-readback"
-          diff -r "$RUNNER_TEMP/c40-assets" "$RUNNER_TEMP/c40-draft-readback"
-          # Recheck the actual draft target and any concurrently created tag
-          # immediately before making the already-read-back asset set public.
-          gh api --method GET "repos/$GITHUB_REPOSITORY/releases" -f per_page=100 | jq -e --arg t "$TAG" --arg c "$CANDIDATE" 'length==1 and .[0].tag_name==$t and .[0].target_commitish==$c and .[0].draft==true'
-          tags=$(git -C "$GITHUB_WORKSPACE" ls-remote --tags origin "refs/tags/$TAG")
-          if test -n "$tags"; then
-            printf '%s\n' "$tags" | awk -v want="$CANDIDATE" 'NF==2 && $1==want {ok=1} END {exit !ok}'
+          assets="$RUNNER_TEMP/c40-assets"
+          review="$RUNNER_TEMP/c40-readback"
+          mkdir "$review" "$review/download"
+          inspect_release() {
+            gh api --method GET "repos/$GITHUB_REPOSITORY/releases" -f per_page=100 > "$review/releases.json"
+            git ls-remote origin refs/heads/main "refs/tags/$TAG" "refs/tags/$TAG^{}" > "$review/refs"
+            node scripts/c40-draft.mjs "$1" "$assets" "$review/releases.json" "$review/refs"
+          }
+          inspect_release start > "$review/start.json"
+          action=$(jq -er .action "$review/start.json")
+          if test "$action" = create; then
+            node scripts/c40-draft.mjs notes > "$review/notes"
+            title=$(node scripts/c40-draft.mjs title)
+            (cd "$assets" && gh release create "$TAG" "$ARCHIVE" SHA256SUMS.txt evidence.json signature public.pem RELEASE_MANIFEST.json CI-RUNS.json ASSET-SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$CANDIDATE" --draft --title "$title" --notes-file "$review/notes")
+            inspect_release draft > "$review/before.json"
+          else
+            # Only a protected rerun of this same publication can reach here.
+            cp "$review/start.json" "$review/before.json"
           fi
-          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --target "$CANDIDATE" --draft=false --latest
+          id=$(jq -er .id "$review/before.json")
+          jq -r '.assets[] | [.id, .name] | @tsv' "$review/before.json" > "$review/ids"
+          while IFS=$'\t' read -r asset_id name; do
+            gh api --method GET -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" > "$review/download/$name"
+          done < "$review/ids"
+          diff -r "$assets" "$review/download"
+          if test "$action" != verify-only; then
+            inspect_release draft > "$review/checked.json"
+            cmp "$review/before.json" "$review/checked.json"
+            # Address the exact draft by numeric ID. Never retarget a release or replace an asset.
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -f make_latest=true > "$review/result.json"
+            jq -e --argjson id "$id" '.id==$id and .draft==false' "$review/result.json"
+          fi
+          inspect_release published > "$review/public.json"
+          jq -S 'del(.action)' "$review/before.json" > "$review/expected"
+          jq -S 'del(.action)' "$review/public.json" | cmp - "$review/expected"
   public-install:
     needs: publish
     runs-on: ubuntu-24.04

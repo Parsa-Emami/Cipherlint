@@ -48,7 +48,7 @@
   "current_core_ready": true,
   "next_task": "C40",
   "blockers": [
-    "C40 requires a source-bound cumulative review, verified staged artifacts, maintainer-authorized publication, and a clean install of the actual published release. The C40 publication workflow is not implemented."
+    "C40 still requires cumulative review on a new candidate, independent human governance review, protected production signing, authorized publication and fresh public-install evidence."
   ],
   "protected_paths_changed": [],
   "commands": [
@@ -103,7 +103,7 @@
       "output": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/47816061360"
     }
   ],
-  "continuation": "C39 merged and all ten required workflows succeeded on the observed main push. Begin C40 from the release-candidate handoff; do not treat prior evidence or this document as authorization.",
+  "continuation": "C39 remains verified. Treat previous candidates and review records as historical. Freeze a successful current main push and review it before any release dispatch.",
   "c34_observed_ci": {
     "tested_merge_commit": "7a0bcadb65736ac9e7421df2799d2dd5fdb2dd88",
     "tested_tree": "c9fa63be78134fa4b6c6df4d4c82727fa239096c",
@@ -641,5 +641,55 @@
     "temporary_private_key_deleted": true,
     "temporary_cli_local_logout_verified": true,
     "production_signature_verified": false
+  },
+  "c40a_draft_reconciliation": {
+    "date": "2026-12-21",
+    "base_commit": "2424f77639bb6f7971dd5c8f26062fb3151ed6df",
+    "scope": "Validate the exact eight assets and release identity before writing. Resume a complete same-run draft or verify a previously published result after an interrupted job.",
+    "changed_paths": [
+      ".github/workflows/release.yml",
+      "docs/agents/SESSION_HANDOFF.json",
+      "docs/release/C40-PUBLISHER.md",
+      "scripts/c40-draft.mjs",
+      "tests/fixtures/cipherlint/C40/readback.sh",
+      "tests/web/c40-draft.test.mjs"
+    ],
+    "commands": [
+      {
+        "command": "npm run validate:plan",
+        "exit_code": 0,
+        "output": "40 tasks validated"
+      },
+      {
+        "command": "node --test tests/web/c40*.test.mjs",
+        "exit_code": 0,
+        "output": "7 passed including offline execution of the publication step against five transport scenarios"
+      },
+      {
+        "command": "python3 -B -m unittest discover -s tests/engineering -p test_release_gate.py",
+        "exit_code": 0,
+        "output": "6 passed"
+      },
+      {
+        "command": "python3 -B -m unittest discover -s tests/engineering -p test_release_advisories.py",
+        "exit_code": 0,
+        "output": "4 passed"
+      },
+      {
+        "command": "npm run setup -- --skip-install",
+        "exit_code": 0,
+        "output": "Rust 1.99.1, Node 24.24.0, npm 11.21.3. Engine and web built."
+      },
+      {
+        "command": "npm test",
+        "exit_code": 1,
+        "output": "52 passed locally. One C32 network interface test blocked by the host refusing uv_interface_addresses. Require unmodified hosted checks."
+      }
+    ],
+    "fixture_license": "Apache-2.0",
+    "fixture_sha256": "955b3b6ff3938f29c12034dcfc7f538b52530efb6ae4962c5dec48d3892c03f7",
+    "real_publication_tested": false,
+    "review_accepted": false,
+    "publication_authorized": false
   }
 }
