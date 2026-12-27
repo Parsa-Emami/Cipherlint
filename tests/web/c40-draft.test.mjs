@@ -106,3 +106,24 @@ test('C40A publish step writes once, resumes safely and halts on readback or ID 
     assert.equal(readFileSync(join(root,'writes'),'utf8'),scenario==='fresh'?'create\npublish\n':scenario==='retry'?'publish\n':'');
   }
 });
+
+test('C40 release jobs pin complete action commits and use the same Node setup', () => {
+  const workflow = readFileSync('.github/workflows/release.yml', 'utf8');
+  const setup = new Map();
+  let job;
+  for (const line of workflow.split(/\r?\n/)) {
+    const heading = /^  ([\w-]+):\s*$/.exec(line);
+    if (heading) job = heading[1];
+    if (!/^\s+(?:-\s+)?uses:/.test(line)) continue;
+    const ref = /uses:\s+([^@\s]+)@([0-9a-f]{40})(?:\s+#.*)?\s*$/.exec(line);
+    assert.ok(ref, `Incomplete action pin in ${job}: ${line.trim()}`);
+    if (ref[1] === 'actions/setup-node') {
+      assert.ok(!setup.has(job), `Duplicate Node setup in ${job}`);
+      setup.set(job, ref[2]);
+    }
+  }
+  for (const name of ['preflight', 'sign', 'signed-install', 'publish', 'public-install']) {
+    assert.ok(setup.has(name), `Missing Node setup in ${name}`);
+    assert.equal(setup.get(name), setup.get('preflight'), `Inconsistent Node setup in ${name}`);
+  }
+});
