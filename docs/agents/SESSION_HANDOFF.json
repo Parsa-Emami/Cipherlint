@@ -691,5 +691,20 @@
     "real_publication_tested": false,
     "review_accepted": false,
     "publication_authorized": false
+  },
+  "c40_sign_job_repair": {
+    "base_commit": "5c2f72474c20a0ed58a2df14f5eadbc02813d995",
+    "changed_paths": [
+      ".github/workflows/release.yml",
+      "tests/web/c40-draft.test.mjs",
+      "docs/agents/SESSION_HANDOFF.json"
+    ],
+    "finding": "The signing job alone referenced a truncated setup-node revision. All five release jobs now use the same full revision.",
+    "verification": [
+      "Regression reproduced the invalid sign job pin before repair on Node 24.24.0.",
+      "node --test tests/web/c40*.test.mjs passed 8/8 after repair.",
+      "npm run validate:plan passed. C40 remains pending."
+    ],
+    "next": "Rebuild the candidate from the merged commit, review that exact source independently and obtain owner authorization before signing or publication. No release was dispatched."
   }
 }
