@@ -722,5 +722,14 @@
       "Selected all ten required push runs for the base commit using the GitHub Actions listing. All ten were attempt 1."
     ],
     "next": "Check the new main candidate and exact artifacts, then close the open independent governance review before production signing. No publication is recorded."
+  },
+  "c40_current_candidate": {
+    "commit": "99eecfb211e40f7023f6911097f61c9052bdd876",
+    "tree": "fdf1e1afaf48396fa2390149002e2b467332173e",
+    "source_identity": "sha256:499890c17f39d431b8f007222ed0efb0097d9f3e0f57d7f3e2c178d464e6a23d",
+    "tested_build": "https://github.com/Parsa-Emami/Cipherlint/actions/runs/52509590493",
+    "evidence": "docs/reviews/C40.json",
+    "state": "blocked",
+    "next": "Obtain independent review of this exact source before owner signing and publication. Recheck artifact availability before dispatch. If the package expires, review the new attempt and its exact digest. Preserve both open high findings until the respective evidence exists."
   }
 }
