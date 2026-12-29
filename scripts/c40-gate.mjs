@@ -15,18 +15,29 @@ export const workflows={
 };
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',timeout:30000}).trim();
-export function exactRuns(payload,repo,commit,required) {
+export function runEvidence(payload,repo,commit,required) {
   need(sha.test(commit)&&Array.isArray(required)&&required.length===Object.keys(workflows).length&&required.every(x=>Object.hasOwn(workflows,x))&&new Set(required).size===required.length,'invalid_workflow_policy');
   need(payload&&Array.isArray(payload.workflow_runs)&&payload.total_count===payload.workflow_runs.length,'incomplete_run_listing');
-  const accepted={};
+  const accepted={}, attempts={};
+  const ids=new Set();
+  // A head-filtered Actions listing must have one current entry per run.
+  for (const run of payload.workflow_runs) {
+    need(Number.isSafeInteger(run?.id) && run.id>0 && !ids.has(run.id),'ambiguous_run_identity');
+    ids.add(run.id);
+  }
   for(const name of required){
     const matches=payload.workflow_runs.filter(r=>r.name===name&&r.path==='.github/workflows/'+workflows[name]&&r.head_sha===commit&&r.head_branch==='main'&&r.event==='push'&&r.head_repository?.full_name===repo&&r.repository?.full_name===repo);
     need(matches.length>0,'missing_exact_workflow:'+name);
     matches.sort((a,b)=>b.id-a.id||b.run_attempt-a.run_attempt);
     const run=matches[0];need(Number.isSafeInteger(run.id)&&run.id>0&&run.status==='completed'&&run.conclusion==='success','unsuccessful_latest_workflow:'+name);
+    need(Number.isSafeInteger(run.run_attempt)&&run.run_attempt>0,'invalid_run_attempt:'+name);
     accepted[name]=run.id;
+    attempts[name]=run.run_attempt;
   }
-  return accepted;
+  return {accepted,attempts};
+}
+export function exactRuns(...args) {
+  return runEvidence(...args).accepted;
 }
 export function reviewCheck(review,identity,commit,tree){
   need(sha.test(commit)&&sha.test(tree)&&/^sha256:[a-f0-9]{64}$/.test(identity),'invalid_candidate_identity');
@@ -52,9 +63,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
     const progress=JSON.parse(readFileSync('plans/progress.json','utf8'));
     need(progress.commits.find(p=>p.id==='C39')?.status==='verified','c39_not_verified');
     reviewCheck(JSON.parse(readFileSync('docs/reviews/C40.json','utf8')),identity,commit,tree);
-    const accepted=exactRuns(JSON.parse(readFileSync(runsPath,'utf8')),process.env.GITHUB_REPOSITORY,commit,required);
+    const {accepted,attempts}=runEvidence(JSON.parse(readFileSync(runsPath,'utf8')),process.env.GITHUB_REPOSITORY,commit,required);
     if(mode==='runs'){
-      console.log(JSON.stringify({commit,tree,identity,accepted,full_package_run:accepted['full-package']}));
+      console.log(JSON.stringify({commit,tree,identity,accepted,attempts,full_package_run:accepted['full-package']}));
     }else{
       need(digest.test(fingerprint),'independently_pinned_signer_required');
       const archive=resolve(assetDir,'cipherlint-0.1.0-linux-x86_64-full.zip');
@@ -62,7 +73,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
       assertBinding(signed,commit,tree,expected);
       const result=JSON.parse(execFileSync('sh',['scripts/package.sh','verify','--archive',archive,'--sha256',expected],{encoding:'utf8',timeout:60000}));
       need(result.source_commit===commit&&result.source_tree===tree,'package_source_mismatch');
-      console.log(JSON.stringify({schema_version:1,project:'CipherLint',release_tag:'v1.0.0',engine_version:'0.1.0',candidate_commit:commit,candidate_tree:tree,source_identity:identity,archive_sha256:expected,signer_fingerprint:fingerprint,revision:signed.revision,review_commit:git('rev-parse','HEAD'),required_runs:accepted}));
+      console.log(JSON.stringify({schema_version:1,project:'CipherLint',release_tag:'v1.0.0',engine_version:'0.1.0',candidate_commit:commit,candidate_tree:tree,source_identity:identity,archive_sha256:expected,signer_fingerprint:fingerprint,revision:signed.revision,review_commit:git('rev-parse','HEAD'),required_runs:accepted,required_attempts:attempts}));
     }
   }catch(e){console.error('C40 PREFLIGHT BLOCKED: '+e.message);process.exitCode=2;}
 }

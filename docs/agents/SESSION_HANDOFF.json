@@ -706,5 +706,21 @@
       "npm run validate:plan passed. C40 remains pending."
     ],
     "next": "Rebuild the candidate from the merged commit, review that exact source independently and obtain owner authorization before signing or publication. No release was dispatched."
+  },
+  "c40_attempt_binding": {
+    "base_commit": "343084488ed47effe14545ceb3790d5db97eef61",
+    "changed_paths": [
+      "scripts/c40-gate.mjs",
+      "tests/web/c40-release-gate.test.mjs",
+      "docs/release/C40-PUBLISHER.md",
+      "docs/agents/SESSION_HANDOFF.json"
+    ],
+    "finding": "A rerun preserves the Actions run ID. Bind its attempt in the preflight and manifest and reject ambiguous evidence.",
+    "verification": [
+      "Node 24.24.0: node --test tests/web/c40-*.test.mjs tests/web/release-preflight.test.mjs passed 11/11.",
+      "python3 -B -m unittest discover -s tests/engineering passed 16/16.",
+      "Selected all ten required push runs for the base commit using the GitHub Actions listing. All ten were attempt 1."
+    ],
+    "next": "Check the new main candidate and exact artifacts, then close the open independent governance review before production signing. No publication is recorded."
   }
 }

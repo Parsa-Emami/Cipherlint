@@ -26,3 +26,13 @@ Inspect the failed job, the protected environment approvals, the release and its
 The read-only checker accepts a complete draft only when the exact run URL, source, title, release notes, bot author, eight asset names, sizes and server SHA-256 digests match. A missing reply after publication takes the verification-only path with the exact public tag. It never sends another edit for a public release. The fresh public install still has to succeed.
 
 Stop for maintainer investigation on a partial upload, changed main, missing digest, expired artifact, unexpected release, changed tag or mismatched content. Preserve the evidence. There is no fallback that overwrites assets, deletes drafts or moves tags. A failed public check remains a release incident. This procedure supplies no independent review or production signature by itself.
+
+## CI attempt identity
+
+The gate records the positive attempt number alongside each of the ten workflow run IDs.
+A successful rerun can retain its previous ID. The manifest therefore carries both
+`required_runs` and `required_attempts`. A changed attempt makes the fresh manifest
+comparison fail before publication, even if its result is green. Review the new
+package and CI evidence before a fresh dispatch. If a draft already exists, follow
+the recovery restrictions above and preserve its assets. Rerunning only the
+publication workflow does not change the ten candidate push runs.
